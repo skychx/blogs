@@ -8,7 +8,7 @@ const origin = 'https://toy-renderer.supercodepower.com';
 // 嵌入一张画布，src 取 embeds.json 里 path 的「章节/演示」部分，比如 day08/tangent
 // size 是最大显示宽度，窄屏下画布跟着正文一起缩小
 export const RendererDemo = (props) => {
-  const size = props.size || 800;
+  const size = Number(props.size) || 800;
   return (
     <iframe
       className={styles.demo}

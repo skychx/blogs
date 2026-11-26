@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="984" height="560" viewBox="0 0 984 560">
+<defs><marker id="arrow-axis" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#333333"/></marker><marker id="arrow-orange" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f08c00"/></marker></defs>
+<rect width="984" height="560" fill="#eef2f6"/>
+
+<!-- 左卡：模型坐标系 -->
+<rect x="24" y="70" width="410" height="360" rx="10" fill="#ffffff" stroke="#666666"/>
+<text x="229" y="48" font-size="20" text-anchor="middle" fill="#222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">模型坐标系</text>
+<text x="229" y="452" font-size="15" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">原点在中心，y 轴朝上，范围 [-1, 1]²</text>
+
+<!-- [-1,1] 方框与网格 -->
+<rect x="114" y="145" width="230" height="230" fill="#f0faf1" stroke="#2f9e44" stroke-width="2"/>
+<g stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,4"><line x1="171.5" y1="145" x2="171.5" y2="375"/><line x1="286.5" y1="145" x2="286.5" y2="375"/><line x1="114" y1="202.5" x2="344" y2="202.5"/><line x1="114" y1="317.5" x2="344" y2="317.5"/></g>
+<!-- 坐标轴 -->
+<line x1="94" y1="260" x2="364" y2="260" stroke="#333333" stroke-width="2" marker-end="url(#arrow-axis)"/>
+<line x1="229" y1="395" x2="229" y2="125" stroke="#333333" stroke-width="2" marker-end="url(#arrow-axis)"/>
+<text x="380" y="266" font-size="18" font-style="italic" fill="#333333" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">x</text>
+<text x="238" y="122" font-size="18" font-style="italic" fill="#333333" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">y</text>
+<text x="114" y="280" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">-1</text>
+<text x="229" y="280" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">0</text>
+<text x="344" y="280" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">1</text>
+<text x="217" y="150" font-size="13" text-anchor="end" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">1</text>
+<text x="217" y="265" font-size="13" text-anchor="end" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">0</text>
+<text x="217" y="380" font-size="13" text-anchor="end" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">-1</text>
+<!-- 边界标注 -->
+<text x="229" y="136" font-size="13" text-anchor="middle" fill="#2f9e44" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">y = 1</text>
+<text x="229" y="392" font-size="13" text-anchor="middle" fill="#2f9e44" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">y = -1</text>
+<!-- 示例三角形 -->
+<path d="M 286.5 191 L 160 306 L 321 317.5 Z" fill="#e5484d" fill-opacity="0.12" stroke="#e5484d" stroke-width="2"/>
+<circle cx="286.5" cy="191" r="4.5" fill="#e5484d" stroke="#222"/>
+<circle cx="160" cy="306" r="4.5" fill="#e5484d" stroke="#222"/>
+<circle cx="321" cy="317.5" r="4.5" fill="#e5484d" stroke="#222"/>
+<text x="298" y="186" font-size="15" fill="#e5484d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">(0.5, 0.6)</text>
+
+<!-- 中间箭头 -->
+<text x="492" y="228" font-size="15" text-anchor="middle" fill="#f08c00" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">视口变换</text>
+<line x1="444" y1="250" x2="540" y2="250" stroke="#f08c00" stroke-width="4" marker-end="url(#arrow-orange)"/>
+
+<!-- 右卡：屏幕坐标系 -->
+<rect x="550" y="70" width="410" height="360" rx="10" fill="#ffffff" stroke="#666666"/>
+<text x="755" y="48" font-size="20" text-anchor="middle" fill="#222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">屏幕坐标系</text>
+<text x="755" y="452" font-size="15" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">原点在左上角，y 轴朝下，范围 [0, width] × [0, height]</text>
+
+<!-- [0,800] 方框与网格 -->
+<rect x="640" y="145" width="230" height="230" fill="#f0f6ff" stroke="#1f6fd1" stroke-width="2"/>
+<g stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4,4"><line x1="697.5" y1="145" x2="697.5" y2="375"/><line x1="755" y1="145" x2="755" y2="375"/><line x1="812.5" y1="145" x2="812.5" y2="375"/><line x1="640" y1="202.5" x2="870" y2="202.5"/><line x1="640" y1="260" x2="870" y2="260"/><line x1="640" y1="317.5" x2="870" y2="317.5"/></g>
+<!-- 坐标轴 -->
+<line x1="640" y1="145" x2="890" y2="145" stroke="#333333" stroke-width="2" marker-end="url(#arrow-axis)"/>
+<line x1="640" y1="145" x2="640" y2="395" stroke="#333333" stroke-width="2" marker-end="url(#arrow-axis)"/>
+<text x="904" y="151" font-size="18" font-style="italic" fill="#333333" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">x</text>
+<text x="648" y="412" font-size="18" font-style="italic" fill="#333333" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">y</text>
+<text x="640" y="133" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">0</text>
+<text x="755" y="133" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">400</text>
+<text x="870" y="133" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">800</text>
+<text x="628" y="150" font-size="13" text-anchor="end" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">0</text>
+<text x="628" y="265" font-size="13" text-anchor="end" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">400</text>
+<text x="628" y="380" font-size="13" text-anchor="end" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">800</text>
+<circle cx="640" cy="145" r="4.5" fill="#1f6fd1" stroke="#222"/>
+<!-- 边界标注 -->
+<text x="690" y="136" font-size="13" text-anchor="middle" fill="#1f6fd1" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">y = 0</text>
+<text x="700" y="392" font-size="13" text-anchor="middle" fill="#1f6fd1" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">y = height</text>
+<!-- 映射后的三角形 -->
+<path d="M 812.5 191 L 686 306 L 847 317.5 Z" fill="#e5484d" fill-opacity="0.12" stroke="#e5484d" stroke-width="2"/>
+<circle cx="812.5" cy="191" r="4.5" fill="#e5484d" stroke="#222"/>
+<circle cx="686" cy="306" r="4.5" fill="#e5484d" stroke="#222"/>
+<circle cx="847" cy="317.5" r="4.5" fill="#e5484d" stroke="#222"/>
+<text x="790" y="180" font-size="15" text-anchor="end" fill="#e5484d" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">(600, 160)</text>
+
+<!-- 底部公式 -->
+<text x="492" y="502" font-size="18" text-anchor="middle" fill="#1f6fd1" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">x' = (x + 1) × width / 2</text>
+<text x="492" y="534" font-size="18" text-anchor="middle" fill="#2f9e44" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">y' = (1 - y) × height / 2</text>
+</svg>

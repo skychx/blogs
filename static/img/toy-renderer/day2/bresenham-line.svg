@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="984" height="484" viewBox="0 0 984 484">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f6fd1"/>
+    </marker>
+    <clipPath id="card-clip">
+      <rect x="36" y="54" width="912" height="364" rx="10"/>
+    </clipPath>
+  </defs>
+
+  <!-- 外层背景 -->
+  <rect width="984" height="484" fill="#eef2f6"/>
+
+  <!-- 顶部标题 -->
+  <text x="492" y="35" font-size="19" font-weight="600" text-anchor="middle" fill="#222222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Bresenham 直线算法：误差 ε 与下一个像素的选择</text>
+
+  <!-- 白色圆角卡片底板 -->
+  <rect x="36" y="54" width="912" height="364" rx="10" fill="#ffffff"/>
+
+  <!-- 卡片内部网格与理论直线（裁剪在圆角内） -->
+  <g clip-path="url(#card-clip)">
+    <!-- 半整数辅助线（像素边界） -->
+    <g stroke="#e5e8ec" stroke-width="1">
+      <line x1="66" y1="54" x2="66" y2="418"/>
+      <line x1="266" y1="54" x2="266" y2="418"/>
+      <line x1="466" y1="54" x2="466" y2="418"/>
+      <line x1="666" y1="54" x2="666" y2="418"/>
+      <line x1="866" y1="54" x2="866" y2="418"/>
+    </g>
+
+    <!-- 整数像素中心网格（绿色） -->
+    <g stroke="#2f9e44" stroke-opacity="0.7" stroke-width="2">
+      <!-- 竖线：x-1, x, x+1, x+2 -->
+      <line x1="166" y1="54" x2="166" y2="418"/>
+      <line x1="366" y1="54" x2="366" y2="418"/>
+      <line x1="566" y1="54" x2="566" y2="418"/>
+      <line x1="766" y1="54" x2="766" y2="418"/>
+      <!-- 横线：y+1, y -->
+      <line x1="36" y1="134" x2="948" y2="134"/>
+      <line x1="36" y1="334" x2="948" y2="334"/>
+    </g>
+
+    <!-- 中点阈值线 y + 0.5（橙色虚线） -->
+    <line x1="36" y1="234" x2="948" y2="234" stroke="#f08c00" stroke-width="1.75" stroke-dasharray="7,5"/>
+
+    <!-- 理论直线（斜率 k = 1/3，经过 (166, 334) 和 (766, 134)） -->
+    <line x1="36" y1="377.33" x2="948" y2="73.33" stroke="#e5484d" stroke-width="2.5"/>
+
+    <!-- 蓝色虚线辅助线（用于标注 ε、k、ε+k） -->
+    <g stroke="#1f6fd1" stroke-width="1.5" stroke-dasharray="4,4">
+      <!-- 从 (x, y+ε) 向右延伸 -->
+      <line x1="366" y1="267.33" x2="656" y2="267.33"/>
+      <!-- 从 (x+1, y+ε+k) 向右延伸 -->
+      <line x1="566" y1="200.67" x2="722" y2="200.67"/>
+    </g>
+
+    <!-- 蓝色双向尺寸箭头：ε -->
+    <line x1="402" y1="269" x2="402" y2="332" stroke="#1f6fd1" stroke-width="1.75" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+    <!-- 蓝色双向尺寸箭头：k -->
+    <line x1="636" y1="202.5" x2="636" y2="265.5" stroke="#1f6fd1" stroke-width="1.75" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+    <!-- 蓝色双向尺寸箭头：ε + k -->
+    <line x1="702" y1="202.5" x2="702" y2="332" stroke="#1f6fd1" stroke-width="1.75" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+  </g>
+
+  <!-- 白色圆角卡片边框（盖在网格之上保持边缘干脆） -->
+  <rect x="36" y="54" width="912" height="364" rx="10" fill="none" stroke="#666666" stroke-width="1"/>
+
+  <!-- 坐标轴文字标注 -->
+  <g font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+    <!-- 左侧 y 坐标 -->
+    <rect x="92" y="106" width="56" height="24" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+    <text x="144" y="124" font-size="17" font-style="italic" font-weight="600" text-anchor="end" fill="#2f9e44">y + 1</text>
+
+    <rect x="78" y="206" width="70" height="24" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+    <text x="144" y="224" font-size="16" font-style="italic" font-weight="600" text-anchor="end" fill="#f08c00">y + 0.5</text>
+
+    <rect x="116" y="306" width="32" height="24" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+    <text x="144" y="324" font-size="17" font-style="italic" font-weight="600" text-anchor="end" fill="#2f9e44">y</text>
+
+    <!-- 底部 x 坐标 -->
+    <rect x="348" y="352" width="36" height="24" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+    <text x="366" y="370" font-size="17" font-style="italic" font-weight="600" text-anchor="middle" fill="#2f9e44">x</text>
+
+    <rect x="536" y="352" width="60" height="24" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+    <text x="566" y="370" font-size="17" font-style="italic" font-weight="600" text-anchor="middle" fill="#2f9e44">x + 1</text>
+  </g>
+
+  <!-- 像素点与理论点 -->
+  <!-- 已绘制像素 (x, y) -->
+  <circle cx="366" cy="334" r="7" fill="#2f9e44" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="366" cy="334" r="7" fill="none" stroke="#2f9e44" stroke-width="1.5"/>
+
+  <!-- 候选像素 (x+1, y) -->
+  <circle cx="566" cy="334" r="7" fill="#ffffff" stroke="#2f9e44" stroke-width="2.5"/>
+
+  <!-- 候选像素 (x+1, y+1) -->
+  <circle cx="566" cy="134" r="7" fill="#ffffff" stroke="#2f9e44" stroke-width="2.5"/>
+
+  <!-- 理论直线上的点 (x, y + ε) -->
+  <circle cx="366" cy="267.33" r="5.5" fill="#e5484d" stroke="#ffffff" stroke-width="1.5"/>
+
+  <!-- 理论直线上的点 (x + 1, y + ε + k) -->
+  <circle cx="566" cy="200.67" r="5.5" fill="#e5484d" stroke="#ffffff" stroke-width="1.5"/>
+
+  <!-- 点的文字标注 -->
+  <g font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+    <!-- (x, y + ε) -->
+    <rect x="262" y="238" width="90" height="24" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+    <text x="348" y="256" font-size="16" font-style="italic" font-weight="600" text-anchor="end" fill="#e5484d">(x, y + ε)</text>
+
+    <!-- (x + 1, y + ε + k) -->
+    <rect x="414" y="168" width="138" height="24" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+    <text x="548" y="186" font-size="16" font-style="italic" font-weight="600" text-anchor="end" fill="#e5484d">(x + 1, y + ε + k)</text>
+
+    <!-- (x, y) 标注 -->
+    <text x="348" y="324" font-size="14" font-style="italic" text-anchor="end" fill="#2f9e44">(x, y)</text>
+
+    <!-- (x + 1, y + 1) 候选标注 -->
+    <rect x="578" y="106" width="102" height="22" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+    <text x="582" y="122" font-size="14" font-style="italic" fill="#2f9e44">(x + 1, y + 1)</text>
+
+    <!-- (x + 1, y) 候选标注 -->
+    <rect x="578" y="344" width="76" height="22" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+    <text x="582" y="360" font-size="14" font-style="italic" fill="#2f9e44">(x + 1, y)</text>
+
+    <!-- 尺寸标注 ε, k, ε + k -->
+    <text x="414" y="306" font-size="17" font-style="italic" font-weight="600" fill="#1f6fd1">ε</text>
+    <text x="648" y="240" font-size="17" font-style="italic" font-weight="600" fill="#1f6fd1">k</text>
+    <rect x="712" y="254" width="52" height="24" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+    <text x="716" y="272" font-size="17" font-style="italic" font-weight="600" fill="#1f6fd1">ε + k</text>
+  </g>
+
+  <!-- 底部图例 -->
+  <g font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif" font-size="14" fill="#555555">
+    <!-- 理论直线 -->
+    <line x1="126" y1="452" x2="154" y2="452" stroke="#e5484d" stroke-width="2.5"/>
+    <text x="162" y="457">理论直线（斜率 k）</text>
+
+    <!-- 已绘制像素 -->
+    <circle cx="332" cy="452" r="6" fill="#2f9e44"/>
+    <text x="346" y="457">已绘制像素 (x, y)</text>
+
+    <!-- 候选像素 -->
+    <circle cx="508" cy="452" r="6" fill="#ffffff" stroke="#2f9e44" stroke-width="2.2"/>
+    <text x="522" y="457">候选像素 (x+1, y) / (x+1, y+1)</text>
+
+    <!-- 中点阈值 -->
+    <line x1="766" y1="452" x2="794" y2="452" stroke="#f08c00" stroke-width="2" stroke-dasharray="6,4"/>
+    <text x="802" y="457">中点 y + 0.5</text>
+  </g>
+</svg>

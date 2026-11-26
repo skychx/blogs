@@ -135,7 +135,7 @@ function lineDDA(x1: number, y1: number, x2: number, y2: number, frame: Frame, c
 
 然后我们用这个算法测试一下不同起点不同斜率的直线，看效果运行良好：
 
-<RendererDemo src="day02/dda" title="DDA 直线算法画出的直线" />
+<RendererDemo size="400" src="day02/dda" title="DDA 直线算法画出的直线" />
 
 
 这个算法就是经典的 [DDA (Digital differential analyzer) 算法](https://www.wikiwand.com/en/Digital_differential_analyzer_(graphics_algorithm))，他比我们一开始的代码要高效的多：
@@ -178,7 +178,7 @@ function lineDDA(x1: number, y1: number, x2: number, y2: number, frame: Frame, c
 
 我们再把思路完善一下，把每次取舍时的误差考虑进去：
 
-![day2_Bresenham_line](https://image-1255652541.file.myqcloud.com/uPic/day2_Bresenham_line.jpg)
+![Bresenham 直线算法：误差 ε 的递推](/img/toy-renderer/day2/bresenham-error.svg)
 
 如上图所示，实际上绘制的点的位置是 $(x, y)$，理论上点位置是 $(x,\ y + \epsilon)$。
 
@@ -396,9 +396,17 @@ for (let i = 0; i < model.nfaces(); i++) {
 frame.render(canvas);
 ```
 
+代码里那两行视口变换，可以配合下面两张图建立直觉。第一张图看整体：模型里的点都落在 $[-1, 1]^2$ 这个方框里，屏幕是 $[0, width] \times [0, height]$ 的方框，四个角一一对应。注意模型坐标系的 y 轴朝上、屏幕的 y 轴朝下，所以模型里 y = 1 的那条边，对应的是屏幕最上面的一行：
+
+![视口变换：从模型坐标系到屏幕坐标系](/img/toy-renderer/day2/viewport-transform.svg)
+
+第二张图把公式拆成两步看。x 方向就是普通的「先平移再缩放」，示例点 0.5 经过两步变成 600，始终待在数轴的 75% 位置上；y 方向的 `1 - y` 相当于先翻转再平移，最后同样缩放——0.6 这个在「上方」的点，最终落在 y' = 160，离屏幕顶部更近，上下关系没有乱：
+
+![视口变换分两步：平移（翻转）与缩放](/img/toy-renderer/day2/viewport-steps.svg)
 
 
-<RendererDemo src="day02/obj" title="模型的线框图" />
+
+<RendererDemo size={600} src="day02/obj" title="模型的线框图" />
 
 
 
