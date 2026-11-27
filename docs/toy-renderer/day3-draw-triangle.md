@@ -174,7 +174,13 @@ function drawCrossProductTriangle(canvas: HTMLCanvasElement) {
 
 本小节介绍一个更通用的定理——**重心坐标（Barycentric Coordinate）**。其实[重心坐标](https://www.wikiwand.com/en/Barycentric_coordinate_system)用来画三角形还是有些大材小用了，他最重要的运用其实是用来做**插值**，不过插值的具体运用我们后续章节再探讨，今天我们看看重心坐标的推导和代码实现。
 
+:::info
+重心坐标和重心是两回事。
 
+想象这个三角形是一块自身没有重量的硬纸板。现在你在三个顶点 $A, B, C$ 上分别放三个砝码，重量分别是 $\alpha, \beta, \gamma$（总重量 $\alpha + \beta + \gamma = 1$）。此时，如果你用一根手指去顶这块纸板，能刚好让它保持水平平衡的那个支点（也就是整个系统的物理重心），精确地就是点 $P$。
+
+如果三个顶点放的砝码一样重，即 $(\alpha, \beta, \gamma) = (\frac{1}{3}, \frac{1}{3}, \frac{1}{3})$，平衡点 $P$ 就刚好落在我们中学学过的三角形**几何重心**上。
+:::
 
 ### 3.1 数学推导
 
@@ -305,15 +311,19 @@ function barycentric(pts: Vec2[], P: Vec2): Vec3 {
   const x: Vec3 = [B[0] - A[0], C[0] - A[0], A[0] - P[0]]; // AB、AC、PA 在 x 轴上的分量
   const y: Vec3 = [B[1] - A[1], C[1] - A[1], A[1] - P[1]]; // AB、AC、PA 在 y 轴上的分量
 
-  // [u, v, 1] 和 x、y 两个向量的点乘都为 0，所以 x、y 叉乘得到的向量和 [u, v, 1] 平行
-  const u = cross(x, y);
+  // [u, v, 1] 和 x、y 两个向量的点乘都为 0，所以 x、y 叉乘得到的向量 [e, f, g] 和 [u, v, 1] 平行
+  const [e, f, g] = cross(x, y);
 
-  // A、B、C、P 的坐标都是整数，所以 u[2] 也一定是整数，取值为 ..., -2, -1, 0, 1, 2, ...
-  // 所以 u[2] 的绝对值小于 1 意味着它就是 0，三角形退化成了一条线段，直接舍弃
-  if (Math.abs(u[2]) < 1) {
+  // A、B、C、P 的坐标都是整数，所以 g 也一定是整数，取值为 ..., -2, -1, 0, 1, 2, ...
+  // 所以 g 的绝对值小于 1 意味着它就是 0，三角形退化成了一条线段，直接舍弃
+  if (Math.abs(g) < 1) {
     return [-1, 1, 1];
   }
-  return [1 - (u[0] + u[1]) / u[2], u[0] / u[2], u[1] / u[2]];
+
+  // 除以 g 还原出 u 和 v，返回对应顶点 A、B、C 的重心坐标 [1-u-v, u, v]
+  const u = e / g;
+  const v = f / g;
+  return [1-u-v, u, v];
 }
 ```
 
@@ -385,7 +395,7 @@ function triangle(pts: Vec2[], frame: Frame, color: Color) {
 
 最后我们绘制出的结果就是这样的，看着还是有些酷炫的：
 
-<RendererDemo src="day03/random-colors" title="随机着色" />
+<RendererDemo size={400} src="day03/random-colors" title="随机着色" />
 
 
 
@@ -449,7 +459,7 @@ for (let i = 0; i < model.nfaces(); i++) {
 
 最后生成的图片就是这样的：
 
-<RendererDemo src="day03/light" title="简单的光照着色" />
+<RendererDemo size={400} src="day03/light" title="简单的光照着色" />
 
 <br />
 

@@ -162,12 +162,12 @@ function world2screen(v: Vec3): Vec3 {
 
 加入 Z-buffering 计算后，我们渲染的模型就完全正常了：
 
-<RendererDemo src="day04/zbuffer-model" title="加入 Z-buffering 后的渲染结果" />
+<RendererDemo size={400} src="day04/zbuffer-model" title="加入 Z-buffering 后的渲染结果" />
 
 
 相应的，如果把 Z-buffering 渲染为一张图（离我们越近越白），则是下面这样的：
 
-<RendererDemo src="day04/zbuffer-image" title="把 Z-buffering 画成一张灰度图" />
+<RendererDemo size={400} src="day04/zbuffer-image" title="把 Z-buffering 画成一张灰度图" />
 
 <br />
 
@@ -197,7 +197,7 @@ $$
 vt  0.532 0.923 0.000
 ```
 
-`vt` 就是纹理坐标（texture coordinate），一般叫作 **uv 坐标**，前两个数分别是 u 和 v，取值范围都是 $[0, 1]$（第三个数用不到）。而 `f` 那一行里，每组数字中间的那个数，就是这个顶点对应的 uv 坐标的序号：
+`vt` 就是纹理坐标（vertex texture coordinate），一般叫作 **uv 坐标**，前两个数分别是 u 和 v，取值范围都是 $[0, 1]$（第三个数用不到）。而 `f` 那一行里，每组数字中间的那个数，就是这个顶点对应的 uv 坐标的序号：
 
 ```bash
 f 24/1/24 25/2/25 26/3/26
@@ -264,13 +264,17 @@ export class Texture {
 
 ### 4.4 插值 uv
 
-剩下的事情就很简单了：模型解析时把 `vt` 也读进来，然后在光栅化的时候，用重心坐标对三个顶点的 uv 做插值，再拿插值出来的 uv 去贴图里取颜色：
+到这里可能会有一个疑问：贴图本身就是一张完整的图片，为什么还要像深度 `z` 一样，对 uv 坐标做插值？
+
+原因和 `z` 值其实是一样的：`.obj` 文件里**只记录了三角形三个顶点的 uv 坐标**，并没有记录三角形内部每个像素对应贴图的哪里。而且屏幕上的三角形和贴图上的三角形在位置、大小、朝向上都完全不同，不可能直接拿屏幕坐标 `(x, y)` 去贴图里取颜色。
+
+所以光栅化遍历到三角形内部的像素 $P$ 时，我们需要借助重心坐标，根据三个顶点的 uv 坐标插值出 $P$ 对应的 $(u, v)$——**「把屏幕像素映射到贴图位置」这一步，本身就是通过重心坐标插值完成的**。算出 $(u, v)$ 之后，再调用 `texture.get(u, v)` 去贴图里取颜色即可：
 
 ```ts
 // 带纹理的三角形光栅化：和上面的 triangle 相比，多了插值 uv、从贴图里取颜色这两步
 function triangleWithTexture(
-  pts: Vec3[],
-  uvs: Vec2[],
+  pts: Vec3[], // 三角形三个顶点的屏幕坐标 [A, B, C]
+  uvs: Vec2[], // 与 pts 一一对应的三个顶点 uv 坐标（从 .obj 的 vt 和 f 中读取）
   zbuffer: Float32Array,
   frame: Frame,
   texture: Texture,
@@ -328,7 +332,7 @@ if (intensity > 0) {
 
 贴上纹理以后，人头模型一下子就有了皮肤和头发：
 
-<RendererDemo src="day04/texture" title="贴上纹理以后的模型" />
+<RendererDemo size={600} src="day04/texture" title="贴上纹理以后的模型" />
 
 <br />
 
