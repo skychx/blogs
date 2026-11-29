@@ -471,11 +471,9 @@ if (shading === 'flat') {
 
 ## 参考链接
 
-[tinyrenderer Lesson 5: Moving the camera](https://github.com/ssloy/tinyrenderer/wiki/Lesson-5:-Moving-the-camera)
-
-[tinyrenderer（第二版）：Better camera handling](https://haqr.eu/tinyrenderer/camera/)
-
-[GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
+- [tinyrenderer Lesson 5: Moving the camera](https://github.com/ssloy/tinyrenderer/wiki/Lesson-5:-Moving-the-camera)
+- [tinyrenderer（第二版）：Better camera handling](https://haqr.eu/tinyrenderer/camera/)
+- [GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
 
 <br />
 

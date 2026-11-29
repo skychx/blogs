@@ -140,9 +140,8 @@ const color = shader.fragment(bar, [x, y, z]);
 
 ## 参考链接
 
-[tinyrenderer Technical difficulties: linear interpolation with perspective deformations](https://github.com/ssloy/tinyrenderer/wiki/Technical-difficulties:-linear-interpolation-with-perspective-deformations)
-
-[GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
+- [tinyrenderer Technical difficulties: linear interpolation with perspective deformations](https://github.com/ssloy/tinyrenderer/wiki/Technical-difficulties:-linear-interpolation-with-perspective-deformations)
+- [GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
 
 <br />
 

@@ -308,13 +308,10 @@ const ambient = 0.5 * ao;
 
 ## 参考链接
 
-[tinyrenderer Lesson 8: Ambient occlusion](https://github.com/ssloy/tinyrenderer/wiki/Lesson-8:-Ambient-occlusion)
-
-[tinyrenderer（第二版）：Indirect lighting](https://haqr.eu/tinyrenderer/ssao/)
-
-[Sphere Point Picking - Wolfram MathWorld](https://mathworld.wolfram.com/SpherePointPicking.html)
-
-[GAMES202-高质量实时渲染](https://www.bilibili.com/video/BV1YK4y1T7yY)
+- [tinyrenderer Lesson 8: Ambient occlusion](https://github.com/ssloy/tinyrenderer/wiki/Lesson-8:-Ambient-occlusion)
+- [tinyrenderer（第二版）：Indirect lighting](https://haqr.eu/tinyrenderer/ssao/)
+- [Sphere Point Picking - Wolfram MathWorld](https://mathworld.wolfram.com/SpherePointPicking.html)
+- [GAMES202-高质量实时渲染](https://www.bilibili.com/video/BV1YK4y1T7yY)
 
 <br />
 

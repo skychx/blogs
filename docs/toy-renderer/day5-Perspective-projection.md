@@ -350,13 +350,10 @@ function perspMatrix(v: Vec3): Vec3 {
 
 ## 参考链接
 
-[tinyrenderer Lesson 4: Perspective projection](https://github.com/ssloy/tinyrenderer/wiki/Lesson-4:-Perspective-projection)
-
-[tinyrenderer（第二版）：A crude (but simple) approach to camera handling](https://haqr.eu/tinyrenderer/camera-naive/)
-
-[GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
-
-[3Blue1Brown：线性代数的本质](https://www.bilibili.com/video/BV1ys411472E)
+- [tinyrenderer Lesson 4: Perspective projection](https://github.com/ssloy/tinyrenderer/wiki/Lesson-4:-Perspective-projection)
+- [tinyrenderer（第二版）：A crude (but simple) approach to camera handling](https://haqr.eu/tinyrenderer/camera-naive/)
+- [GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
+- [3Blue1Brown：线性代数的本质](https://www.bilibili.com/video/BV1ys411472E)
 
 <br />
 

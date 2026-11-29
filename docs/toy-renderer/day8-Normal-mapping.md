@@ -441,15 +441,11 @@ $$
 
 ## 参考链接
 
-[tinyrenderer Lesson 6: Shaders for the software renderer](https://github.com/ssloy/tinyrenderer/wiki/Lesson-6:-Shaders-for-the-software-renderer)
-
-[tinyrenderer Lesson 6bis: tangent space normal mapping](https://github.com/ssloy/tinyrenderer/wiki/Lesson-6bis:-tangent-space-normal-mapping)
-
-[tinyrenderer（第二版）：More data!](https://haqr.eu/tinyrenderer/textures/)
-
-[tinyrenderer（第二版）：Tangent space normal mapping](https://haqr.eu/tinyrenderer/tangent/)
-
-[GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
+- [tinyrenderer Lesson 6: Shaders for the software renderer](https://github.com/ssloy/tinyrenderer/wiki/Lesson-6:-Shaders-for-the-software-renderer)
+- [tinyrenderer Lesson 6bis: tangent space normal mapping](https://github.com/ssloy/tinyrenderer/wiki/Lesson-6bis:-tangent-space-normal-mapping)
+- [tinyrenderer（第二版）：More data!](https://haqr.eu/tinyrenderer/textures/)
+- [tinyrenderer（第二版）：Tangent space normal mapping](https://haqr.eu/tinyrenderer/tangent/)
+- [GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
 
 <br />
 

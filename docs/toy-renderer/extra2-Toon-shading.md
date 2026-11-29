@@ -161,9 +161,8 @@ function drawEdges(frame: Frame, edges: Float32Array) {
 
 ## 参考链接
 
-[tinyrenderer（第二版）：Bonus: toon shading](https://haqr.eu/tinyrenderer/toon/)
-
-[Sobel operator](https://www.wikiwand.com/en/Sobel_operator)
+- [tinyrenderer（第二版）：Bonus: toon shading](https://haqr.eu/tinyrenderer/toon/)
+- [Sobel operator](https://www.wikiwand.com/en/Sobel_operator)
 
 <br />
 

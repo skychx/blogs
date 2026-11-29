@@ -426,13 +426,10 @@ frame.render(canvas);
 
 ## 参考连接：
 
-[Line Drawing on Raster Displays](https://www.cs.helsinki.fi/group/goa/mallinnus/lines/gsoft2.html)
-
-[The Bresenham Line-Drawing Algorithm](https://www.cs.helsinki.fi/group/goa/mallinnus/lines/bresenh.html)
-
-[DDA Line Drawing Algorithm - Computer Graphics](https://www.youtube.com/watch?v=W5P8GlaEOSI)
-
-[Bresenham's Line Drawing Algorithm](https://www.youtube.com/watch?v=RGB-wlatStc&list=LL&index=2&t=1s)
+- [Line Drawing on Raster Displays](https://www.cs.helsinki.fi/group/goa/mallinnus/lines/gsoft2.html)
+- [The Bresenham Line-Drawing Algorithm](https://www.cs.helsinki.fi/group/goa/mallinnus/lines/bresenh.html)
+- [DDA Line Drawing Algorithm - Computer Graphics](https://www.youtube.com/watch?v=W5P8GlaEOSI)
+- [Bresenham's Line Drawing Algorithm](https://www.youtube.com/watch?v=RGB-wlatStc&list=LL&index=2&t=1s)
 
 <br />
 

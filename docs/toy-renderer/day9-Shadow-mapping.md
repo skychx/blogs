@@ -287,11 +287,9 @@ Shadow Mapping 的代价是每一帧都要多渲染一遍，几乎多了一倍�
 
 ## 参考链接
 
-[tinyrenderer Lesson 7: Shadow mapping](https://github.com/ssloy/tinyrenderer/wiki/Lesson-7:-Shadow-mapping)
-
-[tinyrenderer（第二版）：Shadow mapping](https://haqr.eu/tinyrenderer/shadow/)
-
-[GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
+- [tinyrenderer Lesson 7: Shadow mapping](https://github.com/ssloy/tinyrenderer/wiki/Lesson-7:-Shadow-mapping)
+- [tinyrenderer（第二版）：Shadow mapping](https://haqr.eu/tinyrenderer/shadow/)
+- [GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
 
 <br />
 

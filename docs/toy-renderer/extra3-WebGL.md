@@ -579,15 +579,11 @@ function startSoftware(canvas: HTMLCanvasElement, context: DemoContext) {
 
 ## 参考链接
 
-[WebGPU Fundamentals](https://webgpufundamentals.org/webgpu/lessons/webgpu-fundamentals.html)
-
-[WebGPU 规范](https://www.w3.org/TR/webgpu/)
-
-[WGSL 规范](https://www.w3.org/TR/WGSL/)
-
-[Followup: Normal Mapping Without Precomputed Tangents](http://www.thetenthplanet.de/archives/1180)
-
-[GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
+- [WebGPU Fundamentals](https://webgpufundamentals.org/webgpu/lessons/webgpu-fundamentals.html)
+- [WebGPU 规范](https://www.w3.org/TR/webgpu/)
+- [WGSL 规范](https://www.w3.org/TR/WGSL/)
+- [Followup: Normal Mapping Without Precomputed Tangents](http://www.thetenthplanet.de/archives/1180)
+- [GAMES101-现代计算机图形学入门](https://www.bilibili.com/video/BV1X7411F744)
 
 <br />
 
