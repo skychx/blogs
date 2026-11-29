@@ -52,10 +52,26 @@ $$
 
 ![同一个点 P，在两个坐标系里的坐标](/img/toy-renderer/day6/change-of-basis.svg)
 
-两组基向量之间，一定可以用一个 3x3 的矩阵 $M$ 联系起来：
+新坐标系的三个基向量 $\vec{i'}$、$\vec{j'}$、$\vec{k'}$，本质上也是空间里的三个普通向量，所以都可以用旧坐标系的基向量 $(\vec{i}, \vec{j}, \vec{k})$ 线性表示（也就是写出它们在旧坐标系里的坐标）：
+
+$$
+\begin{aligned}
+\vec{i'} &= m_{11}\vec{i} + m_{21}\vec{j} + m_{31}\vec{k} \\
+\vec{j'} &= m_{12}\vec{i} + m_{22}\vec{j} + m_{32}\vec{k} \\
+\vec{k'} &= m_{13}\vec{i} + m_{23}\vec{j} + m_{33}\vec{k}
+\end{aligned}
+$$
+
+把这三条式子按矩阵乘法合并起来，就能得到两组基向量之间的关系：
 
 $$
 \begin{bmatrix}\vec{i'} & \vec{j'} & \vec{k'}\end{bmatrix} =
+\begin{bmatrix}\vec{i} & \vec{j} & \vec{k}\end{bmatrix}
+\begin{bmatrix}
+m_{11} & m_{12} & m_{13} \\
+m_{21} & m_{22} & m_{23} \\
+m_{31} & m_{32} & m_{33}
+\end{bmatrix} =
 \begin{bmatrix}\vec{i} & \vec{j} & \vec{k}\end{bmatrix} M
 $$
 
@@ -72,7 +88,7 @@ $$
 \begin{bmatrix}x' \\ y' \\ z'\end{bmatrix}
 $$
 
-其中 $(O'_x, O'_y, O'_z)$ 是 $O'$ 在原来坐标系里的坐标。再把 $[\vec{i'}\ \vec{j'}\ \vec{k'}]$ 换成 $[\vec{i}\ \vec{j}\ \vec{k}] M$，等式两边就都只剩下 $[\vec{i}\ \vec{j}\ \vec{k}]$ 了，把它约掉（它是可逆的）：
+其中 $(O'_x, O'_y, O'_z)$ 是 $O'$ 在原来坐标系里的坐标。现在等式里同时混着新旧两组基向量，没法直接把坐标拿出来算；我们把 $[\vec{i'}\ \vec{j'}\ \vec{k'}]$ 换成 $[\vec{i}\ \vec{j}\ \vec{k}] M$，把所有项都统一到旧基向量下，这时等式两边就都只剩下 $[\vec{i}\ \vec{j}\ \vec{k}]$ 了，把它约掉（它是可逆的）：
 
 $$
 \begin{bmatrix}x \\ y \\ z\end{bmatrix} =
@@ -120,7 +136,7 @@ up 只是一个大概的方向，比如图里竖直朝上的 up，它和视线�
 
 所以原点应该放在 **center**。这样变换以后，center 在原点，eye 正好在 z 轴上、离原点 $|eye - center|$ 的位置，投影矩阵里的 $c$ 取 $|eye - center|$ 就行了。
 
-> 注：原教程第一版的正文里，平移用的是 eye，但代码里用的又是 center，很多人在这里被绕晕过。第二版统一成了 center，我们也用 center
+![原点放在 eye 和放在 center 的区别](/img/toy-renderer/day6/origin-position.svg)
 
 ### 3.3 代码实现
 
@@ -210,6 +226,10 @@ function viewport(x: number, y: number, w: number, h: number): Mat {
 
 我们一般不会让模型撑满整个画布，四周会留一点边。代码里用的是 `viewport(width / 8, height / 8, (width * 3) / 4, (height * 3) / 4)`，也就是上下左右各留出 1/8 的边。
 
+:::info 为什么视口左上角是 $(x, y)$ 而不是 $(0, 0)$？
+整个屏幕（画布）的左上角确实是 $(0, 0)$，但 **视口（Viewport）** 指的是屏幕里用来显示渲染结果的那一块矩形区域，它不一定铺满整个画布——比如上面四周留边、双人分屏、或者画中画小地图，都需要把画面画到从 $(x, y)$ 开始的子区域里。如果想铺满整块画布，直接传 `viewport(0, 0, width, height)` 即可。
+:::
+
 ## 5.坐标变换链
 
 到这里，一个顶点从模型文件里读出来，到最后画到屏幕上，要经过的变换就都齐了：
@@ -277,13 +297,28 @@ $$
 
 问题出在哪呢？其实我们需要的并不是「把法线变换一下」，而是**变换以后的图形的法线**。
 
-设变换以后的法线是 $\vec{n'}$，它要和变换以后的线段方向 $M\vec{t}$ 垂直。我们试一下 $\vec{n'} = (M^{-1})^T\vec{n}$：
+假设我们要找的法线变换矩阵是 $G$，也就是 $\vec{n'} = G\vec{n}$。两个列向量的点乘 $\vec{a} \cdot \vec{b}$ 可以写成矩阵乘法 $\vec{a}^T \vec{b}$，所以：
+
+- 变换前，法线 $\vec{n}$ 和线段方向 $\vec{t}$ 垂直：$\vec{n}^T \vec{t} = 0$
+- 变换后，新法线 $G\vec{n}$ 和新线段方向 $M\vec{t}$ 必须仍然垂直：
 
 $$
-\vec{n'} \cdot (M\vec{t}) = ((M^{-1})^T\vec{n}) \cdot (M\vec{t}) = \vec{n} \cdot (M^{-1}M\vec{t}) = \vec{n} \cdot \vec{t} = 0
+(G\vec{n})^T (M\vec{t}) = 0
 $$
 
-中间用到了点乘的一个性质 $(A^T\vec{a})\cdot\vec{b} = \vec{a}\cdot(A\vec{b})$。结论就是：**模型用矩阵 $M$ 变换时，法线要用 $M$ 的逆矩阵的转置（简称逆转置矩阵）来变换**。
+利用矩阵转置的性质 $(AB)^T = B^T A^T$ 把左边展开：
+
+$$
+\vec{n}^T (G^T M) \vec{t} = 0
+$$
+
+对照已知的 $\vec{n}^T \vec{t} = 0$，只要中间的 $G^T M = I$（单位矩阵），这个等式就必然成立。两边先右乘 $M^{-1}$ 得到 $G^T = M^{-1}$，再同时转置，就直接解出了 $G$：
+
+$$
+G = (M^{-1})^T
+$$
+
+结论就是：**模型用矩阵 $M$ 变换时，法线要用 $M$ 的逆矩阵的转置（简称逆转置矩阵）来变换**。
 
 用上面的例子验证一下：
 

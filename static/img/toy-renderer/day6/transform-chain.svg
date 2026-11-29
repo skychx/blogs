@@ -1,39 +1,210 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="634" viewBox="0 0 680 634">
-<defs><marker id="arrow-axis" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#333333"/></marker><marker id="arrow-444444" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#444444"/></marker><marker id="arrow-e5484d" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e5484d"/></marker><marker id="arrow-2f9e44" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2f9e44"/></marker><marker id="arrow-1f6fd1" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f6fd1"/></marker><marker id="arrow-f08c00" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f08c00"/></marker><marker id="arrow-888888" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#888888"/></marker></defs>
-<rect width="680" height="634" fill="#eef2f6"/>
-<rect x="60" y="40" width="260" height="54" rx="10" fill="#ffffff" stroke="#666666"/>
-<text x="190" y="64" font-size="17" text-anchor="middle" fill="#222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">模型坐标</text>
-<text x="190" y="83" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">object coordinates</text>
-<line x1="190" y1="98" x2="190" y2="130" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#arrow-1f6fd1)"/>
-<text x="208" y="119" font-size="15" fill="#1f6fd1" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Model 矩阵</text>
-<text x="208" y="137" font-size="13" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">把模型摆到场景里</text>
-<rect x="60" y="140" width="260" height="54" rx="10" fill="#ffffff" stroke="#666666"/>
-<text x="190" y="164" font-size="17" text-anchor="middle" fill="#222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">世界坐标</text>
-<text x="190" y="183" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">world coordinates</text>
-<line x1="190" y1="198" x2="190" y2="230" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#arrow-1f6fd1)"/>
-<text x="208" y="219" font-size="15" fill="#1f6fd1" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">View 矩阵</text>
-<text x="208" y="237" font-size="13" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">换到相机的视角（lookAt）</text>
-<rect x="60" y="240" width="260" height="54" rx="10" fill="#ffffff" stroke="#666666"/>
-<text x="190" y="264" font-size="17" text-anchor="middle" fill="#222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">观察坐标</text>
-<text x="190" y="283" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">eye coordinates</text>
-<line x1="190" y1="298" x2="190" y2="330" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#arrow-1f6fd1)"/>
-<text x="208" y="319" font-size="15" fill="#1f6fd1" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Projection 矩阵</text>
-<text x="208" y="337" font-size="13" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">透视投影</text>
-<rect x="60" y="340" width="260" height="54" rx="10" fill="#ffffff" stroke="#666666"/>
-<text x="190" y="364" font-size="17" text-anchor="middle" fill="#222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">裁剪坐标</text>
-<text x="190" y="383" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">clip coordinates</text>
-<line x1="190" y1="398" x2="190" y2="430" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#arrow-1f6fd1)"/>
-<text x="208" y="419" font-size="15" fill="#1f6fd1" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">透视除法</text>
-<text x="208" y="437" font-size="13" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">除以 w</text>
-<rect x="60" y="440" width="260" height="54" rx="10" fill="#ffffff" stroke="#666666"/>
-<text x="190" y="464" font-size="17" text-anchor="middle" fill="#222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">标准化设备坐标</text>
-<text x="190" y="483" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">NDC</text>
-<line x1="190" y1="498" x2="190" y2="530" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#arrow-1f6fd1)"/>
-<text x="208" y="519" font-size="15" fill="#1f6fd1" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Viewport 矩阵</text>
-<text x="208" y="537" font-size="13" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">视口变换</text>
-<rect x="60" y="540" width="260" height="54" rx="10" fill="#ffffff" stroke="#666666"/>
-<text x="190" y="564" font-size="17" text-anchor="middle" fill="#222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">屏幕坐标</text>
-<text x="190" y="583" font-size="13" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">screen coordinates</text>
-<path d="M 470 98 q 12 0 12 12 v 76 q 0 12 12 12 q -12 0 -12 12 v 76 q 0 12 -12 12" fill="none" stroke="#f08c00" stroke-width="2"/>
-<text x="502" y="204" font-size="15" fill="#f08c00" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">合起来叫 ModelView</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="646" viewBox="0 0 1040 646">
+<defs>
+      <marker id="arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1f6fd1"/></marker>
+      <marker id="arrow-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e5484d"/></marker>
+      <marker id="arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2f9e44"/></marker>
+      <marker id="arrow-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f08c00"/></marker>
+      <marker id="arrow-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1f6fd1"/></marker>
+    </defs>
+<rect width="1040" height="646" fill="#eef2f6"/>
+<rect x="30" y="26" width="268" height="262" rx="12" fill="#ffffff" stroke="#c8d1dc" stroke-width="1.2"/>
+<text x="164.0" y="54" font-size="16" font-weight="600" text-anchor="middle" fill="#222222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">1. 模型坐标</text>
+<text x="164.0" y="72" font-size="12" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Object Space</text>
+<rect x="386" y="26" width="268" height="262" rx="12" fill="#ffffff" stroke="#c8d1dc" stroke-width="1.2"/>
+<text x="520.0" y="54" font-size="16" font-weight="600" text-anchor="middle" fill="#222222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">2. 世界坐标</text>
+<text x="520.0" y="72" font-size="12" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">World Space</text>
+<rect x="742" y="26" width="268" height="262" rx="12" fill="#ffffff" stroke="#c8d1dc" stroke-width="1.2"/>
+<text x="876.0" y="54" font-size="16" font-weight="600" text-anchor="middle" fill="#222222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">3. 观察坐标</text>
+<text x="876.0" y="72" font-size="12" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Eye / View Space</text>
+<rect x="30" y="356" width="268" height="262" rx="12" fill="#ffffff" stroke="#c8d1dc" stroke-width="1.2"/>
+<text x="164.0" y="384" font-size="16" font-weight="600" text-anchor="middle" fill="#222222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">4. 裁剪坐标</text>
+<text x="164.0" y="402" font-size="12" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Clip Space</text>
+<rect x="386" y="356" width="268" height="262" rx="12" fill="#ffffff" stroke="#c8d1dc" stroke-width="1.2"/>
+<text x="520.0" y="384" font-size="16" font-weight="600" text-anchor="middle" fill="#222222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">5. 标准化设备坐标</text>
+<text x="520.0" y="402" font-size="12" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">NDC [-1, 1]³</text>
+<rect x="742" y="356" width="268" height="262" rx="12" fill="#ffffff" stroke="#c8d1dc" stroke-width="1.2"/>
+<text x="876.0" y="384" font-size="16" font-weight="600" text-anchor="middle" fill="#222222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">6. 屏幕坐标</text>
+<text x="876.0" y="402" font-size="12" text-anchor="middle" fill="#888888" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Screen Space</text>
+<line x1="153.7" y1="185.6" x2="99.2" y2="216.2" stroke="#e9edf2" stroke-width="1"/>
+<line x1="153.7" y1="185.6" x2="228.8" y2="207.8" stroke="#e9edf2" stroke-width="1"/>
+<line x1="191.3" y1="196.7" x2="136.7" y2="227.3" stroke="#e9edf2" stroke-width="1"/>
+<line x1="126.5" y1="200.9" x2="201.5" y2="223.1" stroke="#e9edf2" stroke-width="1"/>
+<line x1="228.8" y1="207.8" x2="174.3" y2="238.4" stroke="#e9edf2" stroke-width="1"/>
+<line x1="99.2" y1="216.2" x2="174.3" y2="238.4" stroke="#e9edf2" stroke-width="1"/>
+<line x1="164.0" y1="212.0" x2="227.3" y2="230.7" stroke="#e5484d" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+<text x="238.9" y="238.1" font-size="12" font-weight="600" font-style="italic" fill="#e5484d" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">X</text>
+<line x1="164.0" y1="212.0" x2="164.0" y2="140.5" stroke="#2f9e44" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+<text x="164.0" y="132.5" font-size="12" font-weight="600" font-style="italic" fill="#2f9e44" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Y</text>
+<line x1="164.0" y1="212.0" x2="118.0" y2="237.8" stroke="#1f6fd1" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<text x="107.5" y="247.6" font-size="12" font-weight="600" font-style="italic" fill="#1f6fd1" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Z</text>
+<polygon points="185.4,175.5 192.2,171.7 192.2,150.5 185.4,154.3" fill="#a34730" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="166.4,228.7 203.9,207.7 203.9,174.9 166.4,195.9" fill="#eedcc4" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="177.0,173.0 185.4,175.5 185.4,154.3 177.0,151.8" fill="#b8563c" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="177.0,151.8 185.4,154.3 192.2,150.5 183.8,148.0" fill="#cf6a4f" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="142.5,168.4 168.8,202.1 211.8,178.1 185.5,144.3" fill="#de6b48" stroke="#8f3d24" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="124.1,216.3 166.4,228.7 166.4,195.9 124.1,183.4" fill="#fbf3e4" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="124.1,183.4 166.4,195.9 145.2,168.5" fill="#f5e8d3" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="179.4,210.1 191.6,203.3 191.6,190.5 179.4,197.4" fill="#7cb8e8" stroke="#487aa1" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="138.4,220.7 151.5,224.6 151.5,204.5 138.4,200.6" fill="#8d5b3e" stroke="#5a3825" stroke-width="0.9" stroke-linejoin="round"/>
+<text x="164" y="276" font-size="11.5" fill="#666666" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">居中摆正于局部原点 (0, 0, 0)</text>
+<line x1="504.1" y1="161.9" x2="419.4" y2="213.0" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="504.1" y1="161.9" x2="620.6" y2="199.0" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="527.4" y1="169.3" x2="442.7" y2="220.4" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="487.1" y1="172.1" x2="603.6" y2="209.2" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="550.7" y1="176.8" x2="466.0" y2="227.8" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="470.2" y1="182.3" x2="586.7" y2="219.4" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="574.0" y1="184.2" x2="489.3" y2="235.2" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="453.3" y1="192.6" x2="569.8" y2="229.7" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="597.3" y1="191.6" x2="512.6" y2="242.7" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="436.4" y1="202.8" x2="552.9" y2="239.9" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="620.6" y1="199.0" x2="535.9" y2="250.1" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="419.4" y1="213.0" x2="535.9" y2="250.1" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="520.0" y1="206.0" x2="556.4" y2="217.6" stroke="#e5484d" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+<text x="567.8" y="225.2" font-size="12" font-weight="600" font-style="italic" fill="#e5484d" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">X</text>
+<line x1="520.0" y1="206.0" x2="520.0" y2="165.6" stroke="#2f9e44" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+<text x="520.0" y="157.6" font-size="12" font-weight="600" font-style="italic" fill="#2f9e44" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Y</text>
+<line x1="520.0" y1="206.0" x2="493.5" y2="222.0" stroke="#1f6fd1" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<text x="483.3" y="232.2" font-size="12" font-weight="600" font-style="italic" fill="#1f6fd1" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Z</text>
+<line x1="560.1" y1="191.0" x2="508.2" y2="173.1" stroke="#1f6fd1" stroke-width="1.4" stroke-dasharray="4 4"/>
+<polygon points="488.3,177.7 489.9,198.1 489.9,174.5 488.3,154.0" fill="#e2cfb5" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="514.5,153.3 514.8,157.0 514.8,141.8 514.5,138.0" fill="#963f2a" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="514.8,141.8 522.4,141.7 522.1,137.9 514.5,138.0" fill="#cf6a4f" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="514.8,157.0 522.4,156.9 522.4,141.7 514.8,141.8" fill="#b8563c" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="509.1,159.2 532.9,177.6 531.0,154.1 507.3,135.8" fill="#de6b48" stroke="#8f3d24" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="485.4,178.3 509.1,159.2 507.3,135.8 483.5,154.9" fill="#c25434" stroke="#8f3d24" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="489.9,198.1 528.1,197.6 528.1,173.9 489.9,174.5" fill="#fbf3e4" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="489.9,174.5 528.1,173.9 509.0,158.9" fill="#f5e8d3" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="503.1,198.1 515.0,197.9 515.0,183.4 503.1,183.6" fill="#8d5b3e" stroke="#5a3825" stroke-width="0.9" stroke-linejoin="round"/>
+<g transform="translate(560.1,191.0) rotate(-160.9) scale(0.88)">
+      <rect x="-12" y="-7" width="18" height="14" rx="2.5" fill="#1f6fd1" stroke="#134585" stroke-width="1.2"/>
+      <polygon points="6,-4 15,-8 15,8 6,4" fill="#3b82f6" stroke="#134585" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="-6" cy="-10" r="3.5" fill="#1f6fd1" stroke="#134585" stroke-width="1"/>
+      <circle cx="1" cy="-10" r="3.5" fill="#1f6fd1" stroke="#134585" stroke-width="1"/>
+    </g>
+<text x="556.1" y="213.0" font-size="11.5" fill="#1f6fd1" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">相机</text>
+<text x="520" y="276" font-size="11.5" fill="#666666" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">平移 · 旋转 38° · 放大进世界</text>
+<polygon points="815.3,236.0 867.8,217.4 867.8,146.5 815.3,165.1" fill="rgba(31,111,209,0.06)" stroke="#7ab0ec" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="888.4" y1="228.5" x2="815.3" y2="236.0" stroke="#7ab0ec" stroke-width="1.1"/>
+<line x1="909.7" y1="220.9" x2="867.8" y2="217.4" stroke="#7ab0ec" stroke-width="1.1"/>
+<line x1="909.7" y1="192.1" x2="867.8" y2="146.5" stroke="#7ab0ec" stroke-width="1.1"/>
+<line x1="888.4" y1="199.6" x2="815.3" y2="165.1" stroke="#7ab0ec" stroke-width="1.1"/>
+<line x1="868.0" y1="200.0" x2="898.0" y2="189.4" stroke="#e5484d" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+<text x="909.3" y="189.4" font-size="12" font-weight="600" font-style="italic" fill="#e5484d" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">x'</text>
+<line x1="868.0" y1="200.0" x2="868.0" y2="159.4" stroke="#2f9e44" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+<text x="868.0" y="151.4" font-size="12" font-weight="600" font-style="italic" fill="#2f9e44" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">y'</text>
+<line x1="868.0" y1="200.0" x2="899.1" y2="210.3" stroke="#1f6fd1" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<text x="910.5" y="218.0" font-size="12" font-weight="600" font-style="italic" fill="#1f6fd1" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">z'</text>
+<polygon points="871.4,181.9 873.9,185.8 876.6,172.9 874.1,169.0" fill="#963f2a" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="873.9,185.8 880.2,185.6 882.9,172.8 876.6,172.9" fill="#b8563c" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="876.6,172.9 882.9,172.8 880.4,168.8 874.1,169.0" fill="#cf6a4f" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="880.4,191.0 896.7,206.2 880.9,181.3 864.6,166.0" fill="#de6b48" stroke="#8f3d24" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="842.8,201.8 856.6,223.5 860.7,203.6 847.0,181.8" fill="#e2cfb5" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="857.5,207.2 880.4,191.0 864.6,166.0 841.7,182.3" fill="#c25434" stroke="#8f3d24" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="856.6,223.5 888.1,222.7 892.2,202.8 860.7,203.6" fill="#fbf3e4" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="860.7,203.6 892.2,202.8 879.2,190.3" fill="#f5e8d3" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="867.5,223.4 877.3,223.2 879.9,211.0 870.1,211.2" fill="#8d5b3e" stroke="#5a3825" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="888.4,228.5 909.7,220.9 909.7,192.1 888.4,199.6" fill="rgba(31,111,209,0.12)" stroke="#1f6fd1" stroke-width="1.3"/>
+<line x1="931.2" y1="220.9" x2="868.0" y2="200.0" stroke="#1f6fd1" stroke-width="1.3" stroke-dasharray="4 3"/>
+<g transform="translate(931.2,220.9) rotate(-161.7) scale(0.85)">
+      <rect x="-12" y="-7" width="18" height="14" rx="2.5" fill="#1f6fd1" stroke="#134585" stroke-width="1.2"/>
+      <polygon points="6,-4 15,-8 15,8 6,4" fill="#3b82f6" stroke="#134585" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="-6" cy="-10" r="3.5" fill="#1f6fd1" stroke="#134585" stroke-width="1"/>
+      <circle cx="1" cy="-10" r="3.5" fill="#1f6fd1" stroke="#134585" stroke-width="1"/>
+    </g>
+<text x="876" y="276" font-size="11.5" fill="#666666" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">相机对齐 z' 轴，模型落入视锥体</text>
+<polygon points="114.9,550.9 163.6,535.9 163.6,474.3 114.9,489.3" fill="rgba(240,140,0,0.06)" stroke="#f08c00" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="164.4" y1="569.7" x2="114.9" y2="550.9" stroke="#7ab0ec" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="213.1" y1="554.7" x2="163.6" y2="535.9" stroke="#7ab0ec" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="213.1" y1="493.1" x2="163.6" y2="474.3" stroke="#7ab0ec" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="164.4" y1="508.1" x2="114.9" y2="489.3" stroke="#7ab0ec" stroke-width="1.1" stroke-dasharray="4 3"/>
+<polygon points="167.6,505.8 169.9,508.7 172.5,495.5 170.2,493.5" fill="#963f2a" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="169.9,508.7 176.3,508.3 179.1,494.7 172.5,495.5" fill="#b8563c" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="172.5,495.5 179.1,494.7 176.5,492.7 170.2,493.5" fill="#cf6a4f" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="142.3,521.4 150.4,545.6 152.9,525.2 145.8,506.6" fill="#e2cfb5" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="171.4,508.5 192.7,528.1 176.2,506.0 161.1,493.4" fill="#de6b48" stroke="#8f3d24" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="148.9,529.0 171.4,508.5 161.1,493.4 141.4,506.9" fill="#c25434" stroke="#8f3d24" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="150.4,545.6 183.4,548.4 187.5,523.9 152.9,525.2" fill="#fbf3e4" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="152.9,525.2 187.5,523.9 171.1,508.6" fill="#f5e8d3" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="160.9,546.8 171.2,547.7 173.3,534.0 162.7,533.9" fill="#8d5b3e" stroke="#5a3825" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="164.4,569.7 213.1,554.7 213.1,493.1 164.4,508.1" fill="none" stroke="#1f6fd1" stroke-width="1.2" stroke-dasharray="4 3"/>
+<line x1="174.1" y1="547.1" x2="163.6" y2="535.9" stroke="#f08c00" stroke-width="1.8" marker-end="url(#arrow-orange)"/>
+<line x1="174.1" y1="453.9" x2="163.6" y2="474.3" stroke="#f08c00" stroke-width="1.8" marker-end="url(#arrow-orange)"/>
+<line x1="100.5" y1="476.6" x2="114.9" y2="489.3" stroke="#f08c00" stroke-width="1.8" marker-end="url(#arrow-orange)"/>
+<rect x="228" y="416" width="54" height="22" rx="6" fill="#fff4e6" stroke="#f08c00" stroke-width="1"/>
+<text x="255" y="431" font-size="12" font-weight="600" fill="#d9480f" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">w ≠ 1</text>
+<text x="164" y="604" font-size="11.5" fill="#666666" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">远端向内挤压，产生近大远小</text>
+<polygon points="504.2,543.3 588.5,561.3 588.5,467.9 504.2,449.9" fill="rgba(31,111,209,0.04)" stroke="#8fa3b8" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="504.2" y1="543.3" x2="451.5" y2="572.1" stroke="#8fa3b8" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="588.5" y1="561.3" x2="535.8" y2="590.1" stroke="#8fa3b8" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="588.5" y1="467.9" x2="535.8" y2="496.7" stroke="#8fa3b8" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="504.2" y1="449.9" x2="451.5" y2="478.7" stroke="#8fa3b8" stroke-width="1.1" stroke-dasharray="4 3"/>
+<line x1="520.0" y1="520.0" x2="568.1" y2="530.3" stroke="#e5484d" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+<text x="579.8" y="536.8" font-size="12" font-weight="600" font-style="italic" fill="#e5484d" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">X</text>
+<line x1="520.0" y1="520.0" x2="520.0" y2="466.7" stroke="#2f9e44" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+<text x="520.0" y="458.7" font-size="12" font-weight="600" font-style="italic" fill="#2f9e44" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Y</text>
+<line x1="520.0" y1="520.0" x2="490.0" y2="536.4" stroke="#1f6fd1" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<text x="479.4" y="546.2" font-size="12" font-weight="600" font-style="italic" fill="#1f6fd1" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Z</text>
+<polygon points="488.7,537.3 515.8,558.2 513.0,527.1 483.5,510.4" fill="#fbf3e4" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="515.8,558.2 550.4,531.1 548.2,509.9 513.0,527.1" fill="#eedcc4" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="483.5,510.4 513.0,527.1 494.0,497.2" fill="#f5e8d3" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="490.0,496.0 514.9,534.4 553.5,512.6 537.7,487.5" fill="#de6b48" stroke="#8f3d24" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="528.1,506.9 533.2,509.7 531.6,492.5 526.2,490.2" fill="#b8563c" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="533.2,509.7 539.4,507.1 537.8,491.1 531.6,492.5" fill="#a34730" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="496.4,544.1 504.8,550.6 502.5,533.0 493.7,527.2" fill="#8d5b3e" stroke="#5a3825" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="526.2,490.2 531.6,492.5 537.8,491.1 532.8,488.8" fill="#cf6a4f" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="528.0,538.8 539.2,531.1 538.3,521.8 527.0,528.3" fill="#7cb8e8" stroke="#487aa1" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="451.5,572.1 535.8,590.1 535.8,496.7 451.5,478.7" fill="none" stroke="#5c7085" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="520" y="604" font-size="11.5" fill="#666666" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">归入 [-1, 1]³ 立方体（近大远小）</text>
+<rect x="774" y="434" width="206" height="142" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<line x1="790" y1="434" x2="790" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="806" y1="434" x2="806" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="822" y1="434" x2="822" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="838" y1="434" x2="838" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="854" y1="434" x2="854" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="870" y1="434" x2="870" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="886" y1="434" x2="886" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="902" y1="434" x2="902" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="918" y1="434" x2="918" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="934" y1="434" x2="934" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="950" y1="434" x2="950" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="966" y1="434" x2="966" y2="576" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="774" y1="450" x2="980" y2="450" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="774" y1="466" x2="980" y2="466" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="774" y1="482" x2="980" y2="482" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="774" y1="498" x2="980" y2="498" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="774" y1="514" x2="980" y2="514" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="774" y1="530" x2="980" y2="530" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="774" y1="546" x2="980" y2="546" stroke="#e8eef5" stroke-width="0.8"/>
+<line x1="774" y1="562" x2="980" y2="562" stroke="#e8eef5" stroke-width="0.8"/>
+<rect x="799.8" y="451.8" width="154.5" height="106.5" fill="none" stroke="#93c5fd" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="897.2,487.4 900.3,486.2 901.1,465.3 898.0,465.1" fill="#a34730" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="888.1,486.9 897.2,487.4 898.0,465.1 888.6,465.2" fill="#b8563c" stroke="#6e3020" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="888.2,540.6 906.3,518.4 907.8,490.3 889.1,500.7" fill="#eedcc4" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="857.9,469.3 894.5,507.0 913.7,493.0 889.3,469.0" fill="#de6b48" stroke="#8f3d24" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="840.9,530.0 888.2,540.6 889.1,500.7 838.6,495.7" fill="#fbf3e4" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="838.6,495.7 889.1,500.7 861.0,471.3" fill="#f5e8d3" stroke="#7a6652" stroke-width="1.0" stroke-linejoin="round"/>
+<polygon points="896.7,519.4 902.5,513.6 903.0,501.4 897.2,505.8" fill="#7cb8e8" stroke="#487aa1" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="855.3,533.4 869.9,536.7 869.6,514.2 854.4,511.9" fill="#8d5b3e" stroke="#5a3825" stroke-width="0.9" stroke-linejoin="round"/>
+<line x1="774" y1="434" x2="992" y2="434" stroke="#e5484d" stroke-width="2" marker-end="url(#arrow-red)"/>
+<line x1="774" y1="434" x2="774" y2="588" stroke="#2f9e44" stroke-width="2" marker-end="url(#arrow-green)"/>
+<circle cx="774" cy="434" r="3.5" fill="#333333"/>
+<text x="770" y="427" font-size="11.5" fill="#444444" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">(0, 0)</text>
+<text x="996" y="450" font-size="12" font-weight="600" font-style="italic" fill="#e5484d" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">x</text>
+<text x="762" y="588" font-size="12" font-weight="600" font-style="italic" fill="#2f9e44" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">y</text>
+<text x="876" y="604" font-size="11.5" fill="#666666" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">拍平成 2D 像素画布（最终画面）</text>
+<line x1="304" y1="158" x2="378" y2="158" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+<text x="342" y="144" font-size="13.5" font-weight="600" fill="#1f6fd1" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Model 矩阵</text>
+<text x="342" y="177" font-size="11.5" fill="#666666" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">平移·旋转·缩放</text>
+<line x1="660" y1="158" x2="734" y2="158" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+<text x="698" y="144" font-size="13.5" font-weight="600" fill="#1f6fd1" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">View 矩阵</text>
+<text x="698" y="177" font-size="11.5" fill="#666666" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">lookAt 换视角</text>
+<path d="M 876 288 L 876 322 L 164 322 L 164 348" fill="none" stroke="#1f6fd1" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow-flow)"/>
+<rect x="424" y="308" width="192" height="26" rx="13" fill="#eef2f6"/>
+<text x="520" y="326" font-size="13.5" font-weight="600" fill="#1f6fd1" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Projection 矩阵（透视投影）</text>
+<line x1="304" y1="488" x2="378" y2="488" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+<text x="342" y="474" font-size="13.5" font-weight="600" fill="#1f6fd1" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">透视除法</text>
+<text x="342" y="507" font-size="11.5" fill="#666666" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">除以 w</text>
+<line x1="660" y1="488" x2="734" y2="488" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+<text x="698" y="474" font-size="13.5" font-weight="600" fill="#1f6fd1" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">Viewport</text>
+<text x="698" y="507" font-size="11.5" fill="#666666" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">视口变换</text>
 </svg>
