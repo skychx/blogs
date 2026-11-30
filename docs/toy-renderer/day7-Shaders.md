@@ -45,7 +45,10 @@ import { RendererDemo, RendererDemos } from '../../src/components/rendererDemo';
 
 前几天写的代码，其实已经把这些步骤都实现了一遍，只是散落在各个地方。我们把它们一一对应起来：
 
-![渲染管线和我们代码的对应关系](/img/toy-renderer/day7/pipeline.svg)
+<p>
+<img src="/img/toy-renderer/day7/pipeline.jpeg" width="50%"/>
+</p>
+
 
 其中橙色的两步就是今天要抽出来的着色器，其他的部分我们放到一个单独的文件 `gl.ts` 里。
 
@@ -130,7 +133,7 @@ export function triangle(
 
 细心的同学会发现，这里的深度测试放在了片元着色器的**前面**，和上面管线图里的顺序不太一样。这是一个小优化：被挡住的像素反正也不会画，就没必要再去算它的颜色了。显卡其实也有类似的优化，叫做 Early-Z。
 
-还有一个细节：zbuffer 要等片元着色器确定不丢弃这个像素以后，才会更新。不然一个被丢弃的像素，会把后面本来应该画出来的像素挡住。
+还有一个细节：zbuffer 要等片元着色器确定不丢弃这个像素后才会更新。不然一个被丢弃的像素会把后面本来应该画出来的像素挡住。
 
 ### 2.2 main.ts
 
