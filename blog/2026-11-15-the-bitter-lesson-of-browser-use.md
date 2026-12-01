@@ -11,6 +11,8 @@ tags: [CDP, AI Agent, Browser-Use]
 
 前两天看见[潦草学者](https://www.liaocaoxuezhe.com/)的文章[《浏览器操控的苦涩教训》](https://www.liaocaoxuezhe.com/article/the-bitter-lesson-of-browser-use/)，想到去年这时候我还在死磕 Browser-Use，早期还和他针对这块儿内容做过一些交流（他目前在美团光年之外做 [Tabbit 浏览器](https://www.tabbit.com/)）。没想到一年过去，模型能干的事情越来越多，物是人非，一时感慨万千。
 
+{/* truncate */}
+
 Browser-Use 的技术路线我就不多做介绍了，上面那篇文章已经写的非常完备了，我今天就随便写写，相当于这篇文章的一个注脚，谈谈我的一些个人感悟。
 
 因为 Browser-Use 是 Computer-Use 的一个分支，所以我会先从 Computer-Use 展开分析，然后再细分到 Browser-Use。
