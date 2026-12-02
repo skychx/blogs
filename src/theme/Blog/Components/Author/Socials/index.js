@@ -1,6 +1,7 @@
 import React, {useState, useRef, useEffect} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import Twitter from '@theme/Icon/Socials/Twitter';
 import GitHub from '@theme/Icon/Socials/GitHub';
 import X from '@theme/Icon/Socials/X';
@@ -48,6 +49,9 @@ function getSocialPlatformConfig(platformKey) {
 function WeChatSocialLink({link, label}) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
+  const isExternalUrl = /^https?:\/\//i.test(link);
+  const localImageUrl = useBaseUrl(`/img/${link}`);
+  const resolvedLink = isExternalUrl ? link : localImageUrl;
 
   useEffect(() => {
     if (!open) {
@@ -64,7 +68,7 @@ function WeChatSocialLink({link, label}) {
 
   if (!IMAGE_URL_RE.test(link)) {
     return (
-      <Link className={styles.authorSocialLink} href={link} title={label}>
+      <Link className={styles.authorSocialLink} href={resolvedLink} title={label}>
         <WeChat className={clsx(styles.authorSocialIcon)} />
       </Link>
     );
@@ -87,7 +91,11 @@ function WeChatSocialLink({link, label}) {
       </button>
       {open && (
         <div className={styles.wechatPopover} role="tooltip">
-          <img src={link} alt={label} className={styles.wechatQrImage} />
+          <img
+            src={resolvedLink}
+            alt={label}
+            className={styles.wechatQrImage}
+          />
           <div className={styles.wechatCaption}>扫码关注{label}</div>
         </div>
       )}
