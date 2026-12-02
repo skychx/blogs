@@ -1,6 +1,6 @@
 ---
 slug: browser-use-bitter-lesson
-title: 🧠 [Browser-Use] 2026 年关于 Browser-Use 的一些看法
+title: 🧠 [AI] 2026 年再谈 Browser-Use
 authors: skychx
 description: 一些有的没的
 draft: true
