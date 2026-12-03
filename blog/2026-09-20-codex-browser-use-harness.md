@@ -7,11 +7,14 @@ draft: true
 tags: [CDP, AI Agent, Browser-Use]
 ---
 
+import { HeroImage } from '../src/components/heroImage';
 import {
   CodexChromeInfobarDemo,
   CodexTabGroupFaviconDemo,
   CodexVirtualCursorDemo,
 } from '../src/components/codexBrowserUxDemo';
+
+<HeroImage src="/img/codex-use-harness/browser-use-hero.jpg" alt="德加《隆尚赛马场》" w={1600} h={640} />
 
 :::info 阅前提示
 本文 80% 内容为人工撰写，AI 辅助出图和 Research
@@ -55,6 +58,15 @@ Codex 的 Computer/Browser-Use 能力在准确度和执行效率上的提升，9
 
 使用 CDP 直连的方案对于开发者来说可能是比较可控的，但是对于普通用户来说在安全和使用负担上都是比较大的，Codex 的解法还是比较优秀的。
 
+### AX or Screenshot？
+
+Browser-Use 自诞生以来就有两个路线之争：
+
+- **Accessibility Snapshot**: 通过网页原生提供的无障碍访问树获取页面状态，然后模型对关键**节点**执行 Action
+- **Screenshot**: 直接对页面截图，然后模型在关键**坐标**上执行 Action
+
+两个方案各有优劣，大家基本上都是互相搭配使用。问题是哪个方案为主呢？
+
 ### 状态同步
 
 早期的 Browser-Use 基本上都是基于 Playwright/Puppeteer 构建的，也就是 `Agent <-> Playwright/Puppeteer <-> Browser` 的三层设计。
@@ -62,11 +74,7 @@ Codex 的 Computer/Browser-Use 能力在准确度和执行效率上的提升，9
 这套方案在一些简单任务上还好解决，但是一旦任务变长，就会有一个非常痛苦的状态同步问题，这些问题如何解决呢？
 
 
-### AX or Screenshot？
-
-选择 AX 路线还是纯视觉路线？
-
-
+<br />
 
 ## Harness 架构设计
 
@@ -80,18 +88,120 @@ Codex 的 Browser-Use Harness 整体架构，我个人认为有 3 个比较重�
 - **AX Snapshot First**：默认走 AX Tree 方案，遇到问题再使用截图做辅助
 - **All in CDP**：所有的 Action 操作直接走 CDP，废弃 Playwright 等中间层
 
+<br />
+
 ### 整体链路
 
 Codex 的 Browser-Use Harness 整体架构上，就是要保证「**如何在限制 LLM 破坏力的基础上，最大化 LLM 的操作效果**」。这句话其实看着很拧巴，但是做过 Harness 的人一定有所体会：LLM 就是一批野马，一旦脱缰，后果不堪设想。
 
+<br />
+
 ### AX Snapshot
 
-Codex 的 AXTree 处理，不是写的脚本，而是搞了个 WASM 处理。分析了一下，其实是用的 Swift 编译过去的。所以大概率，这个只是因为 Sky 这个软件之前已经做好了，这里为了方便做同构，直接编译为 WASM 可以搞多平台分发。
+Codex Browser-Use 在处理网页信息上，和 Computer-Use 一样，选择了 **AX Snapshot First** 这条道路。
 
-为什么这样做？大概率是 ChatGPT 收购 Sky 后，基于 Sky 的 AXTree Snapshot 格式，做了大量的 Computer-Use 数据采集，然后也基于这个数据做了大量的训练。所以 Chrome 的 AX Tree 转为这套格式，可以带来非常大的准确率提升。
+对于大部分的基模，其实 Accessibility Snapshot 和 Screenshot 在预训练时其实都见过不少，两种类型的优劣其实有些像「文本」和「图像」的对比：
 
-和截图比，Snapshot 的信噪比更低，token 消耗更少，所以是主流方案。截图的话，一般都是兜底。
+- AX Snapshot 是文本，经过格式化处理后，消耗的 Token 基本都要比 Screenshot 少的多
+- 文本的 Diff 成本要远低于图像，对于 UI 布局，一些 Action 带来的布局变动很小，Diff 文本也会很小，长程任务下可能会带来比较可观的 token 节省
+- 部分页面内容无法被 Accessibility 记录（比如说基于 Canvas 的应用），这个时候 Screenshot 是唯一解
 
+所以 Codex 这里第一选择的就是 Accessibility Snapshot，只有在特殊场景或卡壳后，才会使用 Screenshot 方案。
+
+<br />
+
+具体到**架构设计**上，Codex 做了个比较有意思的选型：
+
+- 没有直接使用 W3C ARIA 格式，而是转为 macOS Accessibility API 风格
+- 处理 Snapshot 的模块是一个 Swift 编译成的 WebAssembly 
+
+单看这些现象可能觉得有些奇怪，但是和 Computer-Use Harness 结合，再结合一些代码中出现的 `SKY-*` 常量就很好理解了：
+
+- **跨平台复用**：转换 AX Tree 的逻辑除了在 Codex 上跑，一些场景还需要在浏览器扩展上跑，如果要复用，那就只有 JS or WASM 两条路了
+- **代码资产复用**：去年收购的 Sky 公司应该就做了很多 macOS AX Tree 压缩的工作，这部分代码是 Swift 写的，所以直接转为 WASM 最方便
+- **模型适配**：Browser-Use 是 Computer-Use 的一个子集，当初模型训练时应该就是按照 macOS Accessibility API 风格训练的，把 ARIA 格式转一下，更方便模型理解，提高准确率
+
+<br />
+
+至于 WASM 内部的处理逻辑，其实就很好理解了，主要是做一些格式转换和减枝处理，最后输出为统一的 macOS 风味，细节比较琐碎就不展开说了，直接看图就行：
+
+![](/img/codex-use-harness/browser_use_wasm_pipeline.jpeg)
+
+<br />
+
+下边是 HTML，ARIA，macOS Accessibility API 三种格式的对比，感兴趣可以展开看一下：
+
+<details>
+<summary>HTML</summary>
+```html
+<!doctype html>
+<html>
+<head><title>Demo</title></head>
+<body>
+  <nav aria-label="Main Nav">
+    <a href="https://example.com/">Home</a>
+  </nav>
+  <h2>Settings</h2>
+  <input type="search" aria-label="Search" value="codex" />
+  <textarea aria-label="Bio">hi</textarea>
+  <label><input type="checkbox" checked /> Agree</label>
+  <button role="switch" aria-checked="false">Dark Mode</button>
+  <input role="combobox" aria-label="Country" aria-expanded="false" value="US" />
+  <div role="tablist" aria-label="Views">
+    <button role="tab" aria-selected="true">Code</button>
+    <button role="tab" aria-selected="false">Issues</button>
+  </div>
+  <div role="alertdialog" aria-label="Confirm Delete" aria-modal="true">
+    <button type="button">Delete</button>
+  </div>
+</body>
+</html>
+```
+</details>
+
+<details>
+<summary>W3C ARIA</summary>
+```json
+[
+  { "role": "RootWebArea", "name": "Demo" },
+  { "role": "navigation",  "name": "Main Nav" },
+  { "role": "link",        "name": "Home", "properties": { "url": "https://example.com/" } },
+  { "role": "heading",     "name": "Settings", "properties": { "level": 2 } },
+  { "role": "searchbox",   "name": "Search", "value": "codex", "properties": { "settable": true } },
+  { "role": "textbox",     "name": "Bio", "value": "hi", "properties": { "multiline": true, "settable": true } },
+  { "role": "checkbox",    "name": "Agree", "properties": { "checked": "true" } },
+  { "role": "switch",      "name": "Dark Mode", "properties": { "checked": "false" } },
+  { "role": "combobox",    "name": "Country", "value": "US", "properties": { "expanded": false } },
+  { "role": "tablist",     "name": "Views" },
+  { "role": "tab",         "name": "Code", "properties": { "selected": true } },
+  { "role": "tab",         "name": "Issues", "properties": { "selected": false } },
+  { "role": "alertdialog", "name": "Confirm Delete", "properties": { "modal": true } },
+  { "role": "button",      "name": "Delete" }
+]
+```
+</details>
+
+<details>
+<summary>macOS Accessibility API</summary>
+```bash
+0 AXWebArea Demo, URL: example.com
+	1 container Main Nav
+		2 link Description: Home, Value: example.com/
+	3 heading Settings, Value: 2
+	4 search text field (settable) Search, Value: codex
+	5 text entry area (settable) Bio, Value: hi
+	6 checkbox Agree, Value: 1
+	7 switch Dark Mode, Value: 0
+	8 combo box (collapsed) Country, Value: US, Secondary Actions: Expand
+	9 tab group Views
+		10 tab (selected, settable, boolean) Code, Value: 1
+		11 tab (selectable, settable, boolean) Issues, Value: 0
+	12 container Confirm Delete
+		13 button Delete
+```
+</details>
+
+<br />
 
 ### All in CDP
 
@@ -104,6 +214,8 @@ Codex 的 AXTree 处理，不是写的脚本，而是搞了个 WASM 处理。分
 另一个原因是，OpenAI 作为目前掌握最强的 AI 的公司之一，旗下的 GPT 模型在上下文，**Coding 能力上都有着非常长的进步**，直接把一个 Browser-Use 问题转为一个处理起来驾轻就熟的 Coding 问题是非常合理的。虽然 API 复杂度上是上升了，但是走在模型的 happy path 上，整体成功率其实是更好的。
 
 另一个角度上，playwright 也并没有退出 Codex Browser-Use 舞台，它只是作为一个**备选方案**放到了幕后。根据 Codex Browser-Use 相关的 Skill Prompt 推测，如果遇到那种经常测试的页面，Codex 已经**非常熟悉**相关网页的结构，那就没必要一直循环「AXTree -> Action」的 Loop，直接输出一段 playwright API 的调用代码，直接一步 batch 调用到位。
+
+<br />
 
 具体到架构上，首先我们要知道 Playwright 大体的工作流程：
 
@@ -134,6 +246,8 @@ window.__codexPlaywrightInjected = new PlaywrightInjected.InjectedScript(window,
 根据之前的 GPT/Claude 使用经验，在涉及到自动化测试的场景，模型更喜欢直接选择 Playwright 做测试，那么直接挂用它的 API 肯定是更方便的。
 :::
 
+<br />
+
 ### 用户体验
 
 前面说了这么多干的，再说点儿轻松的。Codex 在控制主浏览器时，会有一些轻量的交互提示，提醒用户当前浏览器/当前页面被托管。
@@ -150,7 +264,7 @@ window.__codexPlaywrightInjected = new PlaywrightInjected.InjectedScript(window,
 
 <br />
 
-最后的受控页面里，主要是模拟了一个**小鼠标**，会根据 CDP 指令给出的 xy 位置做相应的轨迹动效和绘制：
+最后的受控页面里，主要是模拟了一个**小鼠标**，会根据 CDP 指令的 xy 位置做相应的轨迹动效和绘制：
 
 <CodexVirtualCursorDemo />
 
@@ -158,15 +272,25 @@ window.__codexPlaywrightInjected = new PlaywrightInjected.InjectedScript(window,
 
 整体上看 Codex 在受控页面上的交互做的还是比较克制的，所以能说的也比较少。
 
+<br />
 
 ## 既生瑜何生亮？
 
-既然有 Computer-Use 了，为什么还要有 Browser-Use？
+经过两篇的 Blog 分析，我想大部分人会有一个疑问，那就是**既然有 Computer-Use 了，为什么还要有 Browser-Use**？
 
-- Browser 场景非常的独立，CDP 经多数十年的打磨，可以方便的获取到 Computer 无法获取的信息，比如说 pageList，Storage 等数据
-- CDP 的权限可以获取到很多 Runtime 数据，比如说 Network 数据，只需要 CDP 做个监听就可以拿到各种 AJAX 数据，但是让 Computer 获取，就得走 MITM 那一套，涉及到各种权限，麻烦太多了
-- Computer Use 可以作为 Browser-Use 的补充，比如说现如今的 Browser-Use 方案是基于 CDP 的，根据 Chromium 系浏览器市占比，可以覆盖 8 成用户；剩下的 20% 的用户（Firefox 和 Safari）可以用 Computer-Use 覆盖
+其实从能力和主流程看，其实两者差距也不大，都是读取 AX Snapshot 信息，然后执行相关的 Action，但是在执行效率和数据丰富度上，Browser-Use 还是有不少优势的：
 
-其实有个更大的问题：
+- CDP 可以获取到很多非 AX/Screenshot 信息的，例如说 Network 数据，这个 CDP 一个简单的监听就可以拿到网络交互信息，但是如果走操作系统层，就得搞 MITM 一套，涉及到一堆权限，非常的麻烦
+- Computer-Use 获取 AX Tree，只能拿到 ActiveTab，但是 Browser-Use 可以跑在非 ActiveTab 上，一定程度上更加的后台任务，对人的打扰更少一些
+- 两者也不是完全的对立关系，比如说 CDP 只能用在 Chromium 系浏览器上，根据市占比可以覆盖八成桌面端用户，剩下的 20% 的用户（Firefox 和 Safari）就只能 Computer-Use 覆盖了
 
-- 长时间看，Browser-Use 和 Computer-Use 更多是作为兜底方案和长尾任务覆盖，而不应该是主流的 Agent 的交互方式
+而且，从现在 AI 的迅速发展下，我个人认为 Browser-Use 和 Computer-Use 的重要性会逐渐的降低，未来一定是 Agent 多于 Computer 的，Agent 间沟通不需要 UI 界面，现如今的设计其实是人和 AI 磨合的过渡方案，随着 AI 的发展，说不定会进化出更有意思的人机交互。
+
+<br />
+
+## 鸣谢
+
+- 每天都在变换的 Codex 源码
+- Claude Opus 5.5
+- GPT-6 Astra
+- Google Gemini 4

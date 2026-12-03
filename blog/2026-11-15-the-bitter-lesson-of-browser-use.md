@@ -7,6 +7,10 @@ draft: true
 tags: [CDP, AI Agent, Browser-Use]
 ---
 
+import { HeroImage } from '../src/components/heroImage';
+
+<HeroImage src="/img/browser-use-bitter-lesson/hero.jpg" alt="马奈《隆尚赛马》" w={1600} h={640} />
+
 本文无 AI 辅助，纯人工手搓，可放心观看。
 
 前两天看见[潦草学者](https://www.liaocaoxuezhe.com/)的文章[《浏览器操控的苦涩教训》](https://www.liaocaoxuezhe.com/article/the-bitter-lesson-of-browser-use/)，想到去年这时候我还在死磕 Browser-Use，早期还和他针对这块儿内容做过一些交流（他目前在美团光年之外做 [Tabbit 浏览器](https://www.tabbit.com/)）。没想到一年过去，模型能干的事情越来越多，物是人非，一时感慨万千。
