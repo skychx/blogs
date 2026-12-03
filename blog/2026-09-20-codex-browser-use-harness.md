@@ -7,6 +7,12 @@ draft: true
 tags: [CDP, AI Agent, Browser-Use]
 ---
 
+import {
+  CodexChromeInfobarDemo,
+  CodexTabGroupFaviconDemo,
+  CodexVirtualCursorDemo,
+} from '../src/components/codexBrowserUxDemo';
+
 :::info 阅前提示
 本文 80% 内容为人工撰写，AI 辅助出图和 Research
 :::
@@ -99,8 +105,17 @@ playwright 已经退出了舞台，只作为一种兜底 or 自动化方案。
 
 ### 用户体验
 
-- 加入浏览器页面群组功能
-- 一个画好的小鼠标
+- Chrome 原生调试提示横幅（扩展挂载 `chrome.debugger` 时由浏览器强制弹出）
+
+<CodexChromeInfobarDemo />
+
+- 浏览器页面群组与动态 Favicon 状态角标（支持按任务语义自动命名与折叠；控制中变暗叠指针、`deliverable` 绿点、`handoff` 黄点）
+
+<CodexTabGroupFaviconDemo />
+
+- 页面内带蓝光与物理弹簧轨迹的小鼠标（挂载在 `closed` Shadow DOM 中，`pointer-events: none` 不挡点击、打印自动隐藏）
+
+<CodexVirtualCursorDemo />
 
 
 ## 既生瑜何生亮？
