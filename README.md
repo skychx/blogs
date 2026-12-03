@@ -28,7 +28,6 @@ Local development automatically proxies images from `image-1255652541.file.myqcl
 
 ```sh
 pnpm test:rehype-image-size
-pnpm test:gitalk-axios
 pnpm build
 ```
 
@@ -42,6 +41,6 @@ Workers Builds reads `.node-version` for Node and the exact `packageManager` ver
 
 ### Dependency security
 
-`pnpm-workspace.yaml` pins security fixes for indirect dependencies until their parent packages update. The Gitalk patch also routes its bundled Axios entry to the updated dependency; an override alone would leave the old embedded copy active. After changing these pins, run both test scripts, a complete build, and `pnpm audit`.
+`pnpm-workspace.yaml` pins security fixes for indirect dependencies until their parent packages update. After changing these pins, run the test script, a complete build, and `pnpm audit`.
 
 KaTeX remains at `0.16.31` to preserve the existing formula spacing. The remaining low-severity advisory, [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7), requires an already polluted renderer prototype and attacker-controlled expressions. Formula rendering currently happens at build time from repository Markdown. Upgrading KaTeX also needs a separate formula layout review.

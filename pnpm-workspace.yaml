@@ -14,7 +14,6 @@ overrides:
   # Docusaurus 3.9+ 默认装 DocSearch v4（搜索框换了新 UI），锁在 v3 保持现在的搜索样式
   '@docsearch/react': 3.9.0
   # 上游还没有更新这些间接依赖，先锁到包含安全修复的版本（Node 24）。
-  'gitalk>axios': 0.34.0
   serialize-javascript: 7.1.4
   tinypool: 2.2.0
   sharp: 0.35.5
@@ -24,6 +23,3 @@ overrides:
   # KaTeX 0.16.32 起会给公式里的每个字母单独加斜体校正，Viewport 这类多字母变量会显示成「V iewport」；
   # 0.16.31 是渲染结果和之前（0.16.11）完全一致的最新版本
   katex: 0.16.31
-
-patchedDependencies:
-  gitalk@1.8.0: patches/gitalk@1.8.0.patch

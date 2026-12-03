@@ -1,13 +1,13 @@
 import React from 'react';
 import Footer from '@theme-original/DocItem/Footer';
 
-import GitalkComponent from "../../GitalkComment";
+import GiscusComment from '../../GiscusComment';
 
 export default function FooterWrapper(props) {
   return (
     <>
       <Footer {...props} />
-      <GitalkComponent />
+      <GiscusComment />
     </>
   );
 }
