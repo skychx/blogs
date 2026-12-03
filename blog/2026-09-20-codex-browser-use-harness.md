@@ -57,9 +57,9 @@ Codex 的 Computer/Browser-Use 能力在准确度和执行效率上的提升，9
 
 ### 状态同步
 
-早期的 Browser-Use 基本上都是基于 Playwright 或 puppeteer 构建的，在一些简单任务上还好解决，但是一旦任务变长，就会有一个非常痛苦的状态同步问题。
+早期的 Browser-Use 基本上都是基于 Playwright/Puppeteer 构建的，也就是 `Agent <-> Playwright/Puppeteer <-> Browser` 的三层设计。
 
-之前会有 Agent \<-\> Playwright\/Puppeteer \<-\> Browser 的三层设计，三层链路，再加上一次调用会比较长，导致长时间调用后，状态会逐渐错位。
+这套方案在一些简单任务上还好解决，但是一旦任务变长，就会有一个非常痛苦的状态同步问题，这些问题如何解决呢？
 
 
 ### AX or Screenshot？
@@ -76,9 +76,9 @@ Codex 现在基本每天都会发一个小的版本，Harness 的各种小细节
 
 Codex 的 Browser-Use Harness 整体架构，我个人认为有 3 个比较重要的定调：
 
-- **使用浏览器插件降低使用门槛**：使用 Chrome 浏览器插件体系，不走
-- **AX Snapshot 为主，Screenshot 为辅**：默认走 AX Tree 方案，遇到问题再使用截图做辅助
-- **All in CDP**：所有的 Action 操作全部走 CDP，不使用 Playwright 等第三方封装框架，降低中间层带来的性能损耗和状态同步问题
+- **浏览器扩展**：使用浏览器扩展迂回控制浏览器，不直连 Chrome 开放的 CDP 端口
+- **AX Snapshot First**：默认走 AX Tree 方案，遇到问题再使用截图做辅助
+- **All in CDP**：所有的 Action 操作直接走 CDP，废弃 Playwright 等中间层
 
 ### 整体链路
 
@@ -95,27 +95,68 @@ Codex 的 AXTree 处理，不是写的脚本，而是搞了个 WASM 处理。分
 
 ### All in CDP
 
-所有的操作都是走 CDP 的，所有的 Action 操作也只走 CDP。
+从上面的整体架构可以看出，Codex 的 Browser-Use 路线直接 All in CDP，基本上舍弃了 Playwright 和 Puppeteer 这些成熟的 UI 自动化测试软件。
 
-上一节也能看出，浏览器插件 + Rust 应用，只是一个简单的壳子，用来把 CDP 指令从 Codex 转发到浏览器上。
+我个人感觉这个决策应该从 2025 年开始 OpenAI 就官方定调了。
 
-playwright 已经退出了舞台，只作为一种兜底 or 自动化方案。
+首先 **CDP 就是控制浏览器最底层的协议层**，Playwright 本质上也是对各种 CDP 指令的封装，对外暴露的 API 确实更简洁漂亮了，但是内部有大量的不透明状态，一旦任务变长，这些状态累积可能会带来更高的失败率。如果放弃这层中间封装直接沟通会更高效。CDP 作为互联网上开源的协议，在预训练阶段就被喂过不少数据，所以对于模型来说也是老熟人。
 
-如果是非常熟的 web 页面（页面结构非常稳定，比如说是自己做自己网站的测试），可以使用编程的方式 playwright api，这样可以省去 AX Tree 的反复阅读带来的耗时。
+另一个原因是，OpenAI 作为目前掌握最强的 AI 的公司之一，旗下的 GPT 模型在上下文，**Coding 能力上都有着非常长的进步**，直接把一个 Browser-Use 问题转为一个处理起来驾轻就熟的 Coding 问题是非常合理的。虽然 API 复杂度上是上升了，但是走在模型的 happy path 上，整体成功率其实是更好的。
+
+另一个角度上，playwright 也并没有退出 Codex Browser-Use 舞台，它只是作为一个**备选方案**放到了幕后。根据 Codex Browser-Use 相关的 Skill Prompt 推测，如果遇到那种经常测试的页面，Codex 已经**非常熟悉**相关网页的结构，那就没必要一直循环「AXTree -> Action」的 Loop，直接输出一段 playwright API 的调用代码，直接一步 batch 调用到位。
+
+具体到架构上，首先我们要知道 Playwright 大体的工作流程：
+
+- 一头连浏览器的 CDP 端口，然后 Playwright 进程就可以和浏览器通过 CDP 做双全工通信了
+- 一头往页面里放一段叫 InjectedScript 的代码，负责在页面里找元素、查状态
+
+Codex 只用了后一半，它把 Playwright 的 InjectedScript 源码打包进来，通过 CDP 的 Runtime.evaluate 放进页面：
+
+```javascript
+window.__codexPlaywrightInjected = new PlaywrightInjected.InjectedScript(window, {
+  isUnderTest: false,
+  sdkLanguage: "javascript",
+  testIdAttributeName: "data-testid",
+  stableRafCount: 1,
+  browserName: "chromium",
+  customEngines: [],
+});
+```
+
+具体的流程如下：
+
+![](/img/codex-use-harness/playwright-click.svg)
+
+
+:::info 为什么是 playwright API？
+这个其实还是老生常谈的问题，不要和模型数据做斗争。
+
+根据之前的 GPT/Claude 使用经验，在涉及到自动化测试的场景，模型更喜欢直接选择 Playwright 做测试，那么直接挂用它的 API 肯定是更方便的。
+:::
 
 ### 用户体验
 
-- Chrome 原生调试提示横幅（扩展挂载 `chrome.debugger` 时由浏览器强制弹出）
+前面说了这么多干的，再说点儿轻松的。Codex 在控制主浏览器时，会有一些轻量的交互提示，提醒用户当前浏览器/当前页面被托管。
+
+首先是**浏览器级的横幅提示**。经过前面的讲解我们知道 Codex 的浏览器扩展会通过 `chrome.debugger` API 转发 CDP 指令去控制页面的。浏览器检测到 CDP 调用时，就会自动弹出下方的横幅，提示用户当前浏览器在被第三方软件控制：
 
 <CodexChromeInfobarDemo />
 
-- 浏览器页面群组与动态 Favicon 状态角标（支持按任务语义自动命名与折叠；控制中变暗叠指针、`deliverable` 绿点、`handoff` 黄点）
+<br />
+
+然后就是在 **Tab UI** 上做了一些提示。每个被控制的页面会被放在一个独立的标签组里，然后在不同的状态下，还会改网页的 Favicon 样式：
 
 <CodexTabGroupFaviconDemo />
 
-- 页面内带蓝光与物理弹簧轨迹的小鼠标（挂载在 `closed` Shadow DOM 中，`pointer-events: none` 不挡点击、打印自动隐藏）
+<br />
+
+最后的受控页面里，主要是模拟了一个**小鼠标**，会根据 CDP 指令给出的 xy 位置做相应的轨迹动效和绘制：
 
 <CodexVirtualCursorDemo />
+
+<br />
+
+整体上看 Codex 在受控页面上的交互做的还是比较克制的，所以能说的也比较少。
 
 
 ## 既生瑜何生亮？

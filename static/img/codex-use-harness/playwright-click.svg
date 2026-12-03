@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Playwright 定位器点击时各部分的分工">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a96a1"/></marker></defs>
+<rect width="960" height="600" fill="#ffffff"/>
+<rect x="40" y="18" width="280" height="42" rx="8" fill="#e7f4ee" stroke="#2e8b67" stroke-width="1.6"/>
+<text x="180" y="45" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="650" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">browser-service（OpenAI 的代码）</text>
+<line x1="180" y1="60" x2="180" y2="600" stroke="#c5cdd3" stroke-width="1.4" stroke-dasharray="4 4"/>
+<rect x="360" y="18" width="280" height="42" rx="8" fill="#eaf1fb" stroke="#3b6fb6" stroke-width="1.6"/>
+<text x="500" y="45" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="650" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">网页里（Playwright 的 InjectedScript）</text>
+<line x1="500" y1="60" x2="500" y2="600" stroke="#c5cdd3" stroke-width="1.4" stroke-dasharray="4 4"/>
+<rect x="680" y="18" width="280" height="42" rx="8" fill="#f1ecfa" stroke="#7656b8" stroke-width="1.6"/>
+<text x="820" y="45" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="650" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">Chrome</text>
+<line x1="820" y1="60" x2="820" y2="600" stroke="#c5cdd3" stroke-width="1.4" stroke-dasharray="4 4"/>
+<rect x="36" y="74" width="620" height="28" fill="#ffffff"/>
+<text x="40" y="93" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#1f2933" text-anchor="start" xml:space="preserve" style="white-space:pre">tab.playwright.getByRole("button", { name: "保存" }).click()</text>
+<circle cx="180" cy="136" r="5" fill="#8a96a1"/>
+<text x="194" y="141" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#1f2933" text-anchor="start" xml:space="preserve" style="white-space:pre">1  把定位条件转成选择器</text>
+<text x="194" y="160" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#5f6b76" text-anchor="start" xml:space="preserve" style="white-space:pre">internal:role=button[name="保存"s]</text>
+<line x1="180" y1="186" x2="492" y2="186" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="190" y="178" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#1f2933" text-anchor="start" xml:space="preserve" style="white-space:pre">2  Runtime.evaluate 注入工具箱</text>
+<text x="190" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#5f6b76" text-anchor="start" xml:space="preserve" style="white-space:pre">window.__codexPlaywrightInjected</text>
+<circle cx="500" cy="236" r="5" fill="#8a96a1"/>
+<text x="514" y="241" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#1f2933" text-anchor="start" xml:space="preserve" style="white-space:pre">3  querySelector 找元素</text>
+<text x="514" y="260" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#5f6b76" text-anchor="start" xml:space="preserve" style="white-space:pre">elementState 查可见、可用</text>
+<line x1="180" y1="286" x2="492" y2="286" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="190" y="278" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#1f2933" text-anchor="start" xml:space="preserve" style="white-space:pre">4  滚动到可见，等位置稳定</text>
+<text x="190" y="304" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#5f6b76" text-anchor="start" xml:space="preserve" style="white-space:pre">前后两帧位置相同，最多等 10 帧</text>
+<circle cx="180" cy="336" r="5" fill="#8a96a1"/>
+<text x="194" y="341" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#1f2933" text-anchor="start" xml:space="preserve" style="white-space:pre">5  算出元素中心点</text>
+<text x="194" y="360" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#5f6b76" text-anchor="start" xml:space="preserve" style="white-space:pre">iframe 里的元素逐层换算坐标</text>
+<line x1="180" y1="386" x2="812" y2="386" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="190" y="378" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#1f2933" text-anchor="start" xml:space="preserve" style="white-space:pre">6  Input.dispatchMouseEvent</text>
+<text x="190" y="404" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#5f6b76" text-anchor="start" xml:space="preserve" style="white-space:pre">mouseMoved → mousePressed → mouseReleased</text>
+<line x1="820" y1="420" x2="508" y2="420" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="510" y="412" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#1f2933" text-anchor="start" xml:space="preserve" style="white-space:pre">7  Chrome 当作真实点击派发给网页</text>
+<rect x="40" y="452" width="880" height="128" rx="8" fill="#fffbea" stroke="#c9a227" stroke-width="1.2"/>
+<text x="56" y="480" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#5b4a12" text-anchor="start" xml:space="preserve" style="white-space:pre">· Playwright 只出了"页面里的工具箱"：找元素、查状态、生成语义快照。没有用它连接浏览器（没有 connectOverCDP）。</text>
+<text x="56" y="506" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#5b4a12" text-anchor="start" xml:space="preserve" style="white-space:pre">· 顶层页面里，工具箱放在网页自己的脚本所在的主世界；只有针对某个 frame 时才建隔离环境 browser-use-playwright。</text>
+<text x="56" y="532" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#5b4a12" text-anchor="start" xml:space="preserve" style="white-space:pre">· 点击前不检查目标元素有没有被弹窗之类挡住（只在跨进程 iframe 的边界检查），被挡住时点击会落在上面那一层。</text>
+<text x="56" y="558" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#5b4a12" text-anchor="start" xml:space="preserve" style="white-space:pre">· 第 7 步是 Chrome 输入管线产生的事件，网页看到的 event.isTrusted 为 true。</text>
+</svg>

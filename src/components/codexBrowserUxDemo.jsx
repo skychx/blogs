@@ -351,8 +351,8 @@ export const CodexVirtualCursorDemo = () => {
   const autoTimerRef = useRef(null);
 
   const springRef = useRef({
-    x: createSpring(52, 0.24, 0.88),
-    y: createSpring(88, 0.24, 0.88),
+    x: createSpring(148, 0.24, 0.88),
+    y: createSpring(64, 0.24, 0.88),
     rot: createSpring(0, 0.16, 0.85),
     scale: createSpring(1, 0.12, 0.82),
     arrived: true,
@@ -528,7 +528,7 @@ export const CodexVirtualCursorDemo = () => {
             <div
               ref={cursorRef}
               className={styles.agentCursor}
-              style={{ transform: 'translate3d(52px, 88px, 0)' }}
+              style={{ transform: 'translate3d(148px, 64px, 0)' }}
             >
               <svg
                 ref={cursorSvgRef}
