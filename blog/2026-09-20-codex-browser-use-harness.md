@@ -3,7 +3,6 @@ slug: codex-browser-use-harness
 title: 🦾 [Browser-Use] Codex Browser-Use Harness 架构分析
 authors: skychx
 description: Codex Browser-Use Harness 架构分析，本文 80% 内容为人工撰写，AI 辅助出图和 Research
-draft: true
 tags: [CDP, AI Agent, Browser-Use]
 ---
 
@@ -20,25 +19,27 @@ import {
 本文 80% 内容为人工撰写，AI 辅助出图和 Research
 :::
 
-最近 GPT-6 Astra 发布，其中的 Computer-Use 和 Browser-Use 的能力惊艳了许多人，X 等海外社交媒体上秀出了非常多的 Case。
-
-因为 2025 年我主要做 [UI-TARS-Desktop](https://github.com/bytedance/UI-TARS-desktop) 这个 Computer/Browser-Use 相关的开源项目，所以带着一丝审视的意味体验了一下 Codex 的相关能力，整体上让我非常的惊艳，Codex 的 Computer-Use 能力，终于跨过了「**好用**」这个门槛，可以真正作为生产力的一部分融入工作流了。
-
-{/* truncate */}
+最近 GPT-6 Astra 发布，它的 Computer-Use 能力，终于跨过了「**好用**」这个门槛，可以真正作为生产力的一部分融入工作流了。
 
 Codex 的 Computer/Browser-Use 能力在准确度和执行效率上的提升，90% 归功于 GPT-6 这代模型做了大量的数据训练，但用户体验这些产品功能，Codex Harness 确实发挥了非常大的作用。
 
-出于好奇心，我研究了 Codex 的 Computer/Browser-Use Harness 架构，发现他们确实做了不少工作，我这里分为 [Browser-Use Harness](./codex-browser-use-harness) 和 [Computer-Use Harness](./codex-computer-use-harness) 两篇 Blog。本篇我会先讲我较为熟悉的 Browser-Use。
+今天我们书接[上回](./codex-computer-use-harness)， 说说 Codex 的 [Browser-Use Harness](./codex-browser-use-harness) 架构是如何设计的。
+
+{/* truncate */}
+
+<br />
 
 ## 基本原理
 
 为了文章的完整性，先简单的说一下 Browser-Use 的基本运行原理。其实说白了非常简单，就是 **ReAct** 那一套，Codex 跑一个 Browser-Use 任务时：
 
-- 先收集用户需求和当前 Browser 的状态，这个状态基本上是当前网页的**无障碍访问树 `AccessibilityTree Snapshot`** 或者**截图 `Screenshot`**，
+- 先收集用户需求和当前 Browser 的状态，这个状态基本上是当前网页的**无障碍访问树 `AccessibilityTree Snapshot`** 或者**截图 `Screenshot`**
 - 把状态发给大模型，大模型会给出一系列的 **`Actions`**（比如说点击某个 Button，滚动页面啥的），然后 Harness 执行相关操作
 - 再把新的状态再发给大模型，继续下一轮循环，直到 Task 完成
 
 对于 GPT-6 模型本身来说，主要是提升 Snapshot/Screenshot 的识别准确率，给出合理优秀的 Actions，并跟踪 Task 的整体进度，但是在交互体验，状态执行与管理，就基本上是 Codex Harness 的能力了。
+
+<br />
 
 ## 痛点
 
@@ -50,28 +51,11 @@ Codex 的 Computer/Browser-Use 能力在准确度和执行效率上的提升，9
 
 浏览器是世界上最复杂的软件产品（没有之一），Chrome 团队为了构造一个**开放又安全**的浏览器环境做了大量的工作，为了保护个人信息不被外界软件轻易获取，加入了非常多的条条框框。作为 Browser-Use 的开发者，如何突破这条防线的同时并且提供安全防护就非常重要了。
 
-早期的时候，Playwright 和 Puppeteer 这些浏览器自动化软件自动 launch 一个网页时，默认都是开一个全新的浏览器环境，里面是没有各种用户的登录态。这时候如果想用 Browser-Use 等能力去自动化执行一些操作，会有很复杂的授权问题。而且这项能力在 [Chrome 136（2025 年 3 月）时进一步收紧](https://developer.chrome.com/blog/remote-debugging-port?hl=zh-cn)，导致控制难度进一步提升。
-
-后续在 2025 年 12 月，Chrome 144 升级了远程控制的功能，可以通过用户授权的方式让 Agent 显式控制有登录态的 Chrome，算是开了个非常大的口子：
-
-[](https://developer.chrome.com/static/blog/chrome-devtools-mcp-debug-your-browser-session/image/devtools-mcp-auto-connection-diagram_1920.png?hl=zh-cn)
-
-使用 CDP 直连的方案对于开发者来说可能是比较可控的，但是对于普通用户来说在安全和使用负担上都是比较大的，Codex 的解法还是比较优秀的。
-
-### AX or Screenshot？
-
-Browser-Use 自诞生以来就有两个路线之争：
-
-- **Accessibility Snapshot**: 通过网页原生提供的无障碍访问树获取页面状态，然后模型对关键**节点**执行 Action
-- **Screenshot**: 直接对页面截图，然后模型在关键**坐标**上执行 Action
-
-两个方案各有优劣，大家基本上都是互相搭配使用。问题是哪个方案为主呢？
-
 ### 状态同步
 
 早期的 Browser-Use 基本上都是基于 Playwright/Puppeteer 构建的，也就是 `Agent <-> Playwright/Puppeteer <-> Browser` 的三层设计。
 
-这套方案在一些简单任务上还好解决，但是一旦任务变长，就会有一个非常痛苦的状态同步问题，这些问题如何解决呢？
+这套方案在一些简单任务上还好解决，但是一旦任务变长，就会有一个非常痛苦的状态同步问题，这些问题的解决程度非常影响交付质量。
 
 
 <br />
@@ -92,28 +76,94 @@ Codex 的 Browser-Use Harness 整体架构，我个人认为有 3 个比较重�
 
 ### 整体链路
 
-Codex 的 Browser-Use Harness 整体架构上，就是要保证「**如何在限制 LLM 破坏力的基础上，最大化 LLM 的操作效果**」。这句话其实看着很拧巴，但是做过 Harness 的人一定有所体会：LLM 就是一批野马，一旦脱缰，后果不堪设想。
+我们可以先看一下整体的链路，看一条 Codex 的 Action 命令（`tab.click(12)`）是如何发送并作用在目标网页上的：
+
+![](/img/codex-use-harness/browser_use_pipeline.jpeg)
+
+pipeline 看起来比较长，其实主要分为两部分：
+
+- 1/2/3 这 3 步其实都算 Codex App 这里的逻辑，主要是把模型给的不可控代码变为可控的 RPC 指令
+- 4/5/6 这 3 步其实算 Chrome 浏览器的适配逻辑，把外部程序的配套指令下发到相关的网页上
+
+<br />
+
+我们一步一步看。首先是 1 和 2 这两部分，其实非常好理解。因为所有的决策和代码调用都是 LLM 发出的，Codex 的选择是让模型阅读 Browser-Use 相关的 Skill Prompt，然后写 JavaScript 脚本去组织行为，那么这个 JS 脚本的执行就交给了 `node_repl`。比如说模型下发了一个 `cua.getTab(...)` 的 JS 代码，经过处理后，就会转为一个 `nodeRepl.rpc("browser", ...)` 的 RPC 调用，这个调用最终会转发到一个服务进程上（也就是第 3 部分）。
+
+<details>
+<summary>Codex Browser-Use Skill Prompt 摘录</summary>
+```markdown
+# Other Browser APIs
+
+For browser tabs, the above API is the most efficient way to complete:
+
+- Short tasks
+- Tasks which lack repetition, regardless of length
+
+......
+
+# API Reference
+
+Use this as the supported `agent.browsers.*` surface.
+
+```ts
+// Returned by setupBrowserRuntime().
+// browser was selected during bootstrap.
+interface Agent {
+  browsers: Browsers; // API for finding and selecting browsers.
+  documentation: Documentation; // API for reading packaged browser-use documentation by name.
+}
+```
+</details>
+
+<br />
+
+Codex 的这个**服务进程**算是 Browser-Use **最**重要的模块，因为它上面挂了非常多的功能：权限检查，元素定位、无障碍树整理、坐标计算这些内容都在这个进程上工作。这里的内容和细节太多了，我后面只挑「无障碍树整理」这个环节重点展开说一下，其他的内容就不展开了。
+
+只从输入输出的角度分析，服务进程先接受了 `node_repl` 发出的受限的 RPC 指令，经过一系列的逻辑处理，会直接产出相关的 CDP 指令，比如说在上面的例子里最后会转为 CDP 的 `Input.dispatchMouseEvent` 指令。
+
+到这里为止，Codex App 这里的大部分工作基本就完成了，现在的问题变为如何把这个 CDP 指令让浏览器执行？
+
+<br />
+
+这时候就要进入第二个环节了，Chrome 如何接受外部第三方服务的控制指令？Codex 在这里的选择是**使用浏览器扩展曲线救国**。这里就需要了解一些浏览器扩展的知识点了。
+
+我们日常中或多或少都使用过浏览器插件，它的权限要比网页大得多，一个网页去跨域接管另一个网页，在浏览器内部是不可能的事情，但是浏览器插件可以访问任意的网页。而且插件有一个非常强的功能，它可以利用 [chrome.debugger.sendCommand](https://developer.chrome.com/docs/extensions/reference/api/debugger?hl=zh-cn) 这个 API 直接发送 CDP 指令。
+
+我们再回来看 [ChatGPT Chrome 扩展](https://chromewebstore.google.com/detail/chatgpt/hehggadaopoacecdllhhajmbjkdcmajg)的描述，第一行就写了：
+
+> Control your browser with ChatGPT.
+
+<br />
+
+这样看两边其实都准备好了，一边的 Codex 服务进程可以发出 CDP 指令，另一边的浏览器扩展也可以发出 CDP 指令直接操作网页，那就想个办法连起来就行。Chrome 其实也提供了现成的方案——[Native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging?hl=zh-cn)，只要在注册文件中声明好两侧的 appId，就可以建立信道了。
+
+基于上面现成的技术方案，Codex 开发了一个用 Rust 写的「ChatGPT for Chrome」Native 应用，然后让浏览器插件主动调用 `chrome.runtime.connectNative("com.openai.codexextension")`，这样 Chrome 就和「ChatGPT for Chrome」建立连接了，然后 Native 侧再连上服务进程，这样所有的链路就都打通了。
+
+<br />
+
+我们可以再顺一下整体的链路。假设 LLM 发出一个 `tab.click(12)` 的指令：
+
+1. 模型写一段 JS 脚本，在 `node_repl` 里运行
+2. `node_repl` 发出 RFC 给 Browser-Use `服务进程`
+3. `服务进程` 做了一系列的复杂操作，最后转为干净的 CDP 指令，发送给 `ChatGPT for Chrome` Native App
+4. `ChatGPT for Chrome` 把数据转发给 `ChatGPT Chrome 扩展`
+5. `ChatGPT Chrome 扩展` 把 CDP 指令发给对应的 `网页`
+6. `网页` 响应执行相关的指令
+
+<br />
+
+上面是一个 `LLM -> 网页` 的单向案例，其实 `网页 -> LLM` 也差不了多少：网页把自己的 AXTree/Screenshot 传给扩展，然后一路转发给服务进程，经过一系列的处理后再发给 LLM，再等待 LLM 给 Action 进行下一轮 Loop。
 
 <br />
 
 ### AX Snapshot
 
-Codex Browser-Use 在处理网页信息上，和 Computer-Use 一样，选择了 **AX Snapshot First** 这条道路。
-
-对于大部分的基模，其实 Accessibility Snapshot 和 Screenshot 在预训练时其实都见过不少，两种类型的优劣其实有些像「文本」和「图像」的对比：
-
-- AX Snapshot 是文本，经过格式化处理后，消耗的 Token 基本都要比 Screenshot 少的多
-- 文本的 Diff 成本要远低于图像，对于 UI 布局，一些 Action 带来的布局变动很小，Diff 文本也会很小，长程任务下可能会带来比较可观的 token 节省
-- 部分页面内容无法被 Accessibility 记录（比如说基于 Canvas 的应用），这个时候 Screenshot 是唯一解
-
-所以 Codex 这里第一选择的就是 Accessibility Snapshot，只有在特殊场景或卡壳后，才会使用 Screenshot 方案。
-
-<br />
-
-具体到**架构设计**上，Codex 做了个比较有意思的选型：
+Codex Browser-Use 在处理网页信息上，和 [Computer-Use](./codex-computer-use-harness#ax-snapshot) 一样，选择了 **AX Snapshot First** 这条道路。所以我们这里说点儿不一样的。具体到**架构设计**上，Codex 做了个比较有意思的选型：
 
 - 没有直接使用 W3C ARIA 格式，而是转为 macOS Accessibility API 风格
-- 处理 Snapshot 的模块是一个 Swift 编译成的 WebAssembly 
+- 处理 Snapshot 的模块是一个 Swift 编译成的 WebAssembly
+
+<br />
 
 单看这些现象可能觉得有些奇怪，但是和 Computer-Use Harness 结合，再结合一些代码中出现的 `SKY-*` 常量就很好理解了：
 
@@ -199,19 +249,31 @@ Codex Browser-Use 在处理网页信息上，和 Computer-Use 一样，选择了
 	12 container Confirm Delete
 		13 button Delete
 ```
+
+<br />
+
+下面是 Diff 输出：
+
+```diff
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 4-6
+~	1 text field (settable) Search, Value: budget
++	25 button Clear search
+The focused UI element is 1 text field (settable) Search, Value: budget
+```
 </details>
 
 <br />
 
 ### All in CDP
 
-从上面的整体架构可以看出，Codex 的 Browser-Use 路线直接 All in CDP，基本上舍弃了 Playwright 和 Puppeteer 这些成熟的 UI 自动化测试软件。
+从上面的整体架构可以看出，Codex 的 Browser-Use 路线直接 All in CDP，自己写控制程序，舍弃了 Playwright 和 Puppeteer 这些成熟的 UI 自动化测试工具作为底层基建。
 
 我个人感觉这个决策应该从 2025 年开始 OpenAI 就官方定调了。
 
-首先 **CDP 就是控制浏览器最底层的协议层**，Playwright 本质上也是对各种 CDP 指令的封装，对外暴露的 API 确实更简洁漂亮了，但是内部有大量的不透明状态，一旦任务变长，这些状态累积可能会带来更高的失败率。如果放弃这层中间封装直接沟通会更高效。CDP 作为互联网上开源的协议，在预训练阶段就被喂过不少数据，所以对于模型来说也是老熟人。
+首先 **CDP 就是控制浏览器最底层的协议层**，Playwright 本质上也是对各种 CDP 指令的封装，对外暴露的 API 确实更简洁漂亮了，但是内部有大量的不透明状态，一旦任务变长，这些状态累积可能会带来更高的失败率。如果放弃这层中间封装直接沟通会更高效。而且 CDP 作为互联网上开源的协议，在预训练阶段就被喂过不少数据，所以对于模型来说也是老熟人。
 
-另一个原因是，OpenAI 作为目前掌握最强的 AI 的公司之一，旗下的 GPT 模型在上下文，**Coding 能力上都有着非常长的进步**，直接把一个 Browser-Use 问题转为一个处理起来驾轻就熟的 Coding 问题是非常合理的。虽然 API 复杂度上是上升了，但是走在模型的 happy path 上，整体成功率其实是更好的。
+另一个原因是，OpenAI 作为目前掌握最强的 AI 的公司之一，旗下的 GPT 模型在上下文，**Coding 能力上都有着非常长的进步**，直接把一个 Browser-Use 问题转为一个处理起来驾轻就熟的 Coding 问题是非常合理的，而且左脚踩右脚，用 Coding Agent 建设 Harness 也非常的容易。
 
 另一个角度上，playwright 也并没有退出 Codex Browser-Use 舞台，它只是作为一个**备选方案**放到了幕后。根据 Codex Browser-Use 相关的 Skill Prompt 推测，如果遇到那种经常测试的页面，Codex 已经**非常熟悉**相关网页的结构，那就没必要一直循环「AXTree -> Action」的 Loop，直接输出一段 playwright API 的调用代码，直接一步 batch 调用到位。
 
@@ -248,6 +310,29 @@ window.__codexPlaywrightInjected = new PlaywrightInjected.InjectedScript(window,
 
 <br />
 
+### 权限控制
+
+Codex 的 Browser-Use Harness 的权限控制上，就是要保证「**如何在限制 LLM 破坏力的基础上，最大化 LLM 的操作效果**」。这句话其实看着很拧巴，但是做过 Harness 的人一定有所体会：LLM 就是一批野马，一旦脱缰，后果不堪设想。
+
+对于直接通过 CDP 控制用户浏览器，目前主要是 2 个主流方案：
+
+- 浏览器扩展 + Native messaging，间接控制浏览器
+- 直接通过 Chrome 144 后开启的「[remote-debugging](https://developer.chrome.com/blog/chrome-devtools-mcp-debug-your-browser-session?hl=zh-cn)」功能直连浏览器
+
+![](/img/codex-use-harness/devtools-mcp-auto-connection-diagram.png)
+
+经过上面的分析，可以看出 Codex 选择的是路线 1。这条线路我个人认为是更适合 Codex 这种大流量多用户的产品的，因为 remote-debugging 给的权限太高了，很多用户是把握不住的。
+
+首先对于浏览器扩展本身可发送的 CDP 指令，Chrome 本身就[限制了一圈](https://developer.chrome.com/docs/extensions/reference/api/debugger?hl=zh-cn#restricted_domains)，从根源上就限制了危险的 CDP 指令，这个属于 Chrome 的官方守门员了。
+
+另一个是 remote-debugging 的开启条件太复杂了，又得搞配置页，每次用还得点确认弹窗，对于普通用户来说，使用的心理压力要远大于安装一个浏览器插件。
+
+当然回到权限控制上，除了 Chrome 官方，Codex 也做了很多的努力，细节比较多就不展开说了：
+
+![](/img/codex-use-harness/browser_use_oermission.jpeg)
+
+<br />
+
 ### 用户体验
 
 前面说了这么多干的，再说点儿轻松的。Codex 在控制主浏览器时，会有一些轻量的交互提示，提醒用户当前浏览器/当前页面被托管。
@@ -280,17 +365,17 @@ window.__codexPlaywrightInjected = new PlaywrightInjected.InjectedScript(window,
 
 其实从能力和主流程看，其实两者差距也不大，都是读取 AX Snapshot 信息，然后执行相关的 Action，但是在执行效率和数据丰富度上，Browser-Use 还是有不少优势的：
 
-- CDP 可以获取到很多非 AX/Screenshot 信息的，例如说 Network 数据，这个 CDP 一个简单的监听就可以拿到网络交互信息，但是如果走操作系统层，就得搞 MITM 一套，涉及到一堆权限，非常的麻烦
-- Computer-Use 获取 AX Tree，只能拿到 ActiveTab，但是 Browser-Use 可以跑在非 ActiveTab 上，一定程度上更加的后台任务，对人的打扰更少一些
-- 两者也不是完全的对立关系，比如说 CDP 只能用在 Chromium 系浏览器上，根据市占比可以覆盖八成桌面端用户，剩下的 20% 的用户（Firefox 和 Safari）就只能 Computer-Use 覆盖了
+- **CDP 可以获取到很多非 AX/Screenshot 信息**：例如说 Network 数据，这个 CDP 一个简单的监听就可以拿到 API 数据，但是如果走操作系统层，就得搞 MITM 一套，涉及到一堆权限非常的麻烦
+- Computer-Use 获取 AX Tree，只能拿到 ActiveTab，但是 Browser-Use 可以跑在非 ActiveTab 上，一定程度上更加的后台任务，**对人的打扰更少一些**
+- **两者也不是完全的对立关系或包含关系**，比如说 CDP 只能用在 Chromium 系浏览器上，根据市占比可以覆盖八成桌面端用户，剩下的 20% 的用户（Firefox 和 Safari）就只能 Computer-Use 覆盖了
 
-而且，从现在 AI 的迅速发展下，我个人认为 Browser-Use 和 Computer-Use 的重要性会逐渐的降低，未来一定是 Agent 多于 Computer 的，Agent 间沟通不需要 UI 界面，现如今的设计其实是人和 AI 磨合的过渡方案，随着 AI 的发展，说不定会进化出更有意思的人机交互。
+最后，从现在 AI 的发展速度看，我个人认为 Browser-Use 和 Computer-Use 的重要性会逐渐的降低，未来一定是 Agent 多于 Computer 的，Agent 间沟通不需要 UI 界面，现如今的设计其实是人和 AI 磨合的过渡方案，随着 AI 的发展，说不定会进化出更有意思的人机交互。
 
 <br />
 
 ## 鸣谢
 
-- 每天都在变换的 Codex 源码
+- 每天都在变化更新的 Codex 源码
 - Claude Opus 5.5
 - GPT-6 Astra
 - Google Gemini 4
