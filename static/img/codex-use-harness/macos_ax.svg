@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 776" width="960" height="776" role="img" aria-label="用户界面、真实 AXTree 与模型读取的 AXTree 对比示意">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a96a1" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="776" fill="#ffffff" />
+
+  
+  <rect x="30" y="30" width="380" height="360" rx="12" fill="#f5f6f8" stroke="#7b8794" stroke-width="1.6" />
+  
+  <rect x="30" y="30" width="380" height="40" rx="12" fill="#e7eaee" />
+  <rect x="30" y="58" width="380" height="12" fill="#e7eaee" />
+  <circle cx="54" cy="50" r="6" fill="#ec6a5e" />
+  <circle cx="74" cy="50" r="6" fill="#f4bf4f" />
+  <circle cx="94" cy="50" r="6" fill="#61c554" />
+  
+  <rect x="116" y="38" width="274" height="24" rx="6" fill="#ffffff" stroke="#cfd6dd" stroke-width="1" />
+  <text x="128" y="54" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="12" fill="#5f6b76">example.com — Demo</text>
+
+  
+  <rect x="46" y="82" width="348" height="28" rx="6" fill="#eef1f5" stroke="#d5dbe0" stroke-width="1" />
+  <text x="58" y="100" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="11.5" font-weight="600" fill="#5f6b76">Main Nav</text>
+  <text x="124" y="100" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="12" font-weight="500" fill="#3b6fb6" text-decoration="underline">Home</text>
+
+  
+  <text x="48" y="134" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="16" font-weight="700" fill="#1f2933">Settings</text>
+
+  
+  <text x="48" y="158" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="11.5" fill="#5f6b76">Search</text>
+  <rect x="102" y="143" width="292" height="24" rx="5" fill="#ffffff" stroke="#8a96a1" stroke-width="1.1" />
+  <text x="112" y="159" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#1f2933">codex</text>
+
+  
+  <text x="48" y="188" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="11.5" fill="#5f6b76">Bio</text>
+  <rect x="102" y="174" width="292" height="36" rx="5" fill="#ffffff" stroke="#8a96a1" stroke-width="1.1" />
+  <text x="112" y="191" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#1f2933">hi</text>
+
+  
+  <rect x="48" y="222" width="15" height="15" rx="3" fill="#3b6fb6" />
+  <path d="M51.5,229.5 L54.2,232.2 L59.5,226.5" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="70" y="234" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="12" fill="#1f2933">Agree</text>
+
+  <rect x="148" y="222" width="30" height="16" rx="8" fill="#cbd2d9" />
+  <circle cx="156" cy="230" r="6" fill="#ffffff" />
+  <text x="185" y="234" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="12" fill="#1f2933">Dark Mode</text>
+
+  
+  <text x="48" y="264" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="11.5" fill="#5f6b76">Country</text>
+  <rect x="102" y="249" width="84" height="24" rx="5" fill="#ffffff" stroke="#8a96a1" stroke-width="1.1" />
+  <text x="112" y="265" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="12" fill="#1f2933">US</text>
+  <path d="M172,259 L176,263 L180,259" fill="none" stroke="#5f6b76" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <text x="48" y="298" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="11.5" fill="#5f6b76">Views</text>
+  <rect x="48" y="306" width="66" height="24" rx="5" fill="#eaf1fb" stroke="#3b6fb6" stroke-width="1.2" />
+  <text x="81" y="322" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="12" font-weight="600" fill="#3b6fb6" text-anchor="middle">Code</text>
+  <rect x="120" y="306" width="66" height="24" rx="5" fill="#ffffff" stroke="#cfd6dd" stroke-width="1" />
+  <text x="153" y="322" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="12" fill="#5f6b76" text-anchor="middle">Issues</text>
+
+  
+  <rect x="218" y="294" width="176" height="82" rx="8" fill="#ffffff" stroke="#d9534f" stroke-width="1.2" />
+  <text x="232" y="316" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="12.5" font-weight="600" fill="#1f2933">Confirm Delete</text>
+  <text x="232" y="334" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="10.5" fill="#7b8794">alertdialog (modal)</text>
+  <rect x="232" y="344" width="70" height="22" rx="5" fill="#d9534f" />
+  <text x="267" y="359" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">Delete</text>
+
+  <text x="220" y="414" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="13" fill="#5f6b76" text-anchor="middle">用户界面（屏幕上看到的页面）</text>
+
+  
+  <line x1="412" y1="210" x2="466" y2="210" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)" />
+
+  
+  <rect x="470" y="30" width="460" height="360" rx="12" fill="#f1ecfa" stroke="#7656b8" stroke-width="1.6" />
+
+  
+  
+  <text x="488" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">RootWebArea</text>
+  <text x="574" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Demo"</text>
+
+  
+  <path d="M496,64 L496,76 L506,76" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="510" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">navigation</text>
+  <text x="588" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Main Nav"</text>
+
+  
+  <path d="M518,88 L518,100 L528,100" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="532" y="104" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">link</text>
+  <text x="566" y="104" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Home" <tspan fill="#5f6b76">{url: "https://example.com/"}</tspan></text>
+
+  
+  <path d="M496,76 L496,124 L506,124" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="510" y="128" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">heading</text>
+  <text x="566" y="128" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Settings" <tspan fill="#5f6b76">{level: 2}</tspan></text>
+
+  
+  <path d="M496,124 L496,148 L506,148" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="510" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">searchbox</text>
+  <text x="580" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Search" <tspan fill="#5f6b76">val:"codex" {settable: true}</tspan></text>
+
+  
+  <path d="M496,148 L496,172 L506,172" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="510" y="176" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">textbox</text>
+  <text x="566" y="176" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Bio" <tspan fill="#5f6b76">val:"hi" {multiline, settable}</tspan></text>
+
+  
+  <path d="M496,172 L496,196 L506,196" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="510" y="200" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">checkbox</text>
+  <text x="573" y="200" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Agree" <tspan fill="#5f6b76">{checked: "true"}</tspan></text>
+
+  
+  <path d="M496,196 L496,220 L506,220" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="510" y="224" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">switch</text>
+  <text x="559" y="224" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Dark Mode" <tspan fill="#5f6b76">{checked: "false"}</tspan></text>
+
+  
+  <path d="M496,220 L496,244 L506,244" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="510" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">combobox</text>
+  <text x="573" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Country" <tspan fill="#5f6b76">val:"US" {expanded: false}</tspan></text>
+
+  
+  <path d="M496,244 L496,268 L506,268" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="510" y="272" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">tablist</text>
+  <text x="566" y="272" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Views"</text>
+
+  
+  <path d="M518,280 L518,292 L528,292" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="532" y="296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">tab</text>
+  <text x="559" y="296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Code" <tspan fill="#5f6b76">{selected: true}</tspan></text>
+
+  
+  <path d="M518,292 L518,316 L528,316" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="532" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">tab</text>
+  <text x="559" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Issues" <tspan fill="#5f6b76">{selected: false}</tspan></text>
+
+  
+  <path d="M496,268 L496,340 L506,340" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="510" y="344" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">alertdialog</text>
+  <text x="594" y="344" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Confirm Delete" <tspan fill="#5f6b76">{modal: true}</tspan></text>
+
+  
+  <path d="M518,352 L518,364 L528,364" fill="none" stroke="#a99bd0" stroke-width="1.2" />
+  <text x="532" y="368" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#7656b8">button</text>
+  <text x="580" y="368" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2933">"Delete"</text>
+
+  <text x="700" y="414" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="13" fill="#5f6b76" text-anchor="middle">真实的 AXTree（无障碍接口暴露的原始节点）</text>
+
+  
+  <rect x="30" y="440" width="900" height="312" rx="10" fill="#fdf1e3" stroke="#c0782b" stroke-width="1.6" />
+  <text x="48" y="468" font-family="-apple-system, BlinkMacSystemFont, &#39;PingFang SC&#39;, &#39;Microsoft YaHei&#39;, sans-serif" font-size="15.5" font-weight="650" fill="#c0782b">真实的模型读的 AXTree（带节点编号与 Tab 层级缩进）</text>
+
+  
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#24303a" xml:space="preserve">
+    <text x="48" y="495"><tspan font-weight="700" fill="#c0782b">0</tspan> AXWebArea Demo, URL: example.com</text>
+    <text x="76" y="514"><tspan font-weight="700" fill="#c0782b">1</tspan> container Main Nav</text>
+    <text x="104" y="533"><tspan font-weight="700" fill="#c0782b">2</tspan> link Description: Home, Value: example.com/</text>
+    <text x="76" y="552"><tspan font-weight="700" fill="#c0782b">3</tspan> heading Settings, Value: 2</text>
+    <text x="76" y="571"><tspan font-weight="700" fill="#c0782b">4</tspan> search text field (settable) Search, Value: codex</text>
+    <text x="76" y="590"><tspan font-weight="700" fill="#c0782b">5</tspan> text entry area (settable) Bio, Value: hi</text>
+    <text x="76" y="609"><tspan font-weight="700" fill="#c0782b">6</tspan> checkbox Agree, Value: 1</text>
+    <text x="76" y="628"><tspan font-weight="700" fill="#c0782b">7</tspan> switch Dark Mode, Value: 0</text>
+    <text x="76" y="647"><tspan font-weight="700" fill="#c0782b">8</tspan> combo box (collapsed) Country, Value: US, Secondary Actions: Expand</text>
+    <text x="76" y="666"><tspan font-weight="700" fill="#c0782b">9</tspan> tab group Views</text>
+    <text x="104" y="685"><tspan font-weight="700" fill="#c0782b">10</tspan> tab (selected, settable, boolean) Code, Value: 1</text>
+    <text x="104" y="704"><tspan font-weight="700" fill="#c0782b">11</tspan> tab (selectable, settable, boolean) Issues, Value: 0</text>
+    <text x="76" y="723"><tspan font-weight="700" fill="#c0782b">12</tspan> container Confirm Delete</text>
+    <text x="104" y="742"><tspan font-weight="700" fill="#c0782b">13</tspan> button Delete</text>
+  </g>
+</svg>

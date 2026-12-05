@@ -80,7 +80,7 @@ Codex 的 Browser-Use Harness 整体架构，我个人认为有 3 个比较重�
 
 ![](/img/codex-use-harness/browser_use_pipeline.jpeg)
 
-pipeline 看起来比较长，其实主要分为两部分：
+pipeline 看起来比较长，其实和 Computer-Use 的流程差不多（因为架构本身就是同一套，存在很多复用），主要分为两部分：
 
 - 1/2/3 这 3 步其实都算 Codex App 这里的逻辑，主要是把模型给的不可控代码变为可控的 RPC 指令
 - 4/5/6 这 3 步其实算 Chrome 浏览器的适配逻辑，把外部程序的配套指令下发到相关的网页上
@@ -105,7 +105,6 @@ For browser tabs, the above API is the most efficient way to complete:
 
 Use this as the supported `agent.browsers.*` surface.
 
-```ts
 // Returned by setupBrowserRuntime().
 // browser was selected during bootstrap.
 interface Agent {
@@ -117,7 +116,7 @@ interface Agent {
 
 <br />
 
-Codex 的这个**服务进程**算是 Browser-Use **最**重要的模块，因为它上面挂了非常多的功能：权限检查，元素定位、无障碍树整理、坐标计算这些内容都在这个进程上工作。这里的内容和细节太多了，我后面只挑「无障碍树整理」这个环节重点展开说一下，其他的内容就不展开了。
+不同于 Computer-Use，**服务进程**算是 Browser-Use **最**重要的模块，因为它上面挂了非常多的功能：权限检查，元素定位、无障碍树整理、坐标计算这些内容都在这个进程上工作（接替了 Computer-Use 的 `SkyComputerUseService`）。这里的内容和细节太多了，我后面只挑「无障碍树整理」这个环节重点展开说一下，其他的内容就不展开了。
 
 只从输入输出的角度分析，服务进程先接受了 `node_repl` 发出的受限的 RPC 指令，经过一系列的逻辑处理，会直接产出相关的 CDP 指令，比如说在上面的例子里最后会转为 CDP 的 `Input.dispatchMouseEvent` 指令。
 
@@ -373,7 +372,7 @@ Codex 的 Browser-Use Harness 的权限控制上，就是要保证「**如何在
 
 <br />
 
-## 鸣谢
+## 鸣谢/参考
 
 - 每天都在变化更新的 Codex 源码
 - Claude Opus 5.5

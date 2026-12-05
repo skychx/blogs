@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" width="960" height="552" role="img" aria-label="三种文字输入方式的实现">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a96a1"/></marker></defs>
+<rect width="960" height="552" fill="#ffffff"/>
+<rect x="30" y="20" width="290" height="48" rx="10" fill="#eaf1fb" stroke="#3b6fb6" stroke-width="1.6"/>
+<text x="175.0" y="49.25" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="400" fill="#36414c" text-anchor="middle" xml:space="preserve" style="white-space:pre">setValue(编号, 值)</text>
+<line x1="175.0" y1="68" x2="175.0" y2="92" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="30" y="94" width="290" height="68" rx="10" fill="#fdf1e3" stroke="#c0782b" stroke-width="1.6"/>
+<text x="175.0" y="121" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">准备焦点</text>
+<text x="175.0" y="144" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#7a4a12" text-anchor="middle" xml:space="preserve" style="white-space:pre">focusFieldIfNeeded</text>
+<line x1="175.0" y1="162" x2="175.0" y2="186" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="30" y="188" width="290" height="68" rx="10" fill="#fdf1e3" stroke="#c0782b" stroke-width="1.6"/>
+<text x="175.0" y="215" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">按控件的值类型转换</text>
+<text x="175.0" y="238" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#7a4a12" text-anchor="middle" xml:space="preserve" style="white-space:pre">数字、日期等</text>
+<line x1="175.0" y1="256" x2="175.0" y2="280" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="30" y="282" width="290" height="68" rx="10" fill="#fdf1e3" stroke="#c0782b" stroke-width="1.6"/>
+<text x="175.0" y="309" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">直接写控件的 AXValue 属性</text>
+<text x="175.0" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#7a4a12" text-anchor="middle" xml:space="preserve" style="white-space:pre">AXUIElementSetAttributeValue</text>
+<line x1="175.0" y1="350" x2="175.0" y2="372" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="30" y="374" width="290" height="53" rx="10" fill="#fdeeee" stroke="#c0504d" stroke-width="1.6"/>
+<text x="175.0" y="397" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="650" fill="#c0504d" text-anchor="middle" xml:space="preserve" style="white-space:pre">失败</text>
+<text x="175.0" y="417" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">返回错误，不换别的方式</text>
+<line x1="175.0" y1="427" x2="175.0" y2="449" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="30" y="451" width="290" height="53" rx="10" fill="#e9f6ec" stroke="#3d8b4f" stroke-width="1.6"/>
+<text x="175.0" y="474" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="650" fill="#3d8b4f" text-anchor="middle" xml:space="preserve" style="white-space:pre">成功，并且是搜索框</text>
+<text x="175.0" y="494" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">再按一次 Return（autosubmitSearchFields）</text>
+<rect x="335" y="20" width="290" height="48" rx="10" fill="#eaf1fb" stroke="#3b6fb6" stroke-width="1.6"/>
+<text x="480.0" y="49.25" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="400" fill="#36414c" text-anchor="middle" xml:space="preserve" style="white-space:pre">typeText(文字)</text>
+<line x1="480.0" y1="68" x2="480.0" y2="92" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="335" y="94" width="290" height="68" rx="10" fill="#fdf1e3" stroke="#c0782b" stroke-width="1.6"/>
+<text x="480.0" y="121" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">按当前键盘布局找键码</text>
+<text x="480.0" y="144" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#7a4a12" text-anchor="middle" xml:space="preserve" style="white-space:pre">SAIVirtualKeyPress.keyPressesForString</text>
+<line x1="480.0" y1="162" x2="480.0" y2="186" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="335" y="188" width="290" height="68" rx="10" fill="#fdf1e3" stroke="#c0782b" stroke-width="1.6"/>
+<text x="480.0" y="215" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">每个键造"按下""抬起"两个事件</text>
+<text x="480.0" y="238" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#7a4a12" text-anchor="middle" xml:space="preserve" style="white-space:pre">CGEventCreateKeyboardEvent</text>
+<line x1="480.0" y1="256" x2="480.0" y2="280" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="335" y="282" width="290" height="68" rx="10" fill="#fdf1e3" stroke="#c0782b" stroke-width="1.6"/>
+<text x="480.0" y="309" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">在事件里附上要输入的文字</text>
+<text x="480.0" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#7a4a12" text-anchor="middle" xml:space="preserve" style="white-space:pre">CGEventKeyboardSetUnicodeString</text>
+<line x1="480.0" y1="350" x2="480.0" y2="372" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="335" y="374" width="290" height="53" rx="10" fill="#e9f6ec" stroke="#3d8b4f" stroke-width="1.6"/>
+<text x="480.0" y="397" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="650" fill="#3d8b4f" text-anchor="middle" xml:space="preserve" style="white-space:pre">发给目标进程</text>
+<text x="480.0" y="417" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">CGEventPostToPid，不经过剪贴板</text>
+<rect x="640" y="20" width="290" height="48" rx="10" fill="#eaf1fb" stroke="#3b6fb6" stroke-width="1.6"/>
+<text x="785.0" y="49.25" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="400" fill="#36414c" text-anchor="middle" xml:space="preserve" style="white-space:pre">paste(文字, {format})</text>
+<line x1="785.0" y1="68" x2="785.0" y2="92" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="640" y="94" width="290" height="68" rx="10" fill="#fdf1e3" stroke="#c0782b" stroke-width="1.6"/>
+<text x="785.0" y="121" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">排队：同一时间只做一次粘贴</text>
+<text x="785.0" y="144" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#7a4a12" text-anchor="middle" xml:space="preserve" style="white-space:pre">AsyncSerialQueue</text>
+<line x1="785.0" y1="162" x2="785.0" y2="186" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="640" y="188" width="290" height="68" rx="10" fill="#fdf1e3" stroke="#c0782b" stroke-width="1.6"/>
+<text x="785.0" y="215" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">备份剪贴板，放上临时内容</text>
+<text x="785.0" y="238" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#7a4a12" text-anchor="middle" xml:space="preserve" style="white-space:pre">NSPasteboard · 数据按需提供</text>
+<line x1="785.0" y1="256" x2="785.0" y2="280" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="640" y="282" width="290" height="68" rx="10" fill="#fdf1e3" stroke="#c0782b" stroke-width="1.6"/>
+<text x="785.0" y="309" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">给目标应用发 ⌘V</text>
+<text x="785.0" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#7a4a12" text-anchor="middle" xml:space="preserve" style="white-space:pre">super+v → CGEventPostToPid</text>
+<line x1="785.0" y1="350" x2="785.0" y2="372" stroke="#8a96a1" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="640" y="374" width="290" height="72" rx="10" fill="#e9f6ec" stroke="#3d8b4f" stroke-width="1.6"/>
+<text x="785.0" y="397" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="650" fill="#3d8b4f" text-anchor="middle" xml:space="preserve" style="white-space:pre">结束时</text>
+<text x="785.0" y="417" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">剪贴板没被别人改过，才恢复旧内容</text>
+<text x="785.0" y="436" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="middle" xml:space="preserve" style="white-space:pre">（比较 changeCount）</text>
+<text x="30" y="534" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" fill="#5f6b76" text-anchor="start" xml:space="preserve" style="white-space:pre">三条路由调用方选择，原生服务分别处理。setValue 失败不会自动改用 typeText 或 paste。</text>
+</svg>
