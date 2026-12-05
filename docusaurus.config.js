@@ -188,7 +188,7 @@ const config = {
         },
         blog: {
           blogSidebarTitle: "近期文章",
-          blogSidebarCount: 10,
+          blogSidebarCount: 20,
           showReadingTime: true,
           // Docusaurus 3.8 起默认用 Intl.Segmenter 统计字数，这里沿用之前 reading-time 的算法，保持文章阅读时长不变
           readingTime: ({content}) => readingTime(content).minutes,
