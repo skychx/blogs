@@ -75,7 +75,14 @@ Codex 现在基本每天都会发一个小的版本，Harness 的各种小细节
   height="360"
   src="https://www.youtube.com/embed/5eZa66g8uwY?version=3&amp;rel=1&amp;showsearch=0&amp;showinfo=1&amp;iv_load_policy=1&amp;fs=1&amp;hl=en-US&amp;autohide=2&amp;wmode=transparent"
   allowfullscreen="true"
-  style={{ margin: "0 auto", display: "block" }}
+  style={{
+    margin: "0 auto",
+    display: "block",
+    width: "100%",
+    maxWidth: "640px",
+    height: "auto",
+    aspectRatio: "16 / 9",
+  }}
   sandbox="allow-scripts allow-same-origin allow-popups allow-presentation allow-popups-to-escape-sandbox"
 ></iframe>
 
@@ -192,7 +199,7 @@ Sky 想让后台的 App 响应各种输入事件，那就一定得解决这个�
 
 后面还有一些巡检的操作，个人认为这个算一些缝缝补补就不展开说明了，整体的流程可以参考这个图：
 
-<img src="/img/codex-use-harness/computer_use_focus_flow.svg" width="80%" />
+<p><img src="/img/codex-use-harness/computer_use_focus_flow.svg" width="80%" /></p>
 
 <br />
 
@@ -209,13 +216,13 @@ Sky 对于鼠标事件，主要的处理方式有两条：
 
 鼠标事件整体的流程可以参考这个图：
 
-<img src="/img/codex-use-harness/computer_use_click_decision.svg" width="80%" />
+<p><img src="/img/codex-use-harness/computer_use_click_decision.svg" width="80%" /></p>
 
 <br />
 
 #### 键盘事件
 
-<img src="/img/codex-use-harness/computer_use_text_input.svg" width="80%" />
+<p><img src="/img/codex-use-harness/computer_use_text_input.svg" width="80%" /></p>
 
 键盘事件一般都是向 TargetApp 输入文字的，那如果 Agent 和人同用一台电脑，不互相干扰的表现就是 Agent 输入文字时，不会影响输入法的工作。
 
@@ -231,7 +238,7 @@ Sky 对于鼠标事件，主要的处理方式有两条：
 
 #### 剪切板
 
-<img src="/img/codex-use-harness/computer_use_paste.svg" width="80%" />
+<p><img src="/img/codex-use-harness/computer_use_paste.svg" width="80%" /></p>
 
 剪切板这里的设计大致就是上图所示内容，我个人感觉这个是最简单的，因为现在有很多的剪切板工具，本质上就是对系统剪切板的 input/output 做了 hook，然后自己维护一个队列。具体到 Sky 这里的操作，主要是在数据被 TargetApp 消费后，恢复剪切板的原始数据，这样把对人类的影响降到最低。
 
