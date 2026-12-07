@@ -1,19 +1,27 @@
-# gen2WX：Docusaurus Markdown 转微信公众号 HTML
+# gen2WX：Docusaurus Markdown 转微信公众号 HTML & 知乎标准 Markdown
 
-将本仓库中的 Docusaurus 博客文章（`.md` / `.mdx`）一键转换为可直接复制粘贴到微信公众号编辑器的内联样式 HTML，保留与样本 [`codex-browser-use-wx.html`](./codex-browser-use-wx.html) 一致的排版风格。
+将本仓库中的 Docusaurus 博客文章（`.md` / `.mdx`）一键转换为：
+- **微信公众号 HTML**（保留与样本 [`codex-browser-use-wx.html`](./codex-browser-use-wx.html) 一致的排版风格，外链转脚注）
+- **知乎标准 Markdown**（剔除/改写知乎不支持的 Docusaurus/MDX 语法、保留标准外链、自动复用同一套截图与图床缓存）
 
 ## 快速开始
 
-依赖统一由仓库根目录 `package.json`（pnpm）管理，直接指定任意 `.md` / `.mdx` 文章即可生成公众号 HTML：
+依赖统一由仓库根目录 `package.json`（pnpm）管理，直接指定任意 `.md` / `.mdx` 文章即可生成：
 
 ```bash
-# 1. 生成带预览壳与「一键复制到公众号」按钮的 HTML（默认输出到 gen2WX/output/<slug>-wx.html）
+# 1. 生成微信公众号预览 HTML（默认输出到 gen2WX/output/<slug>-wx.html）
 pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md
 
-# 2. 生成后直接写入 macOS 富文本剪贴板（切到公众号后台直接 Cmd+V 即可）
+# 2. 生成公众号 HTML 并直接写入 macOS 富文本剪贴板（切到公众号后台 Cmd+V 即可）
 pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --copy
 
-# 3. 仅输出纯 <section id="nice">...</section> 片段（与样本结构一致）
+# 3. 生成知乎标准 Markdown（默认输出到 gen2WX/output/<slug>-zhihu.md，加 --copy 直接写入剪贴板）
+pnpm gen2zhihu blog/2026-09-20-codex-browser-use-harness.md --copy
+
+# 4. 一次同时生成公众号 HTML + 知乎 Markdown（共享截图与 COS 图床缓存）
+pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --target all
+
+# 5. 仅输出纯 <section id="nice">...</section> 片段（与样本结构一致）
 pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --fragment -o gen2WX/output/my-post.html
 ```
 
@@ -25,6 +33,33 @@ pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --fragment -o gen2WX/ou
 - `markdown-it` + `markdown-it-container`：CommonMark/GFM 与 Docusaurus `:::` 提示块解析
 - `highlight.js`：Atom One Dark 代码语法高亮
 - `juice`：将 `theme.css` 自动内联为微信公众号兼容的 `style="..."` 属性
+- `playwright-core`：复用本机 Chrome 对交互式 React 组件与 `.svg` 图片做 2x 高清无头截图
+- `cos-nodejs-sdk-v5` + `dotenv`：上传压缩后的截图到腾讯云 COS 图床
+- TinyPNG：优先复用本机 `tinypng-compress` 脚本（支持免费额度统计与并发控制），亦支持 `TINYPNG_API_KEY` 环境变量回退
+
+## 自动截图 + TinyPNG 压缩 + 腾讯云 COS 图床配置
+
+文章中包含交互式 React 组件（如 `<CodexChromeInfobarDemo />`）或 `.svg` 图片时，默认自动执行以下流水线：
+
+1. 启动临时本地 HTTP 服务托管 `build/`，用本机无头 Chrome 以 `2x` 高清截取组件与 SVG（PNG）。
+2. 按截图内容 SHA-256 查本地缓存（`gen2WX/.cache/media-cache.json`），命中缓存直接复用已压缩/已上传结果，不重复消耗 TinyPNG 额度。
+3. 未命中缓存的新截图调用 TinyPNG 批量压缩。
+4. 若已配置腾讯云 COS，则自动上传并替换为公网图床 URL；未配置时暂存到本地 `gen2WX/output/assets/` 并给出提示。
+
+配置腾讯云 COS：复制模板并填入密钥（`.env` 已被 `.gitignore` 忽略，不会提交到 git）：
+
+```bash
+cp gen2WX/.env.example gen2WX/.env
+```
+
+```env
+COS_SECRET_ID=your_secret_id
+COS_SECRET_KEY=your_secret_key
+COS_BUCKET=image-1255652541
+COS_REGION=ap-shanghai
+COS_DOMAIN=https://image-1255652541.file.myqcloud.com
+COS_PREFIX=uPic/wx/
+```
 
 打开生成的预览 HTML 后，点击顶部绿色的 **「一键复制到公众号」** 按钮，再到微信公众号编辑器中 `Cmd+V` 即可。
 
@@ -37,6 +72,12 @@ pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --fragment -o gen2WX/ou
 | `--copy` | （macOS）转换完成后直接将富文本写入系统剪贴板 |
 | `--no-hero` | 跳过文章顶部的 `<HeroImage />`（适合已单独上传封面图的情况） |
 | `--all-footnotes` | 将 `mp.weixin.qq.com` 微信内链也一并转为文末脚注（默认保留为可点击链接） |
+| `--no-capture` | 关闭交互组件与 SVG 图片的自动截图 |
+| `--no-svg-capture` | 仅对交互组件截图，不对 `.svg` 图片转 PNG |
+| `--no-compress` | 跳过 TinyPNG 压缩 |
+| `--no-upload` | 仅保存压缩后的截图到本地 `gen2WX/output/assets/`，不上传腾讯云 COS |
+| `--embed-base64` | 未上传图床时，将压缩后的 PNG 直接内联为 `data:image/png;base64,...` |
+| `--refresh-cache` | 忽略本地媒体缓存，重新压缩并上传 |
 | `--base-url <url>` | 自定义站点域名（默认：`https://supercodepower.com`） |
 | `--no-assets-hash` | 不映射 `build/assets/images/` 下的带 hash 文件名，直接拼接域名 |
 

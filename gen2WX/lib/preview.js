@@ -224,7 +224,21 @@ function copyHtmlToMacClipboard(htmlFragment) {
   });
 }
 
+/**
+ * macOS 命令行写入纯文本剪贴板（用于知乎 Markdown 直接 Cmd+V 粘贴）。
+ */
+function copyTextToMacClipboard(text) {
+  if (process.platform !== "darwin") {
+    throw new Error("--copy 仅支持 macOS 系统");
+  }
+  execFileSync("pbcopy", [], {
+    input: text,
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+}
+
 module.exports = {
   wrapPreviewHtml,
   copyHtmlToMacClipboard,
+  copyTextToMacClipboard,
 };

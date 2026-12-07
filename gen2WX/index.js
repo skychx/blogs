@@ -8,11 +8,13 @@ const {
 const { parseFrontmatter, preprocessMarkdown } = require("./lib/preprocess");
 const { renderMarkdownToWeChatHtml } = require("./lib/converter");
 const { wrapPreviewHtml } = require("./lib/preview");
+const { processCapturedMedia } = require("./lib/mediaPipeline");
+const {
+  convertMarkdownToZhihu,
+  finalizeZhihuComponentPlaceholders,
+} = require("./lib/zhihu");
 
-/**
- * 将单个 Markdown/MDX 文件转换为微信公众号可用的 HTML。
- */
-function convertFile(inputFilePath, options = {}) {
+function buildConvertContext(inputFilePath, options = {}) {
   const projectRoot = options.projectRoot
     ? path.resolve(options.projectRoot)
     : path.resolve(__dirname, "..");
@@ -49,7 +51,9 @@ function convertFile(inputFilePath, options = {}) {
     route,
     includeHero: options.includeHero !== false,
     allFootnotes: Boolean(options.allFootnotes),
+    captureEnabled: Boolean(options.capture),
     themeCss: options.themeCss,
+    pendingComponents: [],
     footnotes: [],
     footnotesByUrl: new Map(),
     warnings: [],
@@ -58,6 +62,8 @@ function convertFile(inputFilePath, options = {}) {
       linksResolved: [],
       wxLinksKept: 0,
       customComponents: [],
+      capturedMedia: [],
+      tinyPngSummary: null,
     },
   };
 
@@ -67,14 +73,15 @@ function convertFile(inputFilePath, options = {}) {
     );
   }
 
-  const { markdown } = preprocessMarkdown(rawContent, ctx);
-  const fragmentHtml = renderMarkdownToWeChatHtml(markdown, ctx);
+  return { rawContent, frontmatter, route, ctx };
+}
 
+function finalizeResult(frontmatter, route, fragmentHtml, ctx, options) {
   const totalImages = (fragmentHtml.match(/<img\b/gi) || []).length;
   const fullHtml = options.fragment
     ? fragmentHtml
     : wrapPreviewHtml(fragmentHtml, {
-        title: frontmatter.title || path.basename(inputPath),
+        title: frontmatter.title || path.basename(ctx.inputPath),
         footnoteCount: ctx.footnotes.length,
         imageCount: totalImages,
         wxLinkCount: ctx.stats.wxLinksKept,
@@ -96,8 +103,129 @@ function convertFile(inputFilePath, options = {}) {
   };
 }
 
+/**
+ * 同步转换（不做无头浏览器截图，适合批量快速校验）。
+ */
+function convertFile(inputFilePath, options = {}) {
+  const { rawContent, frontmatter, route, ctx } = buildConvertContext(
+    inputFilePath,
+    { ...options, capture: false }
+  );
+  const { markdown } = preprocessMarkdown(rawContent, ctx);
+  const fragmentHtml = renderMarkdownToWeChatHtml(markdown, ctx);
+  return finalizeResult(frontmatter, route, fragmentHtml, ctx, options);
+}
+
+/**
+ * 异步完整转换：支持自动对交互式 React 组件和 SVG 截图 -> TinyPNG 压缩 -> 腾讯云 COS 图床上传。
+ */
+async function convertFileAsync(inputFilePath, options = {}) {
+  const enableCapture = options.capture !== false;
+  const { rawContent, frontmatter, route, ctx } = buildConvertContext(
+    inputFilePath,
+    { ...options, capture: enableCapture }
+  );
+
+  const { markdown } = preprocessMarkdown(rawContent, ctx);
+  let fragmentHtml = renderMarkdownToWeChatHtml(markdown, ctx);
+
+  if (enableCapture) {
+    try {
+      const mediaResult = await processCapturedMedia(fragmentHtml, ctx, {
+        captureComponents: options.captureComponents !== false,
+        captureSvg: options.captureSvg !== false,
+        compress: options.compress !== false,
+        upload: options.upload !== false,
+        embedBase64: Boolean(options.embedBase64),
+        refreshCache: Boolean(options.refreshCache),
+        scale: options.scale || 2,
+      });
+      fragmentHtml = mediaResult.html;
+      ctx.stats.capturedMedia = mediaResult.captured;
+      ctx.stats.tinyPngSummary = mediaResult.tinyPngSummary;
+    } catch (err) {
+      ctx.warnings.push(`自动截图流程失败，已回退保留占位块/原链接: ${err.message}`);
+    }
+  }
+
+  return finalizeResult(frontmatter, route, fragmentHtml, ctx, options);
+}
+
+/**
+ * 同步转为知乎兼容的标准 Markdown（不做无头浏览器截图，适合批量快速校验）。
+ */
+function convertFileToZhihu(inputFilePath, options = {}) {
+  const { rawContent, frontmatter, route, ctx } = buildConvertContext(
+    inputFilePath,
+    { ...options, capture: false }
+  );
+  const { markdown } = convertMarkdownToZhihu(rawContent, ctx);
+  const finalMd = finalizeZhihuComponentPlaceholders(markdown);
+  const totalImages = (finalMd.match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
+  return {
+    frontmatter,
+    route,
+    markdown: finalMd,
+    warnings: ctx.warnings,
+    stats: {
+      ...ctx.stats,
+      totalImages,
+    },
+  };
+}
+
+/**
+ * 异步转为知乎兼容的标准 Markdown：自动复用交互组件/SVG 截图 -> TinyPNG -> COS 流水线与本地缓存。
+ */
+async function convertFileToZhihuAsync(inputFilePath, options = {}) {
+  const enableCapture = options.capture !== false;
+  const { rawContent, frontmatter, route, ctx } = buildConvertContext(
+    inputFilePath,
+    { ...options, capture: enableCapture }
+  );
+
+  let { markdown } = convertMarkdownToZhihu(rawContent, ctx);
+
+  if (enableCapture) {
+    try {
+      const mediaResult = await processCapturedMedia(markdown, ctx, {
+        format: "markdown",
+        captureComponents: options.captureComponents !== false,
+        captureSvg: options.captureSvg !== false,
+        compress: options.compress !== false,
+        upload: options.upload !== false,
+        embedBase64: false,
+        refreshCache: Boolean(options.refreshCache),
+        scale: options.scale || 2,
+      });
+      markdown = mediaResult.content;
+      ctx.stats.capturedMedia = mediaResult.captured;
+      ctx.stats.tinyPngSummary = mediaResult.tinyPngSummary;
+    } catch (err) {
+      ctx.warnings.push(`自动截图流程失败，已回退保留占位提示/原链接: ${err.message}`);
+    }
+  }
+
+  markdown = finalizeZhihuComponentPlaceholders(markdown);
+  const totalImages = (markdown.match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
+
+  return {
+    frontmatter,
+    route,
+    markdown,
+    warnings: ctx.warnings,
+    stats: {
+      ...ctx.stats,
+      totalImages,
+    },
+  };
+}
+
 module.exports = {
   convertFile,
+  convertFileAsync,
+  convertFileToZhihu,
+  convertFileToZhihuAsync,
   DEFAULT_BASE_URL,
   buildAssetsIndex,
 };

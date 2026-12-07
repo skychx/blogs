@@ -1,7 +1,11 @@
 const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
-const { convertFile, buildAssetsIndex } = require("../index");
+const {
+  convertFile,
+  convertFileToZhihu,
+  buildAssetsIndex,
+} = require("../index");
 
 const projectRoot = path.resolve(__dirname, "../..");
 const blogDir = path.join(projectRoot, "blog");
@@ -102,7 +106,85 @@ console.log(
   `✅ 样本校验通过（脚注 ${sampleRes.footnotes.length} 个，图片 ${sampleRes.stats.totalImages} 张，组件提醒 ${sampleRes.stats.customComponents.length} 个）`
 );
 
-console.log("\n=== 2. 批量校验 blog/ 全部文章 ===");
+function stripMarkdownFences(md) {
+  const lines = md.split("\n");
+  const out = [];
+  let inFence = false;
+  let fenceChar = "";
+  let fenceLen = 0;
+
+  for (const line of lines) {
+    const trimmed = line.trimStart();
+    if (!inFence) {
+      const m = trimmed.match(/^(`{3,}|~{3,})/);
+      if (m) {
+        inFence = true;
+        fenceChar = m[1][0];
+        fenceLen = m[1].length;
+        // 检查围栏头部不能带 Docusaurus title= 或 {1,2}
+        assert.ok(
+          !/\btitle\s*=|\{\d/.test(trimmed),
+          `知乎代码块围栏残留 Docusaurus 元信息: ${trimmed}`
+        );
+        continue;
+      }
+      out.push(line);
+    } else {
+      if (new RegExp(`^\\s*${fenceChar}{${fenceLen},}\\s*$`).test(line)) {
+        inFence = false;
+        fenceChar = "";
+        fenceLen = 0;
+      }
+    }
+  }
+  return out.join("\n");
+}
+
+function stripInlineCode(text) {
+  return text.replace(/`[^`\n]+`/g, "");
+}
+
+function verifyZhihuInvariants(fileName, result) {
+  const md = result.markdown;
+  const nonCode = stripInlineCode(stripMarkdownFences(md));
+
+  assert.ok(
+    !/^---\n[\s\S]*?\nslug:/m.test(md),
+    `[${fileName}] 知乎 Markdown 残留 Frontmatter`
+  );
+  assert.ok(
+    !/^:::(?:info|tip|note|warning|caution|danger)\b/m.test(nonCode),
+    `[${fileName}] 知乎 Markdown 残留 ::: admonition`
+  );
+  assert.ok(
+    !/<(?:details|summary|HeroImage|Columns|Column|Figure|Red)\b/i.test(nonCode),
+    `[${fileName}] 知乎 Markdown 残留不支持的 JSX/HTML 标签`
+  );
+  assert.ok(
+    !/^[ \t]*<br\s*\/?>[ \t]*$/im.test(nonCode),
+    `[${fileName}] 知乎 Markdown 残留独立 <br /> 行`
+  );
+  assert.ok(
+    !/\{\/\*\s*truncate\s*\*\/\}|<!--\s*truncate\s*-->/i.test(nonCode),
+    `[${fileName}] 知乎 Markdown 残留 truncate 标记`
+  );
+  assert.ok(
+    !/<!--\s*WX_COMPONENT:/i.test(nonCode),
+    `[${fileName}] 知乎 Markdown 残留未清理的组件内部占位注释`
+  );
+
+  // 检查图片与链接无未解析相对路径
+  for (const m of nonCode.matchAll(/!?\[[^\]]*\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g)) {
+    const url = m[1];
+    if (/[\s,]/.test(url)) continue;
+    assert.ok(
+      /^(?:https?:\/\/|mailto:|tel:)/i.test(url),
+      `[${fileName}] 知乎 Markdown 发现未转绝对路径的 URL: ${url}`
+    );
+  }
+}
+
+console.log("\n=== 2. 批量校验 blog/ 全部文章（微信 HTML + 知乎 Markdown） ===");
 const blogFiles = fs
   .readdirSync(blogDir)
   .filter((f) => f.endsWith(".md") || f.endsWith(".mdx"))
@@ -113,8 +195,11 @@ const failures = [];
 
 for (const file of blogFiles) {
   try {
-    const res = convertFile(path.join(blogDir, file), { assetsIndex });
-    verifyHtmlInvariants(file, res);
+    const fullPath = path.join(blogDir, file);
+    const wxRes = convertFile(fullPath, { assetsIndex });
+    verifyHtmlInvariants(file, wxRes);
+    const zhihuRes = convertFileToZhihu(fullPath, { assetsIndex });
+    verifyZhihuInvariants(file, zhihuRes);
     passed++;
   } catch (err) {
     failures.push({ file, error: err.message });

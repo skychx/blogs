@@ -512,6 +512,9 @@
 #nice section.footnotes {
   margin: 0;
   padding: 10px 12px;
+  max-height: 300px;
+  overflow-x: auto;
+  overflow-y: auto;
   border: 1px solid rgb(85, 142, 218);
   border-radius: 4px;
 }

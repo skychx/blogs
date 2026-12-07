@@ -166,7 +166,13 @@ function rewriteDetailsBlocks(markdown) {
 }
 
 function preprocessNonCodeSegment(segment, ctx) {
-  let text = segment;
+  // 保护单行反引号行内代码 `...`，防止提及 `<Columns>`、`{/* truncate */}` 时被误删
+  const inlineCodeStash = [];
+  let text = segment.replace(/(`+)([^`\n]+?)\1/g, (m) => {
+    const idx = inlineCodeStash.length;
+    inlineCodeStash.push(m);
+    return `\u0000INLINECODE_${idx}\u0000`;
+  });
 
   // 1. 移除 MDX import / export 语句（含多行 import）
   text = text.replace(
@@ -189,8 +195,8 @@ function preprocessNonCodeSegment(segment, ctx) {
   });
 
   // 4. Notion 导出分栏标签在微信单栏中垂直平铺
-  text = text.replace(/<\/?Columns\b[^>]*>/gi, "\n");
-  text = text.replace(/<\/?Column\b[^>]*>/gi, "\n");
+  text = text.replace(/^[ \t]*<\/?Columns\b[^>]*>[ \t]*$/gim, "\n");
+  text = text.replace(/^[ \t]*<\/?Column\b[^>]*>[ \t]*$/gim, "\n");
 
   // 5. <Figure caption="..."><img></Figure> -> Markdown 图片 + title 作为图注
   text = text.replace(
@@ -222,19 +228,48 @@ function preprocessNonCodeSegment(segment, ctx) {
     htmlImgToMd(attrs)
   );
 
-  // 8. 独立自定义交互 JSX 组件（如 <CodexChromeInfobarDemo />）转为微信占位块并告警
+  // 8. 独立自定义交互 JSX 组件（如 <CodexChromeInfobarDemo />）记录锚点信息供自动截图，并生成占位块
   text = text.replace(
     /^[ \t]*<([A-Z][A-Za-z0-9]*)\b[^>]*?\/>[ \t]*$/gm,
-    (fullMatch, tagName) => {
+    (fullMatch, tagName, offset, fullStr) => {
       if (["HeroImage", "Red", "Figure", "Columns", "Column"].includes(tagName)) {
         return fullMatch;
       }
-      ctx.warnings.push(
-        `检测到自定义交互组件 <${tagName} />，已生成占位提示块（建议在公众号中替换为截图）`
-      );
+      const beforeChunk = fullStr.slice(Math.max(0, offset - 500), offset);
+      const beforeLines = beforeChunk
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l && !/^<br\s*\/?>$/i.test(l) && !/^<!--/.test(l));
+      const rawAnchor = beforeLines[beforeLines.length - 1] || "";
+      const anchorBefore = rawAnchor
+        .replace(/\u0000INLINECODE_(\d+)\u0000/g, (_, idx) => inlineCodeStash[Number(idx)] || "")
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/[`*_~#]/g, "")
+        .replace(/<[^>]+>/g, "")
+        .trim();
+
+      const compId = `comp-${ctx.pendingComponents.length + 1}`;
+      ctx.pendingComponents.push({
+        id: compId,
+        name: tagName,
+        anchorBefore,
+      });
       ctx.stats.customComponents.push(tagName);
-      return `\n<section class="wx-placeholder">🖼️ 交互演示组件 <strong>&lt;${escapeHtmlAttr(tagName)} /&gt;</strong>（微信公众号不支持交互组件，请在此处替换为截图）</section>\n`;
+
+      if (!ctx.captureEnabled) {
+        ctx.warnings.push(
+          `检测到自定义交互组件 <${tagName} />，已生成占位提示块（建议在公众号中替换为截图，或移除 --no-capture 开启自动截图）`
+        );
+      }
+      return `\n<section class="wx-placeholder" data-wx-component-id="${compId}">🖼️ 交互演示组件 <strong>&lt;${escapeHtmlAttr(tagName)} /&gt;</strong>（微信公众号不支持交互组件，请在此处替换为截图）</section>\n`;
     }
+  );
+
+  // 还原行内代码片段
+  text = text.replace(
+    /\u0000INLINECODE_(\d+)\u0000/g,
+    (_, idx) => inlineCodeStash[Number(idx)] || ""
   );
 
   return text;
