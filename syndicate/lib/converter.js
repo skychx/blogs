@@ -575,7 +575,7 @@ function renderMarkdownToWeChatHtml(markdown, ctx) {
   bodyHtml = postProcessRawHtml(bodyHtml, ctx);
 
   const footnotesHtml = renderFootnotesHtml(ctx);
-  const rawDocument = `<section id="nice" data-tool="gen2WX">\n${bodyHtml}${footnotesHtml ? "\n" + footnotesHtml : ""}\n</section>`;
+  const rawDocument = `<section id="nice" data-tool="syndicate">\n${bodyHtml}${footnotesHtml ? "\n" + footnotesHtml : ""}\n</section>`;
 
   // 使用 juice 将 theme.css 自动内联到每个 HTML 元素上
   const css = ctx.themeCss || loadThemeCss();

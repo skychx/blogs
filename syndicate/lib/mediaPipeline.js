@@ -161,7 +161,7 @@ async function processCapturedMedia(content, ctx, options = {}) {
   const canUploadCos = enableUpload && cosConfig.configured;
   if (enableUpload && !cosConfig.configured) {
     ctx.warnings.push(
-      "未检测到完整腾讯云 COS 配置（COS_SECRET_ID / COS_SECRET_KEY / COS_BUCKET / COS_REGION），截图暂用本地路径展示；在 gen2WX/.env 填入配置后重跑即可自动上传图床"
+      "未检测到完整腾讯云 COS 配置（COS_SECRET_ID / COS_SECRET_KEY / COS_BUCKET / COS_REGION），截图暂用本地路径展示；在 syndicate/.env 填入配置后重跑即可自动上传图床"
     );
   }
 

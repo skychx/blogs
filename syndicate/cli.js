@@ -11,14 +11,15 @@ const { copyHtmlToMacClipboard } = require("./lib/preview");
 
 function printHelp() {
   console.log(`用法:
-  pnpm gen2wx <input.md> [output.html] [选项]
-  pnpm gen2zhihu <input.md> [output.html] [选项]
-  node gen2WX/cli.js <input.md> [output] [选项]
+  pnpm syndicate:wx <input.md> [output.html] [选项]
+  pnpm syndicate:zhihu <input.md> [output.html] [选项]
+  pnpm syndicate:all <input.md> [选项]
+  node syndicate/cli.js <input.md> [output] [选项]
 
 选项:
   -t, --target <wx|zhihu|all> 输出目标（默认: wx；zhihu 输出知乎直粘富文本 HTML；all 同时生成 wx + zhihu）
   --zhihu                     等价于 --target zhihu（知乎 html2draft 直粘富文本 HTML）
-  -o, --output <path>         指定输出路径（默认: gen2WX/output/<slug>-wx.html 或 <slug>-zhihu.html）
+  -o, --output <path>         指定输出路径（默认: syndicate/output/<slug>-wx.html 或 <slug>-zhihu.html）
   --fragment                  仅输出纯 HTML 片段，不带浏览器预览壳
   --copy                      （macOS）将富文本 HTML 直接写入剪贴板，可直接 Cmd+V 粘贴到公众号/知乎
   --no-hero                   忽略文章顶部的 <HeroImage />（zhihu 模式默认已跳过）
@@ -27,7 +28,7 @@ function printHelp() {
   --no-capture                关闭交互式 React 组件与 SVG 图片的自动截图
   --no-svg-capture            仅对交互式组件截图，不对 .svg 图片转 PNG
   --no-compress               跳过 TinyPNG 压缩
-  --no-upload                 仅保存压缩后的 PNG 到本地 gen2WX/output/assets/，不上传腾讯云 COS
+  --no-upload                 仅保存压缩后的 PNG 到本地 syndicate/output/assets/，不上传腾讯云 COS
   --embed-base64              （wx 模式）未上传图床时，将压缩后的 PNG 直接以 base64 内联到 HTML
   --refresh-cache             忽略本地媒体缓存，重新压缩并上传
   --base-url <url>            站点域名（默认: ${DEFAULT_BASE_URL}）
@@ -37,9 +38,9 @@ function printHelp() {
   -h, --help                  显示帮助信息
 
 示例:
-  pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md
-  pnpm gen2zhihu blog/2026-09-20-codex-browser-use-harness.md --copy
-  pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --target all
+  pnpm syndicate:wx blog/2026-09-20-codex-browser-use-harness.md
+  pnpm syndicate:zhihu blog/2026-09-20-codex-browser-use-harness.md --copy
+  pnpm syndicate:all blog/2026-09-20-codex-browser-use-harness.md
 `);
 }
 

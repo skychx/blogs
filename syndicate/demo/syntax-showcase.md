@@ -1,9 +1,9 @@
 ---
-slug: gen2wx-syntax-showcase
-title: gen2WX 全语法转换演示案例
+slug: syndicate-syntax-showcase
+title: syndicate 全语法转换演示案例
 authors: skychx
-description: 集中展示 Docusaurus / MDX 特殊语法转换为微信公众号 HTML 的效果
-tags: [Docusaurus, WeChat, Demo]
+description: 集中展示 Docusaurus / MDX 特殊语法转换为微信公众号与知乎 HTML 的效果
+tags: [Docusaurus, WeChat, Zhihu, Demo]
 ---
 
 import { HeroImage } from '../../src/components/heroImage';
@@ -12,7 +12,7 @@ import { CodexChromeInfobarDemo } from '../../src/components/codexBrowserUxDemo'
 
 <HeroImage src="/img/codex-use-harness/browser-use-hero.jpg" alt="德加《隆尚赛马场》" w={1600} h={640} />
 
-这是一篇用于集中预览 **gen2WX** 转换效果的演示文档。上面的 Frontmatter、`import` 语句和下方的 `{/* truncate */}` 都会被自动清理。
+这是一篇用于集中预览 **syndicate** 转换效果的演示文档。上面的 Frontmatter、`import` 语句和下方的 `{/* truncate */}` 都会被自动清理。
 
 {/* truncate */}
 

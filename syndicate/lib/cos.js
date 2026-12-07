@@ -7,10 +7,10 @@ let envLoaded = false;
 function loadEnv() {
   if (envLoaded) return;
   envLoaded = true;
-  const gen2wxEnv = path.resolve(__dirname, "..", ".env");
+  const syndicateEnv = path.resolve(__dirname, "..", ".env");
   const rootEnv = path.resolve(__dirname, "..", "..", ".env");
-  if (fs.existsSync(gen2wxEnv)) {
-    dotenv.config({ path: gen2wxEnv, quiet: true });
+  if (fs.existsSync(syndicateEnv)) {
+    dotenv.config({ path: syndicateEnv, quiet: true });
   }
   if (fs.existsSync(rootEnv)) {
     dotenv.config({ path: rootEnv, quiet: true });
@@ -69,7 +69,7 @@ async function uploadFileToCos(localFilePath, objectFileName, options = {}) {
   const config = getCosConfig();
   if (!config.configured) {
     throw new Error(
-      "腾讯云 COS 尚未配置完整，请在 gen2WX/.env 中设置 COS_SECRET_ID、COS_SECRET_KEY、COS_BUCKET 和 COS_REGION"
+      "腾讯云 COS 尚未配置完整，请在 syndicate/.env 中设置 COS_SECRET_ID、COS_SECRET_KEY、COS_BUCKET 和 COS_REGION"
     );
   }
 

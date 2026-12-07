@@ -33,29 +33,29 @@ pnpm build
 
 The build generates both Chinese and English static pages in `build`. Stop the development server before building, then restart it afterwards: both commands write generated files to `.docusaurus`.
 
-### Export to WeChat Official Account & Zhihu (`gen2WX`)
+### Content Syndication (`syndicate`)
 
 Convert any Docusaurus `.md` / `.mdx` post into WeChat-ready inline-styled HTML or Zhihu native `html2draft` rich HTML (external links, relative path resolution to `https://supercodepower.com`, Docusaurus admonitions & `<details>` adaptation, plus automatic headless Chrome screenshot capture → TinyPNG compression → Tencent Cloud COS upload for interactive React components and `.svg` images):
 
 ```sh
 # Configure Tencent Cloud COS credentials once (ignored by git)
-cp gen2WX/.env.example gen2WX/.env
+cp syndicate/.env.example syndicate/.env
 
-# Generate WeChat preview HTML (saved to gen2WX/output/<slug>-wx.html)
-pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --copy
+# Generate WeChat preview HTML (saved to syndicate/output/<slug>-wx.html)
+pnpm syndicate:wx blog/2026-09-20-codex-browser-use-harness.md --copy
 
-# Generate Zhihu native html2draft rich HTML (saved to gen2WX/output/<slug>-zhihu.html)
-pnpm gen2zhihu blog/2026-09-20-codex-browser-use-harness.md --copy
+# Generate Zhihu native html2draft rich HTML (saved to syndicate/output/<slug>-zhihu.html)
+pnpm syndicate:zhihu blog/2026-09-20-codex-browser-use-harness.md --copy
 
 # Generate both WeChat HTML and Zhihu HTML in one pass (shared COS cache)
-pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --target all
+pnpm syndicate:all blog/2026-09-20-codex-browser-use-harness.md
 
 # Run the syntax showcase demo or validate all blog posts (WeChat + Zhihu)
-pnpm gen2wx gen2WX/demo/syntax-showcase.md
-pnpm test:gen2wx
+pnpm syndicate:wx syndicate/demo/syntax-showcase.md
+pnpm test:syndicate
 ```
 
-See [gen2WX/README.md](./gen2WX/README.md) for all CLI options and styling customization (`gen2WX/theme.css`).
+See [syndicate/README.md](./syndicate/README.md) for all CLI options and styling customization (`syndicate/theme.css`).
 
 ### Deployment
 
