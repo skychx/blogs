@@ -70,7 +70,8 @@ COS_PREFIX=uPic/wx/
 | `-o, --output <path>` | 自定义输出文件路径（默认：`gen2WX/output/<slug>-wx.html`） |
 | `--fragment` | 仅输出纯 `<section id="nice">...</section>` HTML 片段，不包裹预览页面 |
 | `--copy` | （macOS）转换完成后直接将富文本写入系统剪贴板 |
-| `--no-hero` | 跳过文章顶部的 `<HeroImage />`（适合已单独上传封面图的情况） |
+| `--no-hero` | 跳过文章顶部的 `<HeroImage />`（知乎模式默认已跳过） |
+| `--with-hero` | （知乎模式）显式保留文章顶部的 `<HeroImage />` |
 | `--all-footnotes` | 将 `mp.weixin.qq.com` 微信内链也一并转为文末脚注（默认保留为可点击链接） |
 | `--no-capture` | 关闭交互组件与 SVG 图片的自动截图 |
 | `--no-svg-capture` | 仅对交互组件截图，不对 `.svg` 图片转 PNG |

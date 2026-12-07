@@ -410,8 +410,11 @@ function convertMarkdownToZhihu(rawContent, ctx) {
     .map((seg) => (seg.isCode ? seg.text : preprocessZhihuNonCode(seg.text, ctx)))
     .join("\n");
 
-  // 第二阶段：逐行处理 Admonitions、details、代码围栏 meta、行内链接/图片与空行整理
+  // 第二阶段：先扫描正文（代码块之外）的最小标题级别，用于映射到知乎仅支持的 H1 / H2
   const pLines = preprocessed.split("\n");
+  const minHeadingLevel = detectMinHeadingLevel(pLines);
+
+  // 第三阶段：逐行处理 Admonitions、details、标题重映射、代码围栏 meta、行内链接/图片与空行整理
   const out = [];
   let i = 0;
   inFence = false;
@@ -557,6 +560,34 @@ function convertMarkdownToZhihu(rawContent, ctx) {
       continue;
     }
 
+    // 清理空标题行（如 "#### "）
+    if (/^#{1,6}[ \t]*$/.test(trimmed)) {
+      i++;
+      continue;
+    }
+
+    // 标题重映射：知乎仅支持 H1 (#) 和 H2 (##)，更深层级统一转为加粗文本
+    const headingMatch = trimmed.match(/^(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?$/);
+    if (headingMatch) {
+      const rawLevel = headingMatch[1].length;
+      const rawTitle = transformOutsideInlineCode(
+        headingMatch[2].trim(),
+        (chunk) => rewriteLinksAndImagesInText(chunk, ctx)
+      );
+      const mappedLevel = rawLevel - minHeadingLevel + 1;
+      if (mappedLevel <= 1) {
+        out.push(`# ${rawTitle}`);
+      } else if (mappedLevel === 2) {
+        out.push(`## ${rawTitle}`);
+      } else {
+        // 已是加粗则不重复套 **
+        const cleanTitle = rawTitle.replace(/^\*\*([\s\S]+)\*\*$/, "$1");
+        out.push(`**${cleanTitle}**`);
+      }
+      i++;
+      continue;
+    }
+
     // 普通行：转换行内相对链接/图片/HTML标签
     out.push(
       transformOutsideInlineCode(line, (chunk) =>
@@ -573,6 +604,37 @@ function convertMarkdownToZhihu(rawContent, ctx) {
     frontmatter,
     markdown: cleaned,
   };
+}
+
+function detectMinHeadingLevel(lines) {
+  let minLevel = Infinity;
+  let inFence = false;
+  let fenceChar = "";
+  let fenceLen = 0;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!inFence) {
+      const fh = parseFenceHeader(trimmed);
+      if (fh) {
+        inFence = true;
+        fenceChar = fh.marker[0];
+        fenceLen = fh.marker.length;
+        continue;
+      }
+      const hm = trimmed.match(/^(#{1,6})[ \t]+/);
+      if (hm) {
+        const lvl = hm[1].length;
+        if (lvl < minLevel) minLevel = lvl;
+      }
+    } else if (new RegExp(`^\\s*${fenceChar}{${fenceLen},}\\s*$`).test(line)) {
+      inFence = false;
+      fenceChar = "";
+      fenceLen = 0;
+    }
+  }
+
+  return Number.isFinite(minLevel) ? minLevel : 1;
 }
 
 function convertInnerLinesForZhihu(innerLines, ctx) {

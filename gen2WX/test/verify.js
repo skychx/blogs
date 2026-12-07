@@ -172,6 +172,10 @@ function verifyZhihuInvariants(fileName, result) {
     !/<!--\s*WX_COMPONENT:/i.test(nonCode),
     `[${fileName}] 知乎 Markdown 残留未清理的组件内部占位注释`
   );
+  assert.ok(
+    !/^#{3,6}[ \t]+/m.test(nonCode),
+    `[${fileName}] 知乎 Markdown 不应出现 H3 及以上层级标题（应已重映射为 H1/H2 或加粗）`
+  );
 
   // 检查图片与链接无未解析相对路径
   for (const m of nonCode.matchAll(/!?\[[^\]]*\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g)) {

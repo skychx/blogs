@@ -24,7 +24,8 @@ function printHelp() {
   -o, --output <path>         指定输出路径（默认: gen2WX/output/<slug>-wx.html 或 <slug>-zhihu.md）
   --fragment                  （wx 模式）仅输出纯公众号 HTML 片段（<section id="nice">...）
   --copy                      （macOS）将转换结果直接写入剪贴板（wx 写入富文本 HTML，zhihu 写入纯 Markdown）
-  --no-hero                   忽略文章顶部的 <HeroImage />
+  --no-hero                   忽略文章顶部的 <HeroImage />（zhihu 模式默认已跳过）
+  --with-hero                 （zhihu 模式）显式保留文章顶部的 <HeroImage />
   --all-footnotes             （wx 模式）将微信公众号内链（mp.weixin.qq.com）也转为文末脚注
   --no-capture                关闭交互式 React 组件与 SVG 图片的自动截图
   --no-svg-capture            仅对交互式组件截图，不对 .svg 图片转 PNG
@@ -53,7 +54,7 @@ function parseArgs(argv) {
     target: "wx",
     fragment: false,
     copy: false,
-    includeHero: true,
+    includeHero: null,
     allFootnotes: false,
     capture: true,
     captureSvg: true,
@@ -85,6 +86,8 @@ function parseArgs(argv) {
       options.copy = true;
     } else if (arg === "--no-hero") {
       options.includeHero = false;
+    } else if (arg === "--with-hero") {
+      options.includeHero = true;
     } else if (arg === "--all-footnotes") {
       options.allFootnotes = true;
     } else if (arg === "--no-capture") {
@@ -213,7 +216,6 @@ async function main() {
       ? path.resolve(process.cwd(), options.staticDir)
       : undefined,
     useAssetsHash: options.useAssetsHash,
-    includeHero: options.includeHero,
     capture: options.capture,
     captureSvg: options.captureSvg,
     compress: options.compress,
@@ -224,6 +226,7 @@ async function main() {
   if (options.target === "wx" || options.target === "all") {
     const wxResult = await convertFileAsync(inputPath, {
       ...sharedOpts,
+      includeHero: options.includeHero !== false,
       allFootnotes: options.allFootnotes,
       fragment: options.fragment,
       embedBase64: options.embedBase64,
@@ -263,6 +266,7 @@ async function main() {
   if (options.target === "zhihu" || options.target === "all") {
     const zhihuResult = await convertFileToZhihuAsync(inputPath, {
       ...sharedOpts,
+      includeHero: options.includeHero === true,
       // all 模式下第二个目标无需再次强制刷新缓存，直接复用刚刚上传的图床结果
       refreshCache: options.target === "all" ? false : options.refreshCache,
     });

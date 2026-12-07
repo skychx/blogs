@@ -317,7 +317,8 @@ async function processCapturedMedia(content, ctx, options = {}) {
           `<!--\\s*WX_COMPONENT:${escapeRegex(rec.id)}:${escapeRegex(rec.name)}\\s*-->`,
           "g"
         );
-        outContent = outContent.replace(markerRe, `![${rec.name}](${finalSrc})`);
+        // 知乎会把 alt 渲染为图片下方灰色图注并拉大间距，组件截图保持空 alt 更紧凑
+        outContent = outContent.replace(markerRe, `![](${finalSrc})`);
       } else if (rec.kind === "svg") {
         outContent = outContent.split(`(${rec.key})`).join(`(${finalSrc})`);
         outContent = outContent.split(`(${rec.key} `).join(`(${finalSrc} `);

@@ -152,12 +152,16 @@ async function convertFileAsync(inputFilePath, options = {}) {
 }
 
 /**
- * 同步转为知乎兼容的标准 Markdown（不做无头浏览器截图，适合批量快速校验）。
+ * 同步转为知乎兼容的标准 Markdown（默认跳过 HeroImage，适合批量快速校验）。
  */
 function convertFileToZhihu(inputFilePath, options = {}) {
   const { rawContent, frontmatter, route, ctx } = buildConvertContext(
     inputFilePath,
-    { ...options, capture: false }
+    {
+      ...options,
+      includeHero: options.includeHero === true,
+      capture: false,
+    }
   );
   const { markdown } = convertMarkdownToZhihu(rawContent, ctx);
   const finalMd = finalizeZhihuComponentPlaceholders(markdown);
@@ -175,13 +179,17 @@ function convertFileToZhihu(inputFilePath, options = {}) {
 }
 
 /**
- * 异步转为知乎兼容的标准 Markdown：自动复用交互组件/SVG 截图 -> TinyPNG -> COS 流水线与本地缓存。
+ * 异步转为知乎兼容的标准 Markdown（默认跳过 HeroImage）：自动复用交互组件/SVG 截图 -> TinyPNG -> COS 流水线与本地缓存。
  */
 async function convertFileToZhihuAsync(inputFilePath, options = {}) {
   const enableCapture = options.capture !== false;
   const { rawContent, frontmatter, route, ctx } = buildConvertContext(
     inputFilePath,
-    { ...options, capture: enableCapture }
+    {
+      ...options,
+      includeHero: options.includeHero === true,
+      capture: enableCapture,
+    }
   );
 
   let { markdown } = convertMarkdownToZhihu(rawContent, ctx);
