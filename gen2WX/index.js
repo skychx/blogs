@@ -7,12 +7,12 @@ const {
 } = require("./lib/paths");
 const { parseFrontmatter, preprocessMarkdown } = require("./lib/preprocess");
 const { renderMarkdownToWeChatHtml } = require("./lib/converter");
-const { wrapPreviewHtml } = require("./lib/preview");
+const { wrapPreviewHtml, wrapZhihuPreviewHtml } = require("./lib/preview");
 const { processCapturedMedia } = require("./lib/mediaPipeline");
 const {
-  convertMarkdownToZhihu,
-  finalizeZhihuComponentPlaceholders,
-} = require("./lib/zhihu");
+  renderMarkdownToZhihuHtml,
+  finalizeZhihuHtmlPlaceholders,
+} = require("./lib/zhihuHtml");
 
 function buildConvertContext(inputFilePath, options = {}) {
   const projectRoot = options.projectRoot
@@ -152,9 +152,9 @@ async function convertFileAsync(inputFilePath, options = {}) {
 }
 
 /**
- * 同步转为知乎兼容的标准 Markdown（默认跳过 HeroImage，适合批量快速校验）。
+ * 同步转为知乎直粘富文本 HTML（默认跳过 HeroImage）。
  */
-function convertFileToZhihu(inputFilePath, options = {}) {
+function convertFileToZhihuHtml(inputFilePath, options = {}) {
   const { rawContent, frontmatter, route, ctx } = buildConvertContext(
     inputFilePath,
     {
@@ -163,13 +163,24 @@ function convertFileToZhihu(inputFilePath, options = {}) {
       capture: false,
     }
   );
-  const { markdown } = convertMarkdownToZhihu(rawContent, ctx);
-  const finalMd = finalizeZhihuComponentPlaceholders(markdown);
-  const totalImages = (finalMd.match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
+  const { markdown } = preprocessMarkdown(rawContent, ctx);
+  const fragmentHtml = finalizeZhihuHtmlPlaceholders(
+    renderMarkdownToZhihuHtml(markdown, ctx)
+  );
+  const totalImages = (fragmentHtml.match(/<img\b/gi) || []).length;
+  const html = options.fragment
+    ? fragmentHtml
+    : wrapZhihuPreviewHtml(fragmentHtml, {
+        title: frontmatter.title || path.basename(ctx.inputPath),
+        imageCount: totalImages,
+        warnings: ctx.warnings,
+      });
+
   return {
     frontmatter,
     route,
-    markdown: finalMd,
+    fragmentHtml,
+    html,
     warnings: ctx.warnings,
     stats: {
       ...ctx.stats,
@@ -179,9 +190,10 @@ function convertFileToZhihu(inputFilePath, options = {}) {
 }
 
 /**
- * 异步转为知乎兼容的标准 Markdown（默认跳过 HeroImage）：自动复用交互组件/SVG 截图 -> TinyPNG -> COS 流水线与本地缓存。
+ * 异步转为知乎直粘富文本 HTML（方案 B）：自动复用截图/TinyPNG/COS 缓存，
+ * 按知乎 module 33016 (html2draft) 协议输出，规避图片前后空行、精准保留 H1/H2、代码块语言、数学公式与呼吸空行。
  */
-async function convertFileToZhihuAsync(inputFilePath, options = {}) {
+async function convertFileToZhihuHtmlAsync(inputFilePath, options = {}) {
   const enableCapture = options.capture !== false;
   const { rawContent, frontmatter, route, ctx } = buildConvertContext(
     inputFilePath,
@@ -192,12 +204,13 @@ async function convertFileToZhihuAsync(inputFilePath, options = {}) {
     }
   );
 
-  let { markdown } = convertMarkdownToZhihu(rawContent, ctx);
+  const { markdown } = preprocessMarkdown(rawContent, ctx);
+  let fragmentHtml = renderMarkdownToZhihuHtml(markdown, ctx);
 
   if (enableCapture) {
     try {
-      const mediaResult = await processCapturedMedia(markdown, ctx, {
-        format: "markdown",
+      const mediaResult = await processCapturedMedia(fragmentHtml, ctx, {
+        format: "zhihu-html",
         captureComponents: options.captureComponents !== false,
         captureSvg: options.captureSvg !== false,
         compress: options.compress !== false,
@@ -206,7 +219,7 @@ async function convertFileToZhihuAsync(inputFilePath, options = {}) {
         refreshCache: Boolean(options.refreshCache),
         scale: options.scale || 2,
       });
-      markdown = mediaResult.content;
+      fragmentHtml = mediaResult.content;
       ctx.stats.capturedMedia = mediaResult.captured;
       ctx.stats.tinyPngSummary = mediaResult.tinyPngSummary;
     } catch (err) {
@@ -214,13 +227,21 @@ async function convertFileToZhihuAsync(inputFilePath, options = {}) {
     }
   }
 
-  markdown = finalizeZhihuComponentPlaceholders(markdown);
-  const totalImages = (markdown.match(/!\[[^\]]*\]\([^)]+\)/g) || []).length;
+  fragmentHtml = finalizeZhihuHtmlPlaceholders(fragmentHtml);
+  const totalImages = (fragmentHtml.match(/<img\b/gi) || []).length;
+  const html = options.fragment
+    ? fragmentHtml
+    : wrapZhihuPreviewHtml(fragmentHtml, {
+        title: frontmatter.title || path.basename(ctx.inputPath),
+        imageCount: totalImages,
+        warnings: ctx.warnings,
+      });
 
   return {
     frontmatter,
     route,
-    markdown,
+    fragmentHtml,
+    html,
     warnings: ctx.warnings,
     stats: {
       ...ctx.stats,
@@ -232,8 +253,8 @@ async function convertFileToZhihuAsync(inputFilePath, options = {}) {
 module.exports = {
   convertFile,
   convertFileAsync,
-  convertFileToZhihu,
-  convertFileToZhihuAsync,
+  convertFileToZhihuHtml,
+  convertFileToZhihuHtmlAsync,
   DEFAULT_BASE_URL,
   buildAssetsIndex,
 };

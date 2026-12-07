@@ -3,7 +3,7 @@ const path = require("path");
 const assert = require("assert");
 const {
   convertFile,
-  convertFileToZhihu,
+  convertFileToZhihuHtml,
   buildAssetsIndex,
 } = require("../index");
 
@@ -106,89 +106,43 @@ console.log(
   `✅ 样本校验通过（脚注 ${sampleRes.footnotes.length} 个，图片 ${sampleRes.stats.totalImages} 张，组件提醒 ${sampleRes.stats.customComponents.length} 个）`
 );
 
-function stripMarkdownFences(md) {
-  const lines = md.split("\n");
-  const out = [];
-  let inFence = false;
-  let fenceChar = "";
-  let fenceLen = 0;
-
-  for (const line of lines) {
-    const trimmed = line.trimStart();
-    if (!inFence) {
-      const m = trimmed.match(/^(`{3,}|~{3,})/);
-      if (m) {
-        inFence = true;
-        fenceChar = m[1][0];
-        fenceLen = m[1].length;
-        // 检查围栏头部不能带 Docusaurus title= 或 {1,2}
-        assert.ok(
-          !/\btitle\s*=|\{\d/.test(trimmed),
-          `知乎代码块围栏残留 Docusaurus 元信息: ${trimmed}`
-        );
-        continue;
-      }
-      out.push(line);
-    } else {
-      if (new RegExp(`^\\s*${fenceChar}{${fenceLen},}\\s*$`).test(line)) {
-        inFence = false;
-        fenceChar = "";
-        fenceLen = 0;
-      }
-    }
-  }
-  return out.join("\n");
-}
-
-function stripInlineCode(text) {
-  return text.replace(/`[^`\n]+`/g, "");
-}
-
-function verifyZhihuInvariants(fileName, result) {
-  const md = result.markdown;
-  const nonCode = stripInlineCode(stripMarkdownFences(md));
+function verifyZhihuHtmlInvariants(fileName, result) {
+  const html = result.fragmentHtml;
+  const nonCode = stripCodeBlocks(html);
 
   assert.ok(
-    !/^---\n[\s\S]*?\nslug:/m.test(md),
-    `[${fileName}] 知乎 Markdown 残留 Frontmatter`
+    !/<(?:h1|h4|h5|h6)\b/i.test(nonCode),
+    `[${fileName}] 知乎直粘 HTML 仅应包含 <h2>/<h3>，不应出现 h1/h4-h6`
   );
   assert.ok(
-    !/^:::(?:info|tip|note|warning|caution|danger)\b/m.test(nonCode),
-    `[${fileName}] 知乎 Markdown 残留 ::: admonition`
+    !/<section\b/i.test(nonCode),
+    `[${fileName}] 知乎直粘 HTML 不应包含 <section>（知乎 eP 会把 section 替换成 p）`
   );
   assert.ok(
-    !/<(?:details|summary|HeroImage|Columns|Column|Figure|Red)\b/i.test(nonCode),
-    `[${fileName}] 知乎 Markdown 残留不支持的 JSX/HTML 标签`
+    !/<p>\s*<img\b/i.test(nonCode),
+    `[${fileName}] 知乎直粘 HTML 不应用 <p> 包裹独立图片（应用裸 <figure><img /></figure> 避免前后空行）`
   );
-  assert.ok(
-    !/^[ \t]*<br\s*\/?>[ \t]*$/im.test(nonCode),
-    `[${fileName}] 知乎 Markdown 残留独立 <br /> 行`
-  );
-  assert.ok(
-    !/\{\/\*\s*truncate\s*\*\/\}|<!--\s*truncate\s*-->/i.test(nonCode),
-    `[${fileName}] 知乎 Markdown 残留 truncate 标记`
-  );
-  assert.ok(
-    !/<!--\s*WX_COMPONENT:/i.test(nonCode),
-    `[${fileName}] 知乎 Markdown 残留未清理的组件内部占位注释`
-  );
-  assert.ok(
-    !/^#{3,6}[ \t]+/m.test(nonCode),
-    `[${fileName}] 知乎 Markdown 不应出现 H3 及以上层级标题（应已重映射为 H1/H2 或加粗）`
-  );
-
-  // 检查图片与链接无未解析相对路径
-  for (const m of nonCode.matchAll(/!?\[[^\]]*\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g)) {
-    const url = m[1];
-    if (/[\s,]/.test(url)) continue;
+  for (const m of nonCode.matchAll(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi)) {
     assert.ok(
-      /^(?:https?:\/\/|mailto:|tel:)/i.test(url),
-      `[${fileName}] 知乎 Markdown 发现未转绝对路径的 URL: ${url}`
+      !/<p\b/i.test(m[1]),
+      `[${fileName}] 知乎直粘 HTML 的 <blockquote> 内部不应含 <p> 标签`
+    );
+  }
+  for (const m of nonCode.matchAll(/<img\b[^>]*\bsrc\s*=\s*"([^"]+)"/gi)) {
+    assert.ok(
+      /^(?:https?:\/\/|data:)/i.test(m[1]),
+      `[${fileName}] 知乎直粘 HTML 存在未转绝对路径图片: ${m[1]}`
+    );
+  }
+  for (const m of nonCode.matchAll(/<a\b[^>]*\bhref\s*=\s*"([^"]+)"/gi)) {
+    assert.ok(
+      /^(?:https?:\/\/|mailto:|tel:)/i.test(m[1]),
+      `[${fileName}] 知乎直粘 HTML 存在未转绝对路径链接: ${m[1]}`
     );
   }
 }
 
-console.log("\n=== 2. 批量校验 blog/ 全部文章（微信 HTML + 知乎 Markdown） ===");
+console.log("\n=== 2. 批量校验 blog/ 全部文章（微信 HTML + 知乎直粘 HTML） ===");
 const blogFiles = fs
   .readdirSync(blogDir)
   .filter((f) => f.endsWith(".md") || f.endsWith(".mdx"))
@@ -202,8 +156,8 @@ for (const file of blogFiles) {
     const fullPath = path.join(blogDir, file);
     const wxRes = convertFile(fullPath, { assetsIndex });
     verifyHtmlInvariants(file, wxRes);
-    const zhihuRes = convertFileToZhihu(fullPath, { assetsIndex });
-    verifyZhihuInvariants(file, zhihuRes);
+    const zhihuHtmlRes = convertFileToZhihuHtml(fullPath, { assetsIndex });
+    verifyZhihuHtmlInvariants(file, zhihuHtmlRes);
     passed++;
   } catch (err) {
     failures.push({ file, error: err.message });

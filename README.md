@@ -35,7 +35,7 @@ The build generates both Chinese and English static pages in `build`. Stop the d
 
 ### Export to WeChat Official Account & Zhihu (`gen2WX`)
 
-Convert any Docusaurus `.md` / `.mdx` post into WeChat-ready inline-styled HTML or Zhihu-compatible standard Markdown (external links, relative path resolution to `https://supercodepower.com`, Docusaurus admonitions & `<details>` adaptation, plus automatic headless Chrome screenshot capture → TinyPNG compression → Tencent Cloud COS upload for interactive React components and `.svg` images):
+Convert any Docusaurus `.md` / `.mdx` post into WeChat-ready inline-styled HTML or Zhihu native `html2draft` rich HTML (external links, relative path resolution to `https://supercodepower.com`, Docusaurus admonitions & `<details>` adaptation, plus automatic headless Chrome screenshot capture → TinyPNG compression → Tencent Cloud COS upload for interactive React components and `.svg` images):
 
 ```sh
 # Configure Tencent Cloud COS credentials once (ignored by git)
@@ -44,10 +44,10 @@ cp gen2WX/.env.example gen2WX/.env
 # Generate WeChat preview HTML (saved to gen2WX/output/<slug>-wx.html)
 pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --copy
 
-# Generate Zhihu-compatible standard Markdown (saved to gen2WX/output/<slug>-zhihu.md)
+# Generate Zhihu native html2draft rich HTML (saved to gen2WX/output/<slug>-zhihu.html)
 pnpm gen2zhihu blog/2026-09-20-codex-browser-use-harness.md --copy
 
-# Generate both WeChat HTML and Zhihu Markdown in one pass (shared COS cache)
+# Generate both WeChat HTML and Zhihu HTML in one pass (shared COS cache)
 pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --target all
 
 # Run the syntax showcase demo or validate all blog posts (WeChat + Zhihu)

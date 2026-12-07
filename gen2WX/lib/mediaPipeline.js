@@ -35,15 +35,12 @@ function sanitizeSlug(str) {
 }
 
 /**
- * 从渲染后的 HTML 或 Markdown 中提取需要光栅化的 .svg 图片地址。
+ * 从渲染后的 HTML 中提取需要光栅化的 .svg 图片地址。
  */
-function extractSvgCandidates(content, ctx, format = "html") {
+function extractSvgCandidates(content, ctx) {
   const seen = new Set();
   const items = [];
-  const regex =
-    format === "markdown"
-      ? /!\[[^\]]*\]\(([^)\s]+\.svg(?:[?#][^)\s]*)?)(?:\s+["'][^"']*["'])?\)/gi
-      : /<img\b[^>]*?\bsrc\s*=\s*"([^"]+\.svg(?:[?#][^"]*)?)"/gi;
+  const regex = /<img\b[^>]*?\bsrc\s*=\s*"([^"]+\.svg(?:[?#][^"]*)?)"/gi;
 
   for (const m of content.matchAll(regex)) {
     const resolvedUrl = m[1];
@@ -92,7 +89,7 @@ async function processCapturedMedia(content, ctx, options = {}) {
   const refreshCache = Boolean(options.refreshCache);
 
   const components = captureComponents ? ctx.pendingComponents || [] : [];
-  const svgItems = captureSvg ? extractSvgCandidates(content, ctx, format) : [];
+  const svgItems = captureSvg ? extractSvgCandidates(content, ctx) : [];
 
   if (components.length === 0 && svgItems.length === 0) {
     return {
@@ -311,17 +308,19 @@ async function processCapturedMedia(content, ctx, options = {}) {
 
     rec.finalSrc = finalSrc;
 
-    if (format === "markdown") {
+    if (format === "zhihu-html") {
       if (rec.kind === "component") {
-        const markerRe = new RegExp(
-          `<!--\\s*WX_COMPONENT:${escapeRegex(rec.id)}:${escapeRegex(rec.name)}\\s*-->`,
-          "g"
+        const placeholderRe = new RegExp(
+          `<section\\b[^>]*\\bdata-wx-component-id="${escapeRegex(rec.id)}"[^>]*>[\\s\\S]*?<\\/section>`,
+          "i"
         );
-        // 知乎会把 alt 渲染为图片下方灰色图注并拉大间距，组件截图保持空 alt 更紧凑
-        outContent = outContent.replace(markerRe, `![](${finalSrc})`);
+        // 知乎原生 <figure><img /></figure>（无 <p> 包裹、无多余 alt），由知乎 eF 直接转为裸 <img>
+        outContent = outContent.replace(
+          placeholderRe,
+          `<figure><img src="${finalSrc}" /></figure>`
+        );
       } else if (rec.kind === "svg") {
-        outContent = outContent.split(`(${rec.key})`).join(`(${finalSrc})`);
-        outContent = outContent.split(`(${rec.key} `).join(`(${finalSrc} `);
+        outContent = outContent.split(`src="${rec.key}"`).join(`src="${finalSrc}"`);
       }
     } else {
       if (rec.kind === "component") {

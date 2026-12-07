@@ -1,8 +1,8 @@
-# gen2WX：Docusaurus Markdown 转微信公众号 HTML & 知乎标准 Markdown
+# gen2WX：Docusaurus Markdown 转微信公众号 & 知乎直粘 HTML
 
 将本仓库中的 Docusaurus 博客文章（`.md` / `.mdx`）一键转换为：
 - **微信公众号 HTML**（保留与样本 [`codex-browser-use-wx.html`](./codex-browser-use-wx.html) 一致的排版风格，外链转脚注）
-- **知乎标准 Markdown**（剔除/改写知乎不支持的 Docusaurus/MDX 语法、保留标准外链、自动复用同一套截图与图床缓存）
+- **知乎直粘富文本 HTML**（严格对齐知乎 `html2draft` 协议：裸 `<figure>` 规避图片前后空行、标题自动重映射并加粗、保留 `<br />` 呼吸空行、原生代码块语言与数学公式、共享同一套截图与图床缓存）
 
 ## 快速开始
 
@@ -15,13 +15,13 @@ pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md
 # 2. 生成公众号 HTML 并直接写入 macOS 富文本剪贴板（切到公众号后台 Cmd+V 即可）
 pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --copy
 
-# 3. 生成知乎标准 Markdown（默认输出到 gen2WX/output/<slug>-zhihu.md，加 --copy 直接写入剪贴板）
+# 3. 生成知乎直粘富文本 HTML（默认输出到 gen2WX/output/<slug>-zhihu.html，加 --copy 直接写剪贴板免弹窗直粘）
 pnpm gen2zhihu blog/2026-09-20-codex-browser-use-harness.md --copy
 
-# 4. 一次同时生成公众号 HTML + 知乎 Markdown（共享截图与 COS 图床缓存）
+# 4. 一次同时生成公众号 HTML + 知乎直粘 HTML（共享截图与 COS 图床缓存）
 pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --target all
 
-# 5. 仅输出纯 <section id="nice">...</section> 片段（与样本结构一致）
+# 5. 仅输出纯 HTML 片段，不带预览壳
 pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --fragment -o gen2WX/output/my-post.html
 ```
 

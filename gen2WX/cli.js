@@ -4,26 +4,23 @@ const fs = require("fs");
 const path = require("path");
 const {
   convertFileAsync,
-  convertFileToZhihuAsync,
+  convertFileToZhihuHtmlAsync,
   DEFAULT_BASE_URL,
 } = require("./index");
-const {
-  copyHtmlToMacClipboard,
-  copyTextToMacClipboard,
-} = require("./lib/preview");
+const { copyHtmlToMacClipboard } = require("./lib/preview");
 
 function printHelp() {
   console.log(`用法:
-  pnpm gen2wx <input.md> [output] [选项]
-  pnpm gen2zhihu <input.md> [output.md] [选项]
+  pnpm gen2wx <input.md> [output.html] [选项]
+  pnpm gen2zhihu <input.md> [output.html] [选项]
   node gen2WX/cli.js <input.md> [output] [选项]
 
 选项:
-  -t, --target <wx|zhihu|all> 输出目标（默认: wx；zhihu 输出知乎标准 Markdown；all 同时生成两者）
-  --zhihu                     等价于 --target zhihu
-  -o, --output <path>         指定输出路径（默认: gen2WX/output/<slug>-wx.html 或 <slug>-zhihu.md）
-  --fragment                  （wx 模式）仅输出纯公众号 HTML 片段（<section id="nice">...）
-  --copy                      （macOS）将转换结果直接写入剪贴板（wx 写入富文本 HTML，zhihu 写入纯 Markdown）
+  -t, --target <wx|zhihu|all> 输出目标（默认: wx；zhihu 输出知乎直粘富文本 HTML；all 同时生成 wx + zhihu）
+  --zhihu                     等价于 --target zhihu（知乎 html2draft 直粘富文本 HTML）
+  -o, --output <path>         指定输出路径（默认: gen2WX/output/<slug>-wx.html 或 <slug>-zhihu.html）
+  --fragment                  仅输出纯 HTML 片段，不带浏览器预览壳
+  --copy                      （macOS）将富文本 HTML 直接写入剪贴板，可直接 Cmd+V 粘贴到公众号/知乎
   --no-hero                   忽略文章顶部的 <HeroImage />（zhihu 模式默认已跳过）
   --with-hero                 （zhihu 模式）显式保留文章顶部的 <HeroImage />
   --all-footnotes             （wx 模式）将微信公众号内链（mp.weixin.qq.com）也转为文末脚注
@@ -76,7 +73,7 @@ function parseArgs(argv) {
       options.help = true;
     } else if (arg === "-t" || arg === "--target") {
       options.target = String(args[++i] || "").toLowerCase();
-    } else if (arg === "--zhihu") {
+    } else if (arg === "--zhihu" || arg === "--zhihu-html") {
       options.target = "zhihu";
     } else if (arg === "-o" || arg === "--output") {
       options.output = args[++i];
@@ -117,8 +114,13 @@ function parseArgs(argv) {
     }
   }
 
+  if (options.target === "zhihu-html") {
+    options.target = "zhihu";
+  }
   if (!["wx", "zhihu", "all"].includes(options.target)) {
-    throw new Error(`--target 仅支持 wx、zhihu 或 all，当前值: ${options.target}`);
+    throw new Error(
+      `--target 仅支持 wx、zhihu 或 all，当前值: ${options.target}`
+    );
   }
 
   if (positional[0]) options.input = positional[0];
@@ -264,35 +266,38 @@ async function main() {
   }
 
   if (options.target === "zhihu" || options.target === "all") {
-    const zhihuResult = await convertFileToZhihuAsync(inputPath, {
+    const zhHtmlResult = await convertFileToZhihuHtmlAsync(inputPath, {
       ...sharedOpts,
       includeHero: options.includeHero === true,
-      // all 模式下第二个目标无需再次强制刷新缓存，直接复用刚刚上传的图床结果
+      fragment: options.fragment,
       refreshCache: options.target === "all" ? false : options.refreshCache,
     });
 
-    const zhihuOutPath =
+    const zhHtmlOutPath =
       options.output && options.target === "zhihu"
         ? path.resolve(process.cwd(), options.output)
         : path.join(
             __dirname,
             "output",
-            `${deriveSlug(inputPath, zhihuResult.frontmatter)}-zhihu.md`
+            `${deriveSlug(inputPath, zhHtmlResult.frontmatter)}-zhihu.html`
           );
 
-    fs.mkdirSync(path.dirname(zhihuOutPath), { recursive: true });
-    fs.writeFileSync(zhihuOutPath, zhihuResult.markdown, "utf8");
+    fs.mkdirSync(path.dirname(zhHtmlOutPath), { recursive: true });
+    fs.writeFileSync(zhHtmlOutPath, zhHtmlResult.html, "utf8");
 
-    console.log(`✅ 已生成知乎 Markdown: ${zhihuOutPath}`);
+    console.log(`✅ 已生成知乎直粘富文本 HTML: ${zhHtmlOutPath}`);
     console.log(
-      `   统计: 图片 ${zhihuResult.stats.totalImages} 张（相对路径转换 ${zhihuResult.stats.imagesResolved.length} 处）`
+      `   模式: ${options.fragment ? "纯 HTML 片段 (--fragment)" : "带预览页与「一键复制到知乎」按钮"}`
     );
-    printMediaAndLinks(zhihuResult);
+    console.log(
+      `   统计: 图片 ${zhHtmlResult.stats.totalImages} 张（相对路径转换 ${zhHtmlResult.stats.imagesResolved.length} 处）`
+    );
+    printMediaAndLinks(zhHtmlResult);
 
     if (options.copy && options.target === "zhihu") {
       try {
-        copyTextToMacClipboard(zhihuResult.markdown);
-        console.log("📋 已将知乎标准 Markdown 写入剪贴板，可直接到知乎编辑器粘贴或导入！");
+        copyHtmlToMacClipboard(zhHtmlResult.fragmentHtml);
+        console.log("📋 已写入 macOS 富文本剪贴板，切到知乎编辑器直接 Cmd+V 即可（无需二次解析弹窗）！");
       } catch (err) {
         console.error(`⚠️ 写入剪贴板失败: ${err.message}`);
       }
