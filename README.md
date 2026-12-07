@@ -33,6 +33,24 @@ pnpm build
 
 The build generates both Chinese and English static pages in `build`. Stop the development server before building, then restart it afterwards: both commands write generated files to `.docusaurus`.
 
+### Export to WeChat Official Account (`gen2WX`)
+
+Convert any Docusaurus `.md` / `.mdx` post into WeChat-ready inline-styled HTML (external links converted to bottom footnotes, relative paths resolved to `https://supercodepower.com`, Docusaurus admonitions & `<details>` adapted):
+
+```sh
+# Generate preview HTML with a one-click "Copy to WeChat" button (saved to gen2WX/output/)
+pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md
+
+# Convert and copy rich HTML directly to the macOS clipboard
+pnpm gen2wx blog/2026-09-20-codex-browser-use-harness.md --copy
+
+# Run the syntax showcase demo or validate all blog posts
+pnpm gen2wx gen2WX/demo/syntax-showcase.md
+pnpm test:gen2wx
+```
+
+See [gen2WX/README.md](./gen2WX/README.md) for all CLI options and styling customization (`gen2WX/theme.css`).
+
 ### Deployment
 
 Configure Cloudflare Workers Builds with `pnpm build` as the build command and `pnpm deploy:cloudflare` as the deploy command. Wrangler deploys the static `build` directory using `wrangler.jsonc`. Node runs during the build; the deployed site serves static assets.

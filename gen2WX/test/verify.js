@@ -1,0 +1,133 @@
+const fs = require("fs");
+const path = require("path");
+const assert = require("assert");
+const { convertFile, buildAssetsIndex } = require("../index");
+
+const projectRoot = path.resolve(__dirname, "../..");
+const blogDir = path.join(projectRoot, "blog");
+const assetsIndex = buildAssetsIndex(path.join(projectRoot, "build"));
+
+function stripCodeBlocks(html) {
+  return html.replace(/<pre\b[\s\S]*?<\/pre>/gi, "");
+}
+
+function verifyHtmlInvariants(fileName, result) {
+  const html = result.fragmentHtml;
+  const nonCodeHtml = stripCodeBlocks(html);
+
+  // 1. 必须以 <section id="nice" 包裹
+  assert.ok(
+    html.startsWith('<section id="nice"'),
+    `[${fileName}] 输出应以 <section id="nice" 开头`
+  );
+
+  // 2. 不允许残留任何非微信公众号平台的 <a href="..."> 外链
+  for (const m of nonCodeHtml.matchAll(/<a\b[^>]*\bhref\s*=\s*"([^"]+)"/gi)) {
+    const href = m[1];
+    assert.ok(
+      /^https?:\/\/(?:[a-z0-9-]+\.)?weixin\.qq\.com\//i.test(href),
+      `[${fileName}] 发现未转为脚注的外部链接: ${href}`
+    );
+  }
+
+  // 3. 不允许残留任何未转换的相对路径图片
+  for (const m of nonCodeHtml.matchAll(/<img\b[^>]*\bsrc\s*=\s*"([^"]+)"/gi)) {
+    const src = m[1];
+    assert.ok(
+      /^(?:https?:\/\/|data:)/i.test(src),
+      `[${fileName}] 发现未转绝对路径的图片: ${src}`
+    );
+  }
+
+  // 4. 不允许残留任何相对路径脚注 URL
+  for (const fn of result.footnotes) {
+    assert.ok(
+      /^(?:https?:\/\/|mailto:|tel:)/i.test(fn.url),
+      `[${fileName}] 发现未转绝对路径的脚注 URL: ${fn.url}`
+    );
+  }
+
+  // 5. 不允许残留 Docusaurus admonition 原始语法或 truncate / import
+  assert.ok(
+    !/^:::(?:info|tip|note|warning|caution|danger)\b/m.test(nonCodeHtml),
+    `[${fileName}] 残留未转换的 ::: admonition 语法`
+  );
+  assert.ok(
+    !/\{\/\*\s*truncate\s*\*\/\}/i.test(nonCodeHtml),
+    `[${fileName}] 残留未清理的 truncate 标记`
+  );
+  assert.ok(
+    !/import\s+\{\s*HeroImage\s*\}/i.test(nonCodeHtml),
+    `[${fileName}] 残留未清理的 MDX import 语句`
+  );
+}
+
+console.log("=== 1. 验证样本文章 blog/2026-09-20-codex-browser-use-harness.md ===");
+const samplePath = path.join(blogDir, "2026-09-20-codex-browser-use-harness.md");
+const sampleRes = convertFile(samplePath, { assetsIndex });
+verifyHtmlInvariants("2026-09-20-codex-browser-use-harness.md", sampleRes);
+
+// 验证样本关键特征
+assert.ok(
+  sampleRes.fragmentHtml.includes('data-admonition="info"'),
+  "样本应包含转换后的 info admonition"
+);
+assert.ok(
+  sampleRes.fragmentHtml.includes('data-details="true"'),
+  "样本应包含转换后的 details 卡片"
+);
+assert.ok(
+  sampleRes.fragmentHtml.includes("hljs-keyword"),
+  "样本应包含 highlight.js 代码高亮"
+);
+assert.ok(
+  sampleRes.footnotes.some(
+    (f) => f.url === "https://supercodepower.com/codex-computer-use-harness"
+  ),
+  "相对链接 ./codex-computer-use-harness 应转为完整绝对路径"
+);
+assert.ok(
+  sampleRes.footnotes.some(
+    (f) =>
+      f.url ===
+      "https://supercodepower.com/codex-computer-use-harness#ax-snapshot"
+  ),
+  "带锚点相对链接 ./codex-computer-use-harness#ax-snapshot 应转为完整绝对路径"
+);
+assert.ok(
+  sampleRes.fragmentHtml.includes("https://supercodepower.com/assets/images/browser_use_pipeline-"),
+  "站内图片应映射为 build/assets/images 带 hash 的绝对 URL"
+);
+console.log(
+  `✅ 样本校验通过（脚注 ${sampleRes.footnotes.length} 个，图片 ${sampleRes.stats.totalImages} 张，组件提醒 ${sampleRes.stats.customComponents.length} 个）`
+);
+
+console.log("\n=== 2. 批量校验 blog/ 全部文章 ===");
+const blogFiles = fs
+  .readdirSync(blogDir)
+  .filter((f) => f.endsWith(".md") || f.endsWith(".mdx"))
+  .sort();
+
+let passed = 0;
+const failures = [];
+
+for (const file of blogFiles) {
+  try {
+    const res = convertFile(path.join(blogDir, file), { assetsIndex });
+    verifyHtmlInvariants(file, res);
+    passed++;
+  } catch (err) {
+    failures.push({ file, error: err.message });
+  }
+}
+
+console.log(`批量测试结果: ${passed}/${blogFiles.length} 篇通过`);
+if (failures.length > 0) {
+  console.error("\n❌ 以下文章校验失败:");
+  for (const f of failures) {
+    console.error(`  - ${f.file}: ${f.error}`);
+  }
+  process.exit(1);
+}
+
+console.log("🎉 所有文章全部通过校验！");

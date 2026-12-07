@@ -1,0 +1,548 @@
+/*
+ * gen2WX 微信公众号主题样式（经由 juice 自动内联到每个 HTML 元素）
+ * 视觉风格与样本 codex-browser-use-wx.html 及 mdnice.css 保持一致，可直接在此按需微调。
+ */
+
+#nice {
+  margin: 0;
+  padding: 0 10px;
+  font-family: -apple-system-font, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", Arial, sans-serif;
+  font-size: 16px;
+  color: rgb(0, 0, 0);
+  line-height: 1.5em;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  text-align: left;
+}
+
+/* 正文段落 */
+#nice p {
+  color: rgb(51, 51, 51);
+  font-size: 16px;
+  line-height: 1.75;
+  letter-spacing: 0px;
+  text-align: justify;
+  margin: 0;
+  padding: 8px 0;
+  overflow-wrap: break-word;
+  font-family: -apple-system-font, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", Arial, sans-serif;
+}
+
+/* 标题 */
+#nice h1 {
+  margin: 30px 0 16px 0;
+  padding: 0;
+  display: block;
+  color: rgb(28, 30, 33);
+}
+#nice h1 .content {
+  font-size: 26px;
+  color: rgb(0, 0, 0);
+  line-height: 1.5em;
+  text-align: left;
+  font-weight: bold;
+  display: block;
+}
+
+#nice h2 {
+  margin: 30px 0 16px 0;
+  padding: 0;
+  display: block;
+  border-bottom: 2px solid rgb(89, 89, 89);
+  color: rgb(28, 30, 33);
+}
+#nice h2 .content {
+  font-size: 24px;
+  color: rgb(0, 0, 0);
+  line-height: 1.5em;
+  text-align: left;
+  font-weight: bold;
+  display: inline-block;
+}
+
+#nice h3 {
+  margin: 30px 0 6px 0;
+  padding: 0;
+  display: block;
+  color: rgb(28, 30, 33);
+}
+#nice h3 .content {
+  font-size: 20px;
+  color: rgb(0, 0, 0);
+  line-height: 1.5em;
+  text-align: left;
+  font-weight: bold;
+  display: block;
+}
+
+#nice h4 {
+  margin: 22px 0 6px 0;
+  padding: 0;
+  display: block;
+  color: rgb(28, 30, 33);
+}
+#nice h4 .content {
+  font-size: 17px;
+  color: rgb(0, 0, 0);
+  line-height: 1.5em;
+  text-align: left;
+  font-weight: bold;
+  display: block;
+}
+
+#nice h5,
+#nice h6 {
+  margin: 18px 0 4px 0;
+  padding: 0;
+  display: block;
+  color: rgb(51, 51, 51);
+}
+#nice h5 .content,
+#nice h6 .content {
+  font-size: 16px;
+  color: rgb(51, 51, 51);
+  line-height: 1.5em;
+  text-align: left;
+  font-weight: bold;
+  display: block;
+}
+
+/* 列表 */
+#nice ul {
+  list-style-type: disc;
+  margin: 8px 0;
+  padding: 0 0 0 25px;
+  color: rgb(0, 0, 0);
+}
+#nice ul ul {
+  list-style-type: circle;
+  margin: 4px 0;
+}
+#nice ul ul ul {
+  list-style-type: square;
+}
+#nice ol {
+  list-style-type: decimal;
+  margin: 8px 0;
+  padding: 0 0 0 25px;
+  color: rgb(0, 0, 0);
+}
+#nice ol ol {
+  margin: 4px 0;
+}
+#nice li section.li-section {
+  margin: 5px 0;
+  color: rgb(1, 1, 1);
+  font-size: 16px;
+  line-height: 1.8em;
+  text-align: left;
+  font-weight: normal;
+  font-family: -apple-system-font, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", Arial, sans-serif;
+}
+#nice li section.li-section p {
+  padding: 2px 0;
+  margin: 0;
+  color: rgb(1, 1, 1);
+  line-height: 1.8em;
+  text-align: left;
+}
+
+/* 行内强调与代码 */
+#nice strong {
+  color: rgb(0, 0, 0);
+  font-weight: bold;
+}
+#nice em {
+  color: rgb(85, 142, 218);
+  font-style: italic;
+}
+#nice del,
+#nice s {
+  text-decoration: line-through;
+  color: rgb(136, 136, 136);
+}
+#nice .wx-red,
+#nice .wx-red strong {
+  color: rgb(212, 76, 71);
+}
+#nice p code,
+#nice li code,
+#nice h1 code,
+#nice h2 code,
+#nice h3 code,
+#nice h4 code,
+#nice blockquote code,
+#nice td code,
+#nice th code {
+  font-size: 14px;
+  line-height: 1.8em;
+  margin: 0 2px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-family: Consolas, Monaco, Menlo, monospace;
+  word-break: break-all;
+  overflow-wrap: break-word;
+  color: rgb(221, 17, 68);
+  background-color: rgba(208, 187, 193, 0.2);
+}
+
+/* 微信公众号内链 */
+#nice a,
+#nice a strong {
+  color: rgb(85, 142, 218);
+  text-decoration: none;
+  border-bottom: 1px solid rgb(85, 142, 218);
+  font-weight: bold;
+}
+#nice a strong {
+  border-bottom: none;
+}
+
+/* 脚注行内标记 */
+#nice .footnote-word,
+#nice .footnote-word strong {
+  color: rgb(85, 142, 218);
+  font-weight: bold;
+}
+#nice .footnote-ref {
+  line-height: 0;
+  color: rgb(85, 142, 218);
+  font-weight: bold;
+  font-size: 12px;
+}
+
+/* 普通引用块（与样本暖米色风格一致） */
+#nice blockquote.custom-blockquote {
+  margin: 20px 0;
+  padding: 15px;
+  background-color: rgb(251, 236, 221);
+  border-radius: 4px;
+  font-style: normal;
+  line-height: 1.8;
+  color: rgb(0, 0, 0);
+  font-size: 16px;
+  display: block;
+}
+#nice blockquote.custom-blockquote p {
+  color: rgb(0, 0, 0);
+  font-size: 16px;
+  line-height: 1.75;
+  text-align: left;
+  margin: 0;
+  padding: 4px 0;
+}
+
+/* Docusaurus Admonitions（:::info / :::tip / :::note / :::warning / :::caution / :::danger） */
+#nice blockquote.admonition {
+  margin: 20px 0;
+  padding: 14px 16px;
+  border-radius: 4px;
+  font-style: normal;
+  line-height: 1.8;
+  font-size: 15px;
+  display: block;
+}
+#nice blockquote.admonition p {
+  color: rgb(51, 51, 51);
+  font-size: 15px;
+  line-height: 1.75;
+  text-align: left;
+  margin: 0;
+  padding: 4px 0;
+}
+#nice blockquote.admonition p.admonition-title {
+  margin: 0 0 6px 0;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: bold;
+}
+
+#nice blockquote.admonition-info {
+  background-color: rgb(251, 236, 221);
+  border-left: 4px solid rgb(224, 159, 62);
+}
+#nice blockquote.admonition-info p.admonition-title {
+  color: rgb(0, 0, 0);
+}
+
+#nice blockquote.admonition-tip {
+  background-color: rgb(235, 247, 238);
+  border-left: 4px solid rgb(45, 164, 78);
+}
+#nice blockquote.admonition-tip p.admonition-title {
+  color: rgb(20, 83, 45);
+}
+
+#nice blockquote.admonition-note {
+  background-color: rgb(239, 244, 250);
+  border-left: 4px solid rgb(85, 142, 218);
+}
+#nice blockquote.admonition-note p.admonition-title {
+  color: rgb(28, 58, 99);
+}
+
+#nice blockquote.admonition-warning,
+#nice blockquote.admonition-caution {
+  background-color: rgb(255, 244, 229);
+  border-left: 4px solid rgb(217, 119, 6);
+}
+#nice blockquote.admonition-warning p.admonition-title,
+#nice blockquote.admonition-caution p.admonition-title {
+  color: rgb(146, 64, 14);
+}
+
+#nice blockquote.admonition-danger {
+  background-color: rgb(254, 238, 238);
+  border-left: 4px solid rgb(207, 34, 46);
+}
+#nice blockquote.admonition-danger p.admonition-title {
+  color: rgb(153, 27, 27);
+}
+
+/* <details> 展开卡片 */
+#nice section.wx-details {
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid rgb(220, 225, 232);
+  border-radius: 6px;
+  background-color: rgb(249, 250, 251);
+}
+#nice section.wx-details p.wx-details-summary {
+  margin: 0 0 8px 0;
+  padding: 0 0 6px 0;
+  border-bottom: 1px dashed rgb(216, 222, 228);
+  font-size: 15px;
+  font-weight: bold;
+  color: rgb(28, 30, 33);
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* 代码块（Atom One Dark + macOS 窗口圆点） */
+#nice pre.custom {
+  border-radius: 5px;
+  box-shadow: rgba(0, 0, 0, 0.35) 0px 2px 10px;
+  text-align: left;
+  margin: 14px 0;
+  padding: 0;
+  background-color: #282c34;
+  overflow: hidden;
+}
+#nice pre.custom span.code-header {
+  display: block;
+  background-color: #282c34;
+  padding: 10px 14px 0 14px;
+  line-height: 1;
+  font-size: 12px;
+}
+#nice pre.custom span.code-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+#nice pre.custom span.code-dot-red { background-color: #ff5f56; }
+#nice pre.custom span.code-dot-yellow { background-color: #ffbd2e; }
+#nice pre.custom span.code-dot-green { background-color: #27c93f; }
+#nice pre.custom span.code-title {
+  color: #7f848e;
+  font-size: 12px;
+  margin-left: 8px;
+  vertical-align: middle;
+  font-family: Consolas, Monaco, Menlo, monospace;
+}
+#nice pre.custom code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 12px 16px 16px 16px;
+  color: #abb2bf;
+  background-color: #282c34;
+  font-family: Consolas, Monaco, Menlo, monospace;
+  font-size: 12px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+/* Atom One Dark highlight.js 配色 */
+#nice .hljs-comment,
+#nice .hljs-quote { color: #5c6370; font-style: italic; line-height: 24px; }
+#nice .hljs-doctag,
+#nice .hljs-keyword,
+#nice .hljs-formula { color: #c678dd; line-height: 24px; }
+#nice .hljs-section,
+#nice .hljs-name,
+#nice .hljs-selector-tag,
+#nice .hljs-deletion,
+#nice .hljs-subst { color: #e06c75; line-height: 24px; }
+#nice .hljs-literal { color: #56b6c2; line-height: 24px; }
+#nice .hljs-string,
+#nice .hljs-regexp,
+#nice .hljs-addition,
+#nice .hljs-attribute,
+#nice .hljs-code,
+#nice .hljs-meta .hljs-string { color: #98c379; line-height: 24px; }
+#nice .hljs-attr,
+#nice .hljs-variable,
+#nice .hljs-template-variable,
+#nice .hljs-type,
+#nice .hljs-selector-class,
+#nice .hljs-selector-attr,
+#nice .hljs-selector-pseudo,
+#nice .hljs-number { color: #d19a66; line-height: 24px; }
+#nice .hljs-symbol,
+#nice .hljs-bullet,
+#nice .hljs-link,
+#nice .hljs-meta,
+#nice .hljs-selector-id,
+#nice .hljs-title { color: #61aeee; line-height: 24px; }
+#nice .hljs-built_in,
+#nice .hljs-title.class_,
+#nice .hljs-class .hljs-title { color: #e6c07b; line-height: 24px; }
+#nice .hljs-emphasis { font-style: italic; line-height: 24px; }
+#nice .hljs-strong { font-weight: bold; line-height: 24px; }
+#nice .hljs-tag { line-height: 24px; }
+
+/* 图片与图注 */
+#nice figure {
+  margin: 12px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+#nice img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+#nice figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: rgb(136, 136, 136);
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* 分割线 */
+#nice hr {
+  border: none;
+  border-top: 1px solid #bec3c9;
+  margin: 18px 0;
+}
+
+/* 表格 */
+#nice section.table-wrap {
+  overflow-x: auto;
+  margin: 14px 0;
+}
+#nice table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#nice table th {
+  background-color: rgb(246, 248, 250);
+  font-weight: bold;
+  color: rgb(0, 0, 0);
+  border: 1px solid rgb(208, 215, 222);
+  padding: 8px 10px;
+}
+#nice table td {
+  border: 1px solid rgb(208, 215, 222);
+  padding: 8px 10px;
+  color: rgb(51, 51, 51);
+}
+#nice table tr.even td {
+  background-color: rgb(250, 251, 252);
+}
+
+/* 数学公式 */
+#nice span.wx-math-inline {
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+  font-style: italic;
+  color: rgb(28, 30, 33);
+  padding: 0 2px;
+}
+#nice section.wx-math-block {
+  margin: 14px 0;
+  padding: 12px 16px;
+  background-color: rgb(248, 249, 250);
+  border-radius: 4px;
+  text-align: center;
+  overflow-x: auto;
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.8;
+  color: rgb(28, 30, 33);
+}
+
+/* 自定义交互组件占位 */
+#nice section.wx-placeholder {
+  margin: 14px 0;
+  padding: 12px 15px;
+  border: 1px dashed rgb(85, 142, 218);
+  border-radius: 4px;
+  background-color: rgb(244, 248, 253);
+  color: rgb(60, 80, 110);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* 文末参考资料脚注 */
+#nice section.footnotes-sep {
+  margin: 30px 0 15px 0;
+  padding: 0;
+}
+#nice section.footnotes-sep span.footnotes-title {
+  display: block;
+  color: rgb(0, 0, 0);
+  font-size: 18px;
+  line-height: 1.5em;
+  text-align: left;
+  font-weight: bold;
+}
+#nice section.footnotes {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgb(85, 142, 218);
+  border-radius: 4px;
+}
+#nice section.footnote-item {
+  display: flex;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.8em;
+  margin: 2px 0;
+}
+#nice span.footnote-num {
+  color: rgba(0, 0, 0, 0.6);
+  min-width: 34px;
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 1.8em;
+  padding-top: 2px;
+  font-family: Optima, "PingFang SC", Georgia, serif;
+}
+#nice section.footnote-item p {
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.8em;
+  color: rgb(0, 0, 0);
+  word-break: break-all;
+  text-align: justify;
+}
+#nice section.footnote-item p em {
+  color: rgb(85, 142, 218);
+  font-style: italic;
+  font-weight: normal;
+}
