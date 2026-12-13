@@ -1,6 +1,10 @@
 {
   "compilerOptions": {
-    "checkJs": false
+    "checkJs": false,
+    "baseUrl": ".",
+    "paths": {
+      "@site/*": ["./*"]
+    }
   },
   "mdx": {
     "plugins": ["remark-math"]
