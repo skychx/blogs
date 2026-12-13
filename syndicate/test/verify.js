@@ -66,10 +66,10 @@ function verifyHtmlInvariants(fileName, result) {
   );
 }
 
-console.log("=== 1. 验证样本文章 blog/2026-09-20-codex-browser-use-harness.md ===");
-const samplePath = path.join(blogDir, "2026-09-20-codex-browser-use-harness.md");
+console.log("=== 1. 验证样本文章 blog/2026/2026-09-20-codex-browser-use-harness.md ===");
+const samplePath = path.join(blogDir, "2026", "2026-09-20-codex-browser-use-harness.md");
 const sampleRes = convertFile(samplePath, { assetsIndex });
-verifyHtmlInvariants("2026-09-20-codex-browser-use-harness.md", sampleRes);
+verifyHtmlInvariants("2026/2026-09-20-codex-browser-use-harness.md", sampleRes);
 
 // 验证样本关键特征
 assert.ok(
@@ -144,8 +144,8 @@ function verifyZhihuHtmlInvariants(fileName, result) {
 
 console.log("\n=== 2. 批量校验 blog/ 全部文章（微信 HTML + 知乎直粘 HTML） ===");
 const blogFiles = fs
-  .readdirSync(blogDir)
-  .filter((f) => f.endsWith(".md") || f.endsWith(".mdx"))
+  .readdirSync(blogDir, { recursive: true })
+  .filter((f) => typeof f === "string" && (f.endsWith(".md") || f.endsWith(".mdx")))
   .sort();
 
 let passed = 0;

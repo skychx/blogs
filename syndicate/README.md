@@ -11,19 +11,19 @@
 
 ```bash
 # 1. 生成微信公众号预览 HTML（默认输出到 syndicate/output/<slug>-wx.html）
-pnpm syndicate:wx blog/2026-09-20-codex-browser-use-harness.md
+pnpm syndicate:wx blog/2026/2026-09-20-codex-browser-use-harness.md
 
 # 2. 生成公众号 HTML 并直接写入 macOS 富文本剪贴板（切到公众号后台 Cmd+V 即可）
-pnpm syndicate:wx blog/2026-09-20-codex-browser-use-harness.md --copy
+pnpm syndicate:wx blog/2026/2026-09-20-codex-browser-use-harness.md --copy
 
 # 3. 生成知乎直粘富文本 HTML（默认输出到 syndicate/output/<slug>-zhihu.html，免弹窗直粘）
-pnpm syndicate:zhihu blog/2026-09-20-codex-browser-use-harness.md --copy
+pnpm syndicate:zhihu blog/2026/2026-09-20-codex-browser-use-harness.md --copy
 
 # 4. 一次同时生成公众号 HTML + 知乎直粘 HTML（共享截图与 COS 图床缓存）
-pnpm syndicate:all blog/2026-09-20-codex-browser-use-harness.md
+pnpm syndicate:all blog/2026/2026-09-20-codex-browser-use-harness.md
 
 # 5. 仅输出纯 HTML 片段，不带预览壳
-pnpm syndicate:wx blog/2026-09-20-codex-browser-use-harness.md --fragment -o syndicate/output/my-post.html
+pnpm syndicate:wx blog/2026/2026-09-20-codex-browser-use-harness.md --fragment -o syndicate/output/my-post.html
 ```
 
 也可以直接运行 `node syndicate/cli.js <input.md>`。微信公众号样式定义在 [`theme.css`](./theme.css)（历史 `mdnice.css` 归档于 [`archive/mdnice.css`](./archive/mdnice.css)），构建时由 `juice` 自动内联到每个 HTML 元素。

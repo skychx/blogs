@@ -42,13 +42,13 @@ Convert any Docusaurus `.md` / `.mdx` post into WeChat-ready inline-styled HTML 
 cp syndicate/.env.example syndicate/.env
 
 # Generate WeChat preview HTML (saved to syndicate/output/<slug>-wx.html)
-pnpm syndicate:wx blog/2026-09-20-codex-browser-use-harness.md --copy
+pnpm syndicate:wx blog/2026/2026-09-20-codex-browser-use-harness.md --copy
 
 # Generate Zhihu native html2draft rich HTML (saved to syndicate/output/<slug>-zhihu.html)
-pnpm syndicate:zhihu blog/2026-09-20-codex-browser-use-harness.md --copy
+pnpm syndicate:zhihu blog/2026/2026-09-20-codex-browser-use-harness.md --copy
 
 # Generate both WeChat HTML and Zhihu HTML in one pass (shared COS cache)
-pnpm syndicate:all blog/2026-09-20-codex-browser-use-harness.md
+pnpm syndicate:all blog/2026/2026-09-20-codex-browser-use-harness.md
 
 # Run the syntax showcase demo or validate all blog posts (WeChat + Zhihu)
 pnpm syndicate:wx syndicate/demo/syntax-showcase.md

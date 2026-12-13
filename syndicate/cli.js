@@ -38,9 +38,9 @@ function printHelp() {
   -h, --help                  显示帮助信息
 
 示例:
-  pnpm syndicate:wx blog/2026-09-20-codex-browser-use-harness.md
-  pnpm syndicate:zhihu blog/2026-09-20-codex-browser-use-harness.md --copy
-  pnpm syndicate:all blog/2026-09-20-codex-browser-use-harness.md
+  pnpm syndicate:wx blog/2026/2026-09-20-codex-browser-use-harness.md
+  pnpm syndicate:zhihu blog/2026/2026-09-20-codex-browser-use-harness.md --copy
+  pnpm syndicate:all blog/2026/2026-09-20-codex-browser-use-harness.md
 `);
 }
 
