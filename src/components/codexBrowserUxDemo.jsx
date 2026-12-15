@@ -1,35 +1,118 @@
 import React, { useEffect, useRef, useState } from 'react';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import styles from './codexBrowserUxDemo.module.css';
 
 // 1:1 复刻 Codex 扩展 content-scripts/codex.js 中的指针路径与状态配色
 const POINTER_PATH =
   'M3.04536 4.45259C2.7582 3.60299 3.60299 2.7582 4.45259 3.04536L14.1828 6.33403C15.1637 6.66558 15.0872 8.08006 14.0715 8.39045L10.2994 9.54319C9.93919 9.65327 9.65327 9.93919 9.54319 10.2994L8.39046 14.0715C8.08007 15.1637 6.66558 15.1637 6.33404 14.1828L3.04536 4.45259Z';
 
-const STATE_OPTIONS = [
-  { id: 'normal', label: '原始' },
-  { id: 'active', label: '控制中' },
-  { id: 'deliverable', label: '交付页' },
-  { id: 'handoff', label: '需接管' },
-];
-
-const STATE_META = {
-  normal: {
-    title: '原始状态',
-    desc: '网页原本的图标，任务结束或释放控制后自动还原',
+const COPY = {
+  zh: {
+    stateOptions: [
+      { id: 'normal', label: '原始' },
+      { id: 'active', label: '控制中' },
+      { id: 'deliverable', label: '交付页' },
+      { id: 'handoff', label: '需接管' },
+    ],
+    stateMeta: {
+      normal: {
+        title: '原始状态',
+        desc: '网页原本的图标，任务结束或释放控制后自动还原',
+      },
+      active: {
+        title: '控制中（active）',
+        desc: '原图标变暗并叠加黑色指针，切到其他标签页也能看出被 Codex 控制',
+      },
+      deliverable: {
+        title: '交付页（deliverable）',
+        desc: '任务结束后保留给用户的成果页，右下角显示小绿点',
+      },
+      handoff: {
+        title: '需接管（handoff）',
+        desc: '遇到登录、验证码或支付等需人工介入的场景，右下角显示小黄点',
+      },
+    },
+    infobarTitle: 'Chrome 原生调试提示横幅',
+    tabTitle: '今日上海天气 - Google 搜索',
+    addressUrl: 'https://www.google.com/search?q=今日上海天气',
+    infobarText: '“ChatGPT”已开始调试此浏览器',
+    infobarCancel: '取消',
+    infobarDismissTitle: '隐藏横幅（不中断控制）',
+    infobarDismissAria: '隐藏横幅',
+    infobarHiddenMsg: '已隐藏横幅（Codex 仍在控制当前页面，顶部标签指针角标保持亮起）。',
+    infobarShowAgain: '重新显示',
+    infobarDetachedMsg: '已取消控制，调试器已断开，标签图标恢复原状。',
+    infobarReattach: '重新挂载',
+    viewportHint: '网页内容区域',
+    infobarNotePrefix: '扩展通过 ',
+    infobarNoteSuffix: ' 接管页面时由浏览器强制弹出；点击蓝色「取消」会直接断开控制，点击右侧「×」仅隐藏横幅',
+    tabGroupDemoTitle: 'Tab 群组语义命名 + 动态 Favicon 角标',
+    tabGroupToggleTitle: '点击折叠/展开标签组',
+    tabGroupName: '上海天气截图',
+    cursorDemoTitle: '页面内虚拟小鼠标（弹簧轨迹 + 透明覆盖层）',
+    showWireframe: '显示覆盖层边界',
+    autoPilot: '自动演示',
+    cursorTopBarHint: '点击下方卡片或画布任意位置，体验带蓝光的弹簧移动轨迹与点击反馈',
+    card1: '今日上海天气',
+    card2: '未来 7 天预报',
+    card3: '截取天气卡片',
   },
-  active: {
-    title: '控制中（active）',
-    desc: '原图标变暗并叠加黑色指针，切到其他标签页也能看出被 Codex 控制',
-  },
-  deliverable: {
-    title: '交付页（deliverable）',
-    desc: '任务结束后保留给用户的成果页，右下角显示小绿点',
-  },
-  handoff: {
-    title: '需接管（handoff）',
-    desc: '遇到登录、验证码或支付等需人工介入的场景，右下角显示小黄点',
+  en: {
+    stateOptions: [
+      { id: 'normal', label: 'Normal' },
+      { id: 'active', label: 'Active' },
+      { id: 'deliverable', label: 'Deliverable' },
+      { id: 'handoff', label: 'Handoff' },
+    ],
+    stateMeta: {
+      normal: {
+        title: 'Normal',
+        desc: "The page's original favicon, automatically restored once the task ends or control is released",
+      },
+      active: {
+        title: 'Active',
+        desc: 'Original favicon dims with a black pointer overlay, so you can tell Codex is controlling it even from another tab',
+      },
+      deliverable: {
+        title: 'Deliverable',
+        desc: 'Result page kept open for the user after the task finishes, marked with a green dot at the bottom-right',
+      },
+      handoff: {
+        title: 'Handoff',
+        desc: 'Waiting for human intervention (login, CAPTCHA, payment, etc.), marked with a yellow dot at the bottom-right',
+      },
+    },
+    infobarTitle: 'Native Chrome Debugger Infobar',
+    tabTitle: 'Shanghai Weather Today - Google Search',
+    addressUrl: 'https://www.google.com/search?q=Shanghai+weather+today',
+    infobarText: '"ChatGPT" started debugging this browser',
+    infobarCancel: 'Cancel',
+    infobarDismissTitle: 'Hide banner (keeps control active)',
+    infobarDismissAria: 'Hide banner',
+    infobarHiddenMsg: 'Banner hidden (Codex is still controlling this page; the pointer badge on the tab stays active).',
+    infobarShowAgain: 'Show again',
+    infobarDetachedMsg: 'Control cancelled — debugger detached and the tab favicon is back to normal.',
+    infobarReattach: 'Reattach',
+    viewportHint: 'Webpage content area',
+    infobarNotePrefix: 'Shown automatically by Chrome whenever an extension attaches via ',
+    infobarNoteSuffix: '; clicking the blue "Cancel" detaches control immediately, while "×" only hides the banner',
+    tabGroupDemoTitle: 'Semantic Tab Groups + Dynamic Favicon Badges',
+    tabGroupToggleTitle: 'Click to collapse/expand tab group',
+    tabGroupName: 'Shanghai weather screenshot',
+    cursorDemoTitle: 'In-Page Virtual Cursor (Spring Trajectory + Transparent Overlay)',
+    showWireframe: 'Show overlay bounds',
+    autoPilot: 'Auto demo',
+    cursorTopBarHint: 'Click any card or anywhere on the canvas to see the spring cursor trail and click ripple',
+    card1: 'Shanghai Weather Today',
+    card2: '7-Day Forecast',
+    card3: 'Capture Weather Card',
   },
 };
+
+function useDemoCopy() {
+  const { i18n } = useDocusaurusContext();
+  return i18n.currentLocale === 'en' ? COPY.en : COPY.zh;
+}
 
 function BadgedGoogleFavicon({ state, size = 18 }) {
   return (
@@ -95,6 +178,7 @@ function stepSpring(spring, dt) {
 
 /** 组件 1：Chrome 原生调试提示横幅 */
 export const CodexChromeInfobarDemo = () => {
+  const t = useDemoCopy();
   // 'attached' | 'hidden' | 'detached'
   const [infobarMode, setInfobarMode] = useState('attached');
 
@@ -102,7 +186,7 @@ export const CodexChromeInfobarDemo = () => {
     <div className={styles.wrapper}>
       <div className={styles.section}>
         <div className={styles.header}>
-          <div className={styles.title}>Chrome 原生调试提示横幅</div>
+          <div className={styles.title}>{t.infobarTitle}</div>
         </div>
 
         <div className={styles.chromeInfobarBox}>
@@ -118,7 +202,7 @@ export const CodexChromeInfobarDemo = () => {
                   state={infobarMode === 'detached' ? 'normal' : 'active'}
                   size={14}
                 />
-                <span className={styles.browserTabTitle}>今日上海天气 - Google 搜索</span>
+                <span className={styles.browserTabTitle}>{t.tabTitle}</span>
               </div>
             </div>
 
@@ -170,7 +254,7 @@ export const CodexChromeInfobarDemo = () => {
                   />
                 </svg>
                 <span className={styles.addressUrl}>
-                  https://www.google.com/search?q=今日上海天气
+                  {t.addressUrl}
                 </span>
               </div>
             </div>
@@ -178,21 +262,21 @@ export const CodexChromeInfobarDemo = () => {
             {infobarMode === 'attached' && (
               <div className={styles.infobarBanner}>
                 <div className={styles.infobarCenter}>
-                  <span className={styles.infobarText}>“ChatGPT”已开始调试此浏览器</span>
+                  <span className={styles.infobarText}>{t.infobarText}</span>
                   <button
                     type="button"
                     className={styles.infobarCancel}
                     onClick={() => setInfobarMode('detached')}
                   >
-                    取消
+                    {t.infobarCancel}
                   </button>
                 </div>
                 <button
                   type="button"
                   className={styles.infobarDismiss}
                   onClick={() => setInfobarMode('hidden')}
-                  title="隐藏横幅（不中断控制）"
-                  aria-label="隐藏横幅"
+                  title={t.infobarDismissTitle}
+                  aria-label={t.infobarDismissAria}
                 >
                   <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
                     <path
@@ -208,35 +292,35 @@ export const CodexChromeInfobarDemo = () => {
 
             {infobarMode === 'hidden' && (
               <div className={styles.infobarDetached}>
-                <span>已隐藏横幅（Codex 仍在控制当前页面，顶部标签指针角标保持亮起）。</span>
+                <span>{t.infobarHiddenMsg}</span>
                 <button
                   type="button"
                   className={styles.btn}
                   onClick={() => setInfobarMode('attached')}
                 >
-                  重新显示
+                  {t.infobarShowAgain}
                 </button>
               </div>
             )}
 
             {infobarMode === 'detached' && (
               <div className={styles.infobarDetached}>
-                <span>已取消控制，调试器已断开，标签图标恢复原状。</span>
+                <span>{t.infobarDetachedMsg}</span>
                 <button
                   type="button"
                   className={styles.btn}
                   onClick={() => setInfobarMode('attached')}
                 >
-                  重新挂载
+                  {t.infobarReattach}
                 </button>
               </div>
             )}
 
-            <div className={styles.browserViewportHint}>网页内容区域</div>
+            <div className={styles.browserViewportHint}>{t.viewportHint}</div>
           </div>
 
           <div className={styles.infobarNote}>
-            扩展通过 <code>chrome.debugger</code> 接管页面时由浏览器强制弹出；点击蓝色「取消」会直接断开控制，点击右侧「×」仅隐藏横幅
+            {t.infobarNotePrefix}<code>chrome.debugger</code>{t.infobarNoteSuffix}
           </div>
         </div>
       </div>
@@ -246,17 +330,18 @@ export const CodexChromeInfobarDemo = () => {
 
 /** 组件 2：Tab 群组语义命名 + 动态 Favicon 状态角标 */
 export const CodexTabGroupFaviconDemo = () => {
+  const t = useDemoCopy();
   const [badgeState, setBadgeState] = useState('active');
   const [groupCollapsed, setGroupCollapsed] = useState(false);
-  const meta = STATE_META[badgeState];
+  const meta = t.stateMeta[badgeState];
 
   return (
     <div className={styles.wrapper}>
       <div className={styles.section}>
         <div className={styles.header}>
-          <div className={styles.title}>Tab 群组语义命名 + 动态 Favicon 角标</div>
+          <div className={styles.title}>{t.tabGroupDemoTitle}</div>
           <div className={styles.controls}>
-            {STATE_OPTIONS.map((opt) => (
+            {t.stateOptions.map((opt) => (
               <button
                 key={opt.id}
                 type="button"
@@ -275,11 +360,11 @@ export const CodexTabGroupFaviconDemo = () => {
               type="button"
               className={styles.tabGroupHeader}
               onClick={() => setGroupCollapsed((v) => !v)}
-              title="点击折叠/展开标签组"
+              title={t.tabGroupToggleTitle}
             >
               <span className={styles.tabGroupTitle}>
                 <span aria-hidden="true">🌤️</span>
-                <span>上海天气截图</span>
+                <span>{t.tabGroupName}</span>
               </span>
               <svg
                 width="14"
@@ -306,7 +391,7 @@ export const CodexTabGroupFaviconDemo = () => {
                   <div className={styles.tabPill}>
                     <div className={styles.tabPillLeft}>
                       <BadgedGoogleFavicon state={badgeState} size={18} />
-                      <span className={styles.tabTitle}>今日上海天气 - Google 搜索</span>
+                      <span className={styles.tabTitle}>{t.tabTitle}</span>
                     </div>
                     <span className={styles.tabClose} aria-hidden="true">
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -341,6 +426,7 @@ export const CodexTabGroupFaviconDemo = () => {
 
 /** 组件 3：页面内虚拟小鼠标（弹簧轨迹 + 透明覆盖层） */
 export const CodexVirtualCursorDemo = () => {
+  const t = useDemoCopy();
   const [showWireframe, setShowWireframe] = useState(false);
   const [ripples, setRipples] = useState([]);
 
@@ -464,7 +550,7 @@ export const CodexVirtualCursorDemo = () => {
     <div className={styles.wrapper}>
       <div className={styles.section}>
         <div className={styles.header}>
-          <div className={styles.title}>页面内虚拟小鼠标（弹簧轨迹 + 透明覆盖层）</div>
+          <div className={styles.title}>{t.cursorDemoTitle}</div>
           <div className={styles.controls}>
             <label className={styles.checkboxLabel}>
               <input
@@ -472,10 +558,10 @@ export const CodexVirtualCursorDemo = () => {
                 checked={showWireframe}
                 onChange={(e) => setShowWireframe(e.target.checked)}
               />
-              显示覆盖层边界
+              {t.showWireframe}
             </label>
             <button type="button" className={styles.btn} onClick={handleAutoPilot}>
-              自动演示
+              {t.autoPilot}
             </button>
           </div>
         </div>
@@ -483,22 +569,22 @@ export const CodexVirtualCursorDemo = () => {
         <div ref={stageRef} className={styles.stage} onClick={handleStageClick}>
           <div className={styles.mockPage}>
             <div className={styles.mockTopBar}>
-              <span>点击下方卡片或画布任意位置，体验带蓝光的弹簧移动轨迹与点击反馈</span>
+              <span>{t.cursorTopBarHint}</span>
             </div>
 
             <div className={styles.mockGrid}>
               <button type="button" data-demo-card="true" className={styles.mockCard}>
-                <div className={styles.mockLabel}>今日上海天气</div>
+                <div className={styles.mockLabel}>{t.card1}</div>
               </button>
               <button type="button" data-demo-card="true" className={styles.mockCard}>
-                <div className={styles.mockLabel}>未来 7 天预报</div>
+                <div className={styles.mockLabel}>{t.card2}</div>
               </button>
               <button
                 type="button"
                 data-demo-card="true"
                 className={styles.mockCard}
               >
-                <div className={styles.mockLabel}>截取天气卡片</div>
+                <div className={styles.mockLabel}>{t.card3}</div>
               </button>
             </div>
           </div>

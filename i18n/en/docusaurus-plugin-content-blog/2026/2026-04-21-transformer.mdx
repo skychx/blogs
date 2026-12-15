@@ -1,0 +1,590 @@
+---
+slug: transformer
+title: "🧠 [AI] A Casual Walkthrough of Transformer Inference"
+authors: skychx
+description: Understanding Transformer inference really comes down to tracing how tokens flow through the model
+tags: [AI, LLM, Transformer]
+---
+
+import { HeroImage } from '@site/src/components/heroImage';
+import { Columns, Column, Figure, Red } from '@site/src/components/notion';
+
+<HeroImage src="/img/transformer/hero.jpg" alt="Pierre-Auguste Renoir, Luncheon of the Boating Party" w={1600} h={640} />
+
+Over the past few years of breakneck LLM progress, the Transformer architecture has been tweaked almost beyond recognition to balance intelligence, inference cost, and speed.
+
+AI infra isn't my day job — I mostly started studying LLMs out of curiosity, wanting to see how tokens actually flow and get transformed inside the models behind our agents. So I went through a bunch of books and the classic GPT-2 architecture to map out the inference pipeline, and wrote it all down here — a small tribute to the era of hand-writing code that just slipped away.
+
+{/* truncate */}
+
+<br />
+
+## 0. Architecture Overview
+
+What sets deep learning apart from typical software engineering is that the inference code itself might only be a few hundred lines — the real challenge is understanding the ideas and data flow behind it, while the actual intelligence lives inside trillions of black-box parameters. Having a clear mental picture of the big-picture architecture helps a ton.
+
+Here are two great interactive visualizations:
+
+- [https://bbycroft.net/llm](https://bbycroft.net/llm): 3D visualization
+  - Chinese version: [https://www.mlpod.com/llm-visualization.html](https://www.mlpod.com/llm-visualization.html)
+- [https://poloclub.github.io/transformer-explainer/](https://poloclub.github.io/transformer-explainer/): a more detailed 2D visualization
+
+<br />
+
+Both of these make it much easier to see how tokens move through a Transformer. The catch, of course, is the usual paradox: you kind of need the background knowledge first to make sense of the diagram.
+
+<Columns>
+<Column width="37.5%">
+
+<p>
+<img src="/img/transformer/01.png" width="332" loading="lazy" />
+</p>
+
+<br />
+
+</Column>
+<Column width="62.5%">
+
+<Figure caption="CodeGeeX architecture — the Top Query Layer at the top is specific to CodeGeeX and can be ignored">
+<img src="/img/transformer/02.png" width="480" loading="lazy" />
+</Figure>
+
+</Column>
+</Columns>
+
+<br />
+
+### Parameter Count Breakdown
+
+LLM sizes are usually measured in **B** (billions). It's easy to keep straight once you remember English groups numbers every 3 digits (K for thousand, M for million, B for billion, T for trillion), unlike Chinese which groups every 4 digits (万, 亿).
+
+<Columns>
+<Column width="50%">
+
+<p>
+<img src="/img/transformer/03.png" width="1340" loading="lazy" />
+</p>
+
+</Column>
+<Column width="50%">
+
+Take the classic 1.56B GPT-2 XL model as a concrete example. Its specs look like this:
+
+- **Layers ($L$)**: 48
+- **Hidden dimension ($d_{model}$)**: 1600
+- **Vocab size ($V$)**: 50,257
+- **Max context length ($n_{ctx}$)**: 1024
+
+</Column>
+</Columns>
+
+Here's how those parameters break down:
+
+- **Embedding**: <Red>**5%**</Red> of total, ~0.082B
+  - **Token**: 50,257 tokens in the vocabulary, each a 1600-dim vector, totaling $80.4 \text{ Million}$
+  - **Position**: absolute positional embeddings for 1024 positions, each 1600-dim, totaling $1.6 \text{ Million}$
+- **Transformer blocks**: ~<Red>**95%**</Red> of total across 48 layers, $1.474 \text{ Billion}$
+  - **Self Attention**: <Red>**1/3**</Red> of each layer, $10.24 \text{ Million}$ per layer
+    - **QKV weight matrices**: 1600-dim in, 1600-dim out, $3 \times (1600 \times 1600) = 7.68 \text{ Million}$
+    - **Output projection matrix ($W_O$)**: concatenates all heads and applies a linear projection, $1600 \times 1600 = 2.56 \text{ Million}$
+  - **MLP**: <Red>**2/3**</Red> of each layer, $20.48 \text{ Million}$ per layer
+    - **Up-projection matrix**: expands 1600 dims to 6400 dims, $10.24 \text{ Million}$
+    - **Down-projection matrix**: compresses 6400 dims back to 1600 dims, $10.24 \text{ Million}$
+
+<br />
+
+Based on research in the field, the QKV matrices mostly capture contextual relationships, while the MLP layers act like a compressed database storing factual knowledge.
+
+
+## 1. Embedding
+
+### 1.1 Token Embedding
+
+<p>
+<img src="/img/transformer/04.png" width="384" loading="lazy" />
+</p>
+
+Embedding is a classic preprocessing step — going all the way back to word2vec, it's just turning text into vectors.
+
+First, we split the input text via **Tokenization** into **Tokens**, map each token to a **Token ID**, and finally look up each ID's **Token Embedding** vector.
+
+You can play with [https://tiktokenizer.vercel.app/](https://tiktokenizer.vercel.app/) to see how text gets broken into tokens:
+
+<Columns>
+<Column width="56.25%">
+
+<p>
+<img src="/img/transformer/05.png" width="624" loading="lazy" />
+</p>
+
+</Column>
+<Column width="43.75%">
+
+<p>
+<img src="/img/transformer/06.png" width="1080" loading="lazy" />
+</p>
+
+</Column>
+</Columns>
+
+<br />
+
+There are a few vocabulary concepts worth getting straight here.
+
+First is the **Vocabulary** itself — it's basically a big HashMap mapping `token ←→ token_id`:
+
+For example, [GPT-2's vocabulary](https://tiktokenizer.vercel.app/?model=gpt2) has 50,257 tokens: 256 base bytes + 50,000 words/subwords learned via BPE + 1 special control token `<|endoftext|>`.
+
+Clearly, 50,257 is a hand-picked number (how many BPE merges to run is just a hyperparameter). The vocabulary belongs to the tokenizer, not the model weights, so it **can be reused across models** — GPT-3 kept GPT-2's exact vocab, for instance. Once a model is trained, though, it's locked to that vocab and you can't swap it out. You can also tell 50,257 is pretty cramped for multilingual text, which is why modern models train much larger custom vocabularies with BPE or similar algorithms to handle Chinese, Japanese, and other languages better.
+
+Next is the `token_id ←→ token_embedding` mapping. In GPT-2 XL, each embedding is a 1600-dim vector, so the token embedding matrix has shape `[50257, 1600]`. This matrix *is* part of the model weights: it starts out randomly initialized and gets updated via backpropagation during training.
+
+Also, this same embedding matrix isn't only used at the input — it gets reused at the very end in the LM Head layer too.
+
+<br />
+
+### 1.2 Position Embedding
+
+We need positional encoding because Self Attention by itself **has no sense of token order or position**. Yet in any real sentence, the same word in different positions can mean completely different things:
+
+<p>
+<img src="/img/transformer/07.png" width="432" loading="lazy" />
+</p>
+
+To patch that gap, we inject **Position Embeddings** right at the start.
+
+There are two main flavors:
+
+- **Absolute positional embedding**: think of position 0 having its own dedicated embedding vector, position 100 having its own, and so on. GPT-2 uses this approach.
+- **Relative positional embedding**: focuses on the relative distance between tokens, which helps the model generalize better to sequences of different lengths.
+
+:::info GPT-2 XL Specs
+GPT-2 XL supports 1024 positions (its max context length) using absolute positional embeddings, each 1600-dim — so the matrix shape is `[1024, 1600]`.
+:::
+
+<br />
+
+Finally, we **add** the token embedding and position embedding together to get the input embedding vector/matrix.
+
+<br />
+
+## 2. Training Stability
+
+The techniques in this section usually show up together as a package. Their job is to keep training stable and prevent **overfitting, vanishing gradients, and exploding gradients**. They're battle-tested tricks from deep learning — very much on the engineering side of things.
+
+<br />
+
+### 2.1 Layer Normalization
+
+LayerNorm pops up all over the architecture — before Self Attention, before the MLP, and right before computing the final logits (called `ln_f` in GPT-2). It's another classic deep learning staple for stabilizing training:
+
+- **Prevents exploding values and vanishing gradients**: after several layers of matrix multiplications, some dimensions can blow up (say, to 1000) while others shrink to 0.001. LayerNorm normalizes each token's vector independently to **mean 0 and variance 1**, then applies learnable scale and shift parameters ($\gamma$, $\beta$) to put it back in the range the model wants.
+- **Keeps the model focused on direction/semantics rather than raw magnitude**: in high-dimensional spaces, a token vector's meaning lives mostly in its direction, not its length.
+
+<br />
+
+### 2.2 Dropout
+
+During each training forward pass, randomly zero out a fraction of neuron outputs (say, 10%) to prevent **overfitting**. At inference time, Dropout is turned off.
+
+<br />
+
+### 2.3 Residual Connection
+
+Skip connections that keep gradients from vanishing and stop earlier information from getting washed out in deep networks. Usually drawn as `⊕`.
+
+<br />
+
+## 3. Self Attention
+
+<p>
+<img src="/img/transformer/08.png" width="528" loading="lazy" />
+</p>
+
+Self Attention is the heart of the Transformer architecture. Let's look at it from two angles: the intuition and the engineering implementation.
+
+<br />
+
+### The Intuition
+
+Starting with the concept (adapted heavily from [this Zhihu answer on understanding Q, K, V in attention](https://www.zhihu.com/question/298810062/answer/86505956036)):
+
+$$
+\text{Attention} = \text{softmax}(\frac{QK^T}{\sqrt{d_k}})V
+$$
+
+The names come from databases: Query is "what I'm looking for," and Key-Value are the database's keys and values. On the surface, it sounds like you match a query against keys to retrieve a value.
+
+At first glance that sounds nice, but if you stop and think about it, something feels off. In a database, querying a key *gives* you the value — so why are we multiplying by $V$? Even weirder: during training, the three weight matrices $W_Q$, $W_K$, and $W_V$ can all be initialized the exact same random way. How do three completely identical matrices magically turn into a "query," a "key," and a "value"?
+
+To see what's really going on, let's simplify the formula a bit.
+
+First, $\sqrt{d_k}$ is a scaling trick to keep variance under control — if we just want the core idea, we can drop it for now.
+
+And `softmax` is just there to normalize weights so they're non-negative and sum to 1 — let's temporarily drop that too.
+
+What's left is:
+
+$$
+QK^TV = (XW_Q)(XW_K)^T (XW_V) = X(W_Q W_K^T) X^T X W_V
+$$
+
+Since $W_Q$, $W_K$, and $W_V$ are all learned $d \times d$ square matrices, let's strip them out too. Attention collapses down to $XX^TX$.
+
+Now it clicks. Matrix multiplication has a very concrete geometric meaning: each token in $X$ is a vector in high-dimensional space, so $XX^T$ is just the **similarity matrix** of every token's dot product with itself and every other token (each dot product being the projection of one vector onto another). That's the essence of Self Attention — we want the model to learn <Red>**how to project the input into a space that captures relationships between tokens**</Red>.
+
+The closer two vectors are in that high-dimensional space, the larger their dot product — meaning the more "attention" they pay to each other. <Red>**So the similarity matrix** $XX^T$ **is literally the attention matrix.**</Red> Wrapping it in Softmax normalizes those numbers into <Red>**attention scores**</Red>, and multiplying by $X$ takes a weighted average of the original $X$ using those scores — <Red>**projecting the original** $X$ **into attention space**</Red>. That's the raw, stripped-down form of attention.
+
+In practice, though, the input embeddings $X$ are fixed, which would make the attention fixed too. We want **flexibility** so the weights can adapt via backpropagation during training. So we attach three separate trainable weight matrices to the three copies of $X$, giving us $Q = XW_Q$, $K = XW_K$, and $V = XW_V$.
+
+Mathematically, you *could* drop one or more of $W_Q$, $W_K$, $W_V$ and still compute a form of attention. But they aren't just an **engineering quirk**: without $W_Q$ and $W_K$, $XX^T$ is symmetric, so it can't express asymmetric relationships like "A attends to B, but B doesn't attend to A." Worse, every token's dot product with itself tends to be the largest, so tokens would mostly just stare at themselves. And in Multi-Head Attention, having separate weight matrices per head is what lets different heads pay attention to different things.
+
+<br />
+
+### Engineering Implementation
+
+Now that the concept makes sense, let's see how it's actually wired up in code.
+
+<Columns>
+<Column width="50%">
+
+<p>
+<img src="/img/transformer/09.png" width="432" loading="lazy" />
+</p>
+
+<Figure caption="Q Weight is 3x taller than it is wide because this model has 3 heads (from bbycroft's nano-gpt visualization)">
+<img src="/img/transformer/10.png" width="432" loading="lazy" />
+</Figure>
+
+</Column>
+<Column width="50%">
+
+Compare the two diagrams side by side — the top shows the details, the bottom shows the tensor shapes, which makes the data flow much clearer.
+
+For a single Self Attention layer:
+
+- The Linear layer is just $Q_v = \text{LayerNorm} \times Q_W + Q_B$, a standard linear transform.
+- Multiply $Q$ and $K^T$ to get the token-to-token similarity matrix, then divide by $\sqrt{d_k}$.
+- Apply a Causal Mask so earlier tokens can't peek at future tokens — this is <Red>**Causal Attention**</Red>, yielding the **Attention Matrix**.
+- Apply Softmax to normalize it into the attention score matrix.
+- Multiply that score matrix by $V$ to get the output.
+
+</Column>
+</Columns>
+
+:::info
+Here's why Q Weight has that aspect ratio in Multi-Head Attention (using Q Weight as the example):
+
+- The input has shape $d_{tokens} \times d_{model}$.
+- To multiply with the input, $W_Q$ must have $d_{model}$ rows, giving it shape $d_{model} \times d_{head}$, where $d_{head} = d_{model} / h$ ($h$ is the number of heads).
+- That means the resulting Q vectors still have height $d_{tokens}$, but their <Red>**width is narrower**</Red>: $d_{tokens} \times d_{head}$.
+- Because each head is narrower, we later concatenate all the $V_{Output}$ slices back together and mix them with $W_O$.
+:::
+
+<br />
+
+That's a single attention head. Real models run multiple heads in parallel inside every layer — known as <Red>**Multi-Head Self Attention**</Red>.
+
+Each head has its own independent QKV weights (initialized with different random numbers), so different heads end up picking up on **different patterns** in the input — some track syntax, some track coreference, and so on (sounds a bit like black magic, but it works — who really understands high-dimensional space anyway).
+
+<Columns>
+<Column width="50%">
+
+<p>
+<img src="/img/transformer/11.png" width="336" loading="lazy" />
+</p>
+
+</Column>
+<Column width="50%">
+
+Next, we **concatenate** the outputs from all heads back into a single Attention Output.
+
+<br />
+
+Then we pass that Attention Output through one more linear layer — call it Projection or Linear, it's just multiplying by the <Red>**output projection matrix ($W_O$)**</Red>. Since we just stitched the head outputs side by side, we need $W_O$ to **blend** what all the heads learned together.
+
+</Column>
+</Columns>
+
+<br />
+
+Of course, before heading into the MLP layer, this output also goes through the Dropout, Residual Connection, and Layer Normalization steps we covered earlier to keep training and inference stable.
+
+<br />
+
+:::info GPT-2 XL Specs
+Let's trace the exact matrix shapes through GPT-2 XL with real numbers:
+
+1. Raw input ($X$): `[S, 1600]`
+   - A sequence of $S$ tokens, each a 1600-dim vector.
+2. Fused linear projection for QKV: `[S, 1600]` $\times$ weight `[1600, 4800]` = `[S, 4800]`
+   - Each token's 1600 features expand 3x in one shot, packing its Query, Key, and Value together.
+3. Split into heads (Reshape): slice `[S, 4800]` into three `[S, 1600]` tensors (Q, K, V), then reshape each to `[S, 25, 64]` (25 heads, 64 dims per head).
+   - That flat 1600-dim strip is now folded into 25 compact 64-dim chunks.
+4. Transpose: `[S, 25, 64]` $\rightarrow$ `[25, S, 64]`
+   - A change of perspective: instead of "one sentence where each token holds 25 heads," we now have "25 parallel universes (heads), each holding an independent copy of the sentence with 64-dim token vectors."
+5. Attention scores ($Q \cdot K^T$): `[25, S, 64]` $\times$ `[25, 64, S]` = <code>[25, **S, S**]</code>
+   - Each of the 25 parallel universes computes its own $S \times S$ affinity matrix between all $S$ tokens, followed by dividing by $\sqrt{64}$, Causal Masking, and Softmax.
+6. Apply attention ($\text{Attention} \cdot V$): `[25, S, S]` $\times$ `[25, S, 64]` = `[25, S, 64]`
+   - In every universe, each token absorbs features from other tokens weighted by those attention scores, producing updated 64-dim vectors.
+7. Merge heads (Reshape): transpose back to `[S, 25, 64]`, then flatten to `[S, 1600]`
+   - The 25 parallel universes collapse back into one. Shape-wise it looks like nothing happened — still `[S, 1600]` — except every vector is now soaked in context from the whole sequence.
+8. Output projection ($W_O$): `[S, 1600]` $\times$ `[1600, 1600]` = `[S, 1600]`
+   - One final matrix multiply to fuse what all 25 heads learned.
+
+<br />(Steps 3 and 4 are just reshaping/transposing for clean batched matrix math — check the 3D visualization if you want the spatial intuition.)
+:::
+
+<br />
+
+## 4. MLP
+
+<Columns>
+<Column width="37.5%">
+
+<br />
+
+<p>
+<img src="/img/transformer/12.png" width="332" loading="lazy" />
+</p>
+
+</Column>
+<Column width="62.5%">
+
+<p>
+<img src="/img/transformer/13.png" width="710" loading="lazy" />
+</p>
+
+</Column>
+</Columns>
+
+<p>
+<img src="/img/transformer/14.png" width="576" loading="lazy" />
+</p>
+
+**MLP (Multi-Layer Perceptron)**. The first linear layer expands the embedding into a much higher dimension, then applies the non-linear **GELU activation function**, and a second linear layer shrinks it back down to the original size. Expanding into a wider space lets the model represent much richer patterns — and this is where the vast majority of the model's factual knowledge is packed.
+
+<br />
+
+The flow here is pretty easy to follow:
+
+- Linear transform with bias: expands vector length to `4 * C`
+- Element-wise GELU activation
+- Linear transform with bias: shrinks vector length back to `C`
+
+<br />
+
+As for the activation function, GELU's smooth curve makes optimization behave better during training because it allows **finer-grained parameter updates**. By contrast, ReLU has a sharp corner at zero, which can make optimization bumpier in deep or complex networks. On top of that, ReLU flattens all negative inputs to 0, whereas GELU outputs a small non-zero value for negative inputs — **meaning neurons that receive negative inputs can still participate in learning, just less strongly than positive ones**.
+
+<p>
+<img src="/img/transformer/15.png" width="710" loading="lazy" />
+</p>
+
+<Columns>
+<Column width="62.5%">
+
+$f(x) \approx 0.5x \left(1 + \tanh\left(\sqrt{\frac{2}{\pi}} (x + 0.044715 x^3)\right)\right)$
+
+</Column>
+<Column width="37.5%">
+
+$f(x) = \max(0, x)$
+
+</Column>
+</Columns>
+
+<br />
+
+:::info GPT-2 XL Specs
+In GPT-2 XL, an input tensor passes through the MLP like this:
+
+- **Input ($X$)**: `[S, 1600]`
+- **Up-Projection**: `[S, 1600]` $\times$ `[1600, 6400]` + `[6400]` = `[S, 6400]`
+- **GELU**: `[S, 6400]`
+- **Down-Projection**: `[S, 6400]` $\times$ `[6400, 1600]` + `[1600]` = `[S, 1600]`
+:::
+
+<br />
+
+<br />
+
+At this point, a single Transformer block (Self Attention + MLP) is pretty clear. In practice, you just stack a bunch of these blocks on top of each other — it's deep learning, after all: stack more parameters, get better representations.
+
+:::info GPT-2 XL Specs
+GPT-2 XL stacks 48 Transformer blocks.
+:::
+
+<br />
+
+## 5. Output
+
+After passing through all those Transformer blocks, we're left with a tensor of shape `[num_token, d_model]`. The last question is: how do we turn this tensor back into generated text?
+
+<br />
+
+### Logits
+
+<Figure caption="Shown here is GPT-2 small from transformer-explainer, so the hidden dimension is 768">
+<img src="/img/transformer/16.png" width="432" loading="lazy" />
+</Figure>
+
+<br />
+
+First, the `[num_token, d_model]` output goes through one final LayerNorm (`ln_f`), then gets multiplied by the transpose of the token embedding matrix (the vocabulary weights from step 1). That produces the **Logits**, with shape `[num_token, vocab_size]`.
+
+**Each row of the Logits is a vector of raw prediction scores for the next token, given everything before it** (not probabilities yet — they become probabilities after softmax).
+
+So we just grab the last row of the logits, run softmax on it, and we have a probability distribution over the next token.
+
+<br />
+
+One thing worth pausing on: we spent all those layers computing QKV attention and querying MLP knowledge — how does the final output magically turn into a next-token prediction? Because training **forces it to**. During autoregressive training, the model is literally trained to predict the next token; whenever it misses, the loss pushes the weights to correct it. Repeat that billions of times, and the entire stack shapes itself into a next-token predictor.
+
+<br />
+
+:::info GPT-2 XL Specs
+In GPT-2 XL, the output step looks like:
+
+- **Input ($X$)**: `[S, 1600]`
+- **Unembedding projection**: `[S, 1600]` $\times$ `[1600, 50257]` = `[S, 50257]`
+- **Slice**: take the **last row** — the prediction for the token right after the end of the current sequence — giving `[1, 50257]`
+- **Softmax & Sampling**: convert to probabilities and pick one token as the final output
+:::
+
+<br />
+
+### Sampling
+
+<Columns>
+<Column width="43.75%">
+
+<Figure caption="Top-k">
+<img src="/img/transformer/17.png" width="710" loading="lazy" />
+</Figure>
+
+</Column>
+<Column width="56.25%">
+
+<Figure caption="Top-p">
+<img src="/img/transformer/18.png" width="1474" loading="lazy" />
+</Figure>
+
+</Column>
+</Columns>
+
+Sampling is the final step where we pick the actual output token from the probability distribution computed from the logits.
+
+Because raw logits can be negative and don't sum to 1, the standard move is to normalize them with **softmax**:
+
+$$
+p_i = \text{softmax}(x_i) = \frac{e^{x_i}}{\sum_{j} e^{x_j}}
+$$
+
+And this is where users get a few knobs to steer the model's output:
+
+<br />
+
+#### Temperature
+
+If you always sample straight from the raw softmax distribution, outputs tend to play it pretty safe. To give lower-probability tokens a better shot (what people usually call <code>**creativity**</code>), you can tune a simple `temperature` parameter.
+
+All it does is divide every logit by a constant $T$ before softmax:
+
+$$
+p_i = \frac{e^{x_i / T}}{\sum_{j} e^{x_j / T}}
+$$
+
+<Figure caption="A quick intuition tip: higher temperature flattens the probability distribution, giving less likely tokens a chance to show up">
+<img src="/img/transformer/19.png" width="480" loading="lazy" />
+</Figure>
+
+<br />
+
+- When $T = 0$, the inference server always picks the highest-probability token (greedy decoding).
+- When $T = 1$, you get the plain, unmodified softmax distribution.
+- In practice, $T \approx 0.7$ is common, though defaults vary by provider (OpenAI's API defaults to 1, for example).
+
+:::info A Quick Detour
+If you set <Red>**temperature to 0**</Red> and send the exact same prompt, are you guaranteed 100% identical output? Actually, no — a few things can still break determinism:
+
+- **Floating-point math isn't associative**
+  - GPUs run on floating-point arithmetic, which inherently has rounding error. Just like the classic `(0.1 + 0.2) + 0.3` vs `0.1 + (0.2 + 0.3)` example: mathematically identical, not identical on a computer. Change the order of additions and the rounding errors change; accumulate enough of them and the final token can flip.
+- **Provider-side batching**
+  - To maximize throughput, cloud providers batch requests from different users together. As load fluctuates, the batch size changes, which changes the reduction order inside GPU kernels — so the same input can yield different outputs (for a fixed batch size, GPU execution is largely deterministic; dynamic batching is the main culprit — see [Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)). Some services may also inject user-specific personalization under the hood, meaning the model isn't even seeing the exact same input.
+- **MoE architectures**
+  - Under heavy concurrency, load-balancing inside Mixture-of-Experts routing can send tokens to different experts.
+:::
+
+<br />
+
+#### Top-p / Top-k
+
+<Columns>
+<Column width="50%">
+
+<Figure caption="Top-k simply keeps the top k highest-probability tokens">
+<img src="/img/transformer/20.png" width="108" loading="lazy" />
+</Figure>
+
+</Column>
+<Column width="50%">
+
+<Figure caption="Top-p accumulates probabilities from highest to lowest and keeps the smallest set whose sum reaches p">
+<img src="/img/transformer/21.png" width="144" loading="lazy" />
+</Figure>
+
+</Column>
+</Columns>
+
+Compared to top-k, top-*p* adapts the candidate pool size to the shape of the distribution: when the model is confident, only a few tokens make the cut; when the distribution is flat, more candidates stay in. In practice, top-*p* works really well, which is why it's become the go-to choice.
+
+<br />
+
+#### Structured Output
+
+Mainly JSON.
+
+Beyond multi-turn chat, one of the biggest uses of LLMs today is Agents. If an agent is going to run reliably across multiple turns, loose Markdown won't cut it — JSON is the natural interface (it's been the lingua franca of APIs for the past 20 years). Because LLMs are probabilistic, though, prompting alone can't guarantee 100% valid JSON, so we need engineering constraints at decoding time.
+
+<br />
+
+That's what **Constrained Sampling** (or **Constrained Decoding**) does. At the logit sampling step, the target JSON schema is compiled into a finite state machine (FSM), and any token that would violate the schema has its logit masked to $-\infty$ — guaranteeing the output strictly matches the expected JSON structure.
+
+<Columns>
+<Column width="50%">
+
+<p>
+<img src="/img/transformer/22.png" width="1600" loading="lazy" />
+</p>
+
+</Column>
+<Column width="50%">
+
+<p>
+<img src="/img/transformer/23.png" width="1600" loading="lazy" />
+</p>
+
+</Column>
+</Columns>
+
+<br />
+
+There's a lot of depth and optimization work here — for instance, tokenizers don't align cleanly with JSON syntax boundaries (you constantly get merged tokens like `,{`). If you want to dig deeper, check out:
+
+- [https://gemini.google.com/share/c1c644952e26](https://gemini.google.com/share/c1c644952e26)
+- [https://www.aidancooper.co.uk/constrained-decoding/](https://www.aidancooper.co.uk/constrained-decoding/)
+- [https://www.lmsys.org/blog/2024-02-05-compressed-fsm/](https://www.lmsys.org/blog/2024-02-05-compressed-fsm/)
+
+:::tip
+Pretty much every major model provider supports this now, usually via a parameter like `{"type": "json_schema", "json_schema": {...}}`.
+:::
+
+<br />
+
+## References
+
+- [🌏 LLM Visualization](https://bbycroft.net/llm)
+- [🌏 Transformer Explainer: LLM Transformer Model Visually Explained](https://poloclub.github.io/transformer-explainer/)
+- [📚 Build a Large Language Model (From Scratch)](https://book.douban.com/subject/37305124/)
+- [📚 Hands-On Large Language Models](https://m.douban.com/book/subject/37339504/)
+- [📚 AI Engineering](https://book.douban.com/subject/38236657/)
