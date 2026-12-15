@@ -362,12 +362,184 @@ async function captureSvgImages(browser, options) {
 }
 
 /**
- * 统一入口：启动一次本地 Chrome，同时完成所有交互组件和 SVG 图片的高清截图。
+ * 将知乎模式中包含图片的对比 <table> 在无头 Chrome 中渲染为高清并排合成图（JPEG）。
+ */
+async function captureImageTables(browser, options) {
+  const {
+    imageTables = [],
+    staticDir,
+    baseUrl = "https://supercodepower.com",
+    scale = 2,
+  } = options;
+  if (!imageTables || imageTables.length === 0) return new Map();
+
+  const normalizedBaseUrl = String(baseUrl || "").replace(/\/+$/, "");
+  const server =
+    staticDir && fs.existsSync(staticDir)
+      ? await startStaticServer(staticDir)
+      : null;
+
+  const results = new Map();
+  const context = await browser.newContext({
+    viewport: { width: 1200, height: 900 },
+    deviceScaleFactor: scale,
+  });
+
+  try {
+    const page = await context.newPage();
+
+    for (const item of imageTables) {
+      let renderHtml = item.html;
+
+      // 优先把站内图片映射到本地 staticDir 临时静态服务，避免依赖是否已部署上线
+      if (server && normalizedBaseUrl) {
+        renderHtml = renderHtml.replace(
+          /(<img\b[^>]*?\bsrc\s*=\s*")([^"]+)(")/gi,
+          (full, pre, src, post) => {
+            if (!src.startsWith(`${normalizedBaseUrl}/`)) return full;
+            try {
+              const parsed = new URL(src);
+              const decodedPathname = decodeURIComponent(parsed.pathname);
+              const localFile = path.join(
+                staticDir,
+                decodedPathname.replace(/^\/+/, "")
+              );
+              if (fs.existsSync(localFile) && fs.statSync(localFile).isFile()) {
+                return `${pre}${server.url}${parsed.pathname}${post}`;
+              }
+            } catch {
+              // 忽略非法 URL，保留原地址
+            }
+            return full;
+          }
+        );
+      }
+
+      await page.setContent(
+        `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #table-stage {
+    width: 1080px;
+    padding: 12px;
+    background: #ffffff;
+  }
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  th, td {
+    text-align: center;
+    vertical-align: middle;
+    border-right: 1px solid #e5e7eb;
+    word-break: break-word;
+  }
+  th:last-child, td:last-child {
+    border-right: none;
+  }
+  thead th {
+    background: #f7f8fa;
+    color: #1f2937;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  thead th a {
+    color: #1f2937;
+    text-decoration: none;
+  }
+  tbody td {
+    padding: 10px 12px;
+    color: #4b5563;
+    font-size: 14px;
+    line-height: 1.55;
+    border-bottom: 1px solid #f0f1f3;
+  }
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+  tbody td img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body><div id="table-stage">${renderHtml}</div></body>
+</html>`,
+        { waitUntil: "networkidle" }
+      );
+
+      await page.evaluate(async () => {
+        if (document.fonts) await document.fonts.ready;
+        const imgs = Array.from(document.querySelectorAll("#table-stage img"));
+        await Promise.all(
+          imgs.map((img) => {
+            if (img.complete) return Promise.resolve();
+            return new Promise((resolve) => {
+              img.addEventListener("load", resolve, { once: true });
+              img.addEventListener("error", resolve, { once: true });
+            });
+          })
+        );
+      });
+      await page.waitForTimeout(80);
+
+      const stage = page.locator("#table-stage");
+      const box = await stage.boundingBox();
+      if (!box || box.width < 10 || box.height < 10) continue;
+
+      const buffer = await stage.screenshot({
+        type: "jpeg",
+        quality: 92,
+      });
+      results.set(item.key, {
+        key: item.key,
+        name: item.name,
+        buffer,
+        width: Math.round(box.width),
+        height: Math.round(box.height),
+      });
+    }
+  } finally {
+    await context.close();
+    if (server) await server.close();
+  }
+
+  return results;
+}
+
+/**
+ * 统一入口：启动一次本地 Chrome，同时完成所有交互组件、SVG 图片和知乎含图表格的高清截图。
  */
 async function captureAllMedia(options) {
-  const { components = [], svgItems = [] } = options;
-  if (components.length === 0 && svgItems.length === 0) {
-    return { componentCaptures: new Map(), svgCaptures: new Map() };
+  const { components = [], svgItems = [], imageTables = [] } = options;
+  if (components.length === 0 && svgItems.length === 0 && imageTables.length === 0) {
+    return {
+      componentCaptures: new Map(),
+      svgCaptures: new Map(),
+      imageTableCaptures: new Map(),
+    };
   }
 
   const executablePath = findChromeExecutable();
@@ -391,8 +563,12 @@ async function captureAllMedia(options) {
         : new Map();
     const svgCaptures =
       svgItems.length > 0 ? await captureSvgImages(browser, options) : new Map();
+    const imageTableCaptures =
+      imageTables.length > 0
+        ? await captureImageTables(browser, options)
+        : new Map();
 
-    return { componentCaptures, svgCaptures };
+    return { componentCaptures, svgCaptures, imageTableCaptures };
   } finally {
     await browser.close();
   }

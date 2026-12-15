@@ -77,21 +77,65 @@ function extractSvgCandidates(content, ctx) {
 }
 
 /**
+ * 从知乎 HTML 中提取包含图片的 <table>，用于自动渲染为高清左右并排合成图
+ * （知乎编辑器的原生表格不支持放图片，且不支持 CSS 多栏并排）。
+ */
+function extractZhihuImageTables(content) {
+  const items = [];
+  const seen = new Set();
+  const tableRegex = /<table\b[^>]*>[\s\S]*?<\/table>/gi;
+
+  for (const m of content.matchAll(tableRegex)) {
+    const tableHtml = m[0];
+    if (!/<img\b/i.test(tableHtml)) continue;
+    if (seen.has(tableHtml)) continue;
+    seen.add(tableHtml);
+
+    // 提取表格内的超链接，合成图下方补充可点击链接
+    const links = [];
+    const seenHref = new Set();
+    for (const am of tableHtml.matchAll(
+      /<a\b[^>]*\bhref\s*=\s*"([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi
+    )) {
+      const href = am[1];
+      const text = am[2].replace(/<[^>]+>/g, "").trim();
+      if (!href || !text || seenHref.has(href)) continue;
+      seenHref.add(href);
+      links.push({ href, text });
+    }
+
+    items.push({
+      key: tableHtml,
+      name: `table-${items.length + 1}`,
+      html: tableHtml,
+      links,
+      ext: "jpg",
+    });
+  }
+  return items;
+}
+
+/**
  * 自动截图 -> TinyPNG 压缩 -> 腾讯云 COS 图床上传完整流水线。
- * 按截图原始 PNG 的 SHA-256 做本地缓存，避免重复消耗 TinyPNG 额度与重复上传。
+ * 按截图原始图片的 SHA-256 做本地缓存，避免重复消耗 TinyPNG 额度与重复上传。
  */
 async function processCapturedMedia(content, ctx, options = {}) {
   const format = options.format || "html";
   const captureComponents = options.captureComponents !== false;
   const captureSvg = options.captureSvg !== false;
+  const captureImageTables =
+    format === "zhihu-html" && options.captureImageTables !== false;
   const enableCompress = options.compress !== false;
   const enableUpload = options.upload !== false;
   const refreshCache = Boolean(options.refreshCache);
 
   const components = captureComponents ? ctx.pendingComponents || [] : [];
   const svgItems = captureSvg ? extractSvgCandidates(content, ctx) : [];
+  const imageTables = captureImageTables
+    ? extractZhihuImageTables(content)
+    : [];
 
-  if (components.length === 0 && svgItems.length === 0) {
+  if (components.length === 0 && svgItems.length === 0 && imageTables.length === 0) {
     return {
       html: content,
       content,
@@ -103,14 +147,18 @@ async function processCapturedMedia(content, ctx, options = {}) {
   const assetsOutDir = path.resolve(__dirname, "..", "output", "assets");
   fs.mkdirSync(assetsOutDir, { recursive: true });
 
-  const { componentCaptures, svgCaptures } = await captureAllMedia({
-    buildDir: ctx.buildDir,
-    pagePath: ctx.route.pagePath,
-    components,
-    svgItems,
-    scale: options.scale || 2,
-    referer: `${ctx.baseUrl}/`,
-  });
+  const { componentCaptures, svgCaptures, imageTableCaptures } =
+    await captureAllMedia({
+      buildDir: ctx.buildDir,
+      staticDir: ctx.staticDir,
+      baseUrl: ctx.baseUrl,
+      pagePath: ctx.route.pagePath,
+      components,
+      svgItems,
+      imageTables,
+      scale: options.scale || 2,
+      referer: `${ctx.baseUrl}/`,
+    });
 
   const slug = sanitizeSlug(
     (ctx.route.pagePath || "").replace(/^\/+/, "").replace(/\//g, "-")
@@ -153,6 +201,24 @@ async function processCapturedMedia(content, ctx, options = {}) {
     });
   }
 
+  for (const tbl of imageTables) {
+    const cap = imageTableCaptures.get(tbl.key);
+    if (!cap) {
+      ctx.warnings.push(`未能自动合成知乎含图表格 ${tbl.name}，保留原表格`);
+      continue;
+    }
+    itemsToProcess.push({
+      kind: "image-table",
+      key: tbl.key,
+      name: tbl.name,
+      links: tbl.links || [],
+      ext: tbl.ext || "jpg",
+      buffer: cap.buffer,
+      width: cap.width,
+      height: cap.height,
+    });
+  }
+
   if (itemsToProcess.length === 0) {
     return { html: content, content, captured: [], tinyPngSummary: null };
   }
@@ -172,7 +238,8 @@ async function processCapturedMedia(content, ctx, options = {}) {
   for (const item of itemsToProcess) {
     const rawHash = sha256Buffer(item.buffer);
     const shortHash = rawHash.slice(0, 8);
-    const fileName = `${slug}-${sanitizeSlug(item.name)}-${shortHash}.png`;
+    const ext = item.ext || "png";
+    const fileName = `${slug}-${sanitizeSlug(item.name)}-${shortHash}.${ext}`;
     const localPath = path.join(assetsOutDir, fileName);
     const cached = !refreshCache ? cache[rawHash] : null;
 
@@ -239,7 +306,8 @@ async function processCapturedMedia(content, ctx, options = {}) {
       alreadyCompressed: false,
     };
     itemRecords.push(rec);
-    if (enableCompress) {
+    // 含图表格已以高质量 JPEG 渲染，跳过 TinyPNG 避免无谓消耗免费额度
+    if (enableCompress && item.kind !== "image-table") {
       filesNeedingTinyPng.push(rec);
     }
   }
@@ -321,6 +389,15 @@ async function processCapturedMedia(content, ctx, options = {}) {
         );
       } else if (rec.kind === "svg") {
         outContent = outContent.split(`src="${rec.key}"`).join(`src="${finalSrc}"`);
+      } else if (rec.kind === "image-table") {
+        let replacement = `<figure><img src="${finalSrc}" /></figure>`;
+        if (rec.links && rec.links.length > 0) {
+          const linkHtml = rec.links
+            .map((l) => `<a href="${l.href}">${l.text}</a>`)
+            .join(" · ");
+          replacement += `\n<p>🔗 ${linkHtml}</p>`;
+        }
+        outContent = outContent.split(rec.key).join(replacement);
       }
     } else {
       if (rec.kind === "component") {
@@ -332,6 +409,15 @@ async function processCapturedMedia(content, ctx, options = {}) {
         outContent = outContent.replace(placeholderRe, replacement);
       } else if (rec.kind === "svg") {
         outContent = outContent.split(`src="${rec.key}"`).join(`src="${finalSrc}"`);
+      } else if (rec.kind === "image-table") {
+        let replacement = `<figure><img src="${finalSrc}" /></figure>`;
+        if (rec.links && rec.links.length > 0) {
+          const linkHtml = rec.links
+            .map((l) => `<a href="${l.href}">${l.text}</a>`)
+            .join(" · ");
+          replacement += `\n<p>🔗 ${linkHtml}</p>`;
+        }
+        outContent = outContent.split(rec.key).join(replacement);
       }
     }
   }

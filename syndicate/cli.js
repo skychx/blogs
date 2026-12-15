@@ -157,7 +157,12 @@ function printMediaAndLinks(result) {
         item.originalBytes > 0
           ? Math.round((1 - item.finalBytes / item.originalBytes) * 100)
           : 0;
-      const tag = item.kind === "component" ? "组件" : "SVG";
+      const tag =
+        item.kind === "component"
+          ? "组件"
+          : item.kind === "image-table"
+            ? "表格"
+            : "SVG";
       const cacheNote = item.cacheHit ? " [缓存命中]" : "";
       const targetNote = item.cosUrl
         ? ` -> ${item.cosUrl}`
