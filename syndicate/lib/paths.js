@@ -294,6 +294,45 @@ function resolveLinkUrl(rawUrl, ctx) {
   return url;
 }
 
+/**
+ * 解析 YouTube 嵌入或观看链接，返回 { videoId, watchUrl }；非 YouTube 返回 null。
+ */
+function parseYouTubeUrl(rawUrl) {
+  if (!rawUrl) return null;
+  const cleaned = String(rawUrl).replace(/&amp;/g, "&").trim();
+  let parsed;
+  try {
+    parsed = new URL(cleaned.startsWith("//") ? `https:${cleaned}` : cleaned);
+  } catch {
+    return null;
+  }
+  const host = parsed.hostname.replace(/^www\./i, "").toLowerCase();
+  let videoId = null;
+  if (host === "youtu.be") {
+    videoId = parsed.pathname.replace(/^\/+/, "").split("/")[0];
+  } else if (
+    host === "youtube.com" ||
+    host === "m.youtube.com" ||
+    host === "youtube-nocookie.com"
+  ) {
+    if (parsed.pathname.startsWith("/embed/")) {
+      videoId = parsed.pathname.slice("/embed/".length).split("/")[0];
+    } else if (parsed.pathname.startsWith("/shorts/")) {
+      videoId = parsed.pathname.slice("/shorts/".length).split("/")[0];
+    } else if (parsed.pathname === "/watch") {
+      videoId = parsed.searchParams.get("v");
+    }
+  }
+  if (!videoId || !/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return null;
+  const start = parsed.searchParams.get("start") || parsed.searchParams.get("t");
+  const startSec = start ? String(start).replace(/s$/i, "") : "";
+  const watchUrl =
+    startSec && /^\d+$/.test(startSec)
+      ? `https://www.youtube.com/watch?v=${videoId}&t=${startSec}s`
+      : `https://www.youtube.com/watch?v=${videoId}`;
+  return { videoId, watchUrl };
+}
+
 module.exports = {
   DEFAULT_BASE_URL,
   HERO_CDN_PREFIX,
@@ -303,4 +342,5 @@ module.exports = {
   resolveLinkUrl,
   isWeChatUrl,
   stripAngleBrackets,
+  parseYouTubeUrl,
 };

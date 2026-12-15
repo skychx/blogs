@@ -134,8 +134,14 @@ async function processCapturedMedia(content, ctx, options = {}) {
   const imageTables = captureImageTables
     ? extractZhihuImageTables(content)
     : [];
+  const videoItems = options.captureVideos !== false ? ctx.pendingVideos || [] : [];
 
-  if (components.length === 0 && svgItems.length === 0 && imageTables.length === 0) {
+  if (
+    components.length === 0 &&
+    svgItems.length === 0 &&
+    imageTables.length === 0 &&
+    videoItems.length === 0
+  ) {
     return {
       html: content,
       content,
@@ -147,7 +153,7 @@ async function processCapturedMedia(content, ctx, options = {}) {
   const assetsOutDir = path.resolve(__dirname, "..", "output", "assets");
   fs.mkdirSync(assetsOutDir, { recursive: true });
 
-  const { componentCaptures, svgCaptures, imageTableCaptures } =
+  const { componentCaptures, svgCaptures, imageTableCaptures, videoCaptures } =
     await captureAllMedia({
       buildDir: ctx.buildDir,
       staticDir: ctx.staticDir,
@@ -156,6 +162,7 @@ async function processCapturedMedia(content, ctx, options = {}) {
       components,
       svgItems,
       imageTables,
+      videoItems,
       scale: options.scale || 2,
       referer: `${ctx.baseUrl}/`,
     });
@@ -213,6 +220,27 @@ async function processCapturedMedia(content, ctx, options = {}) {
       name: tbl.name,
       links: tbl.links || [],
       ext: tbl.ext || "jpg",
+      buffer: cap.buffer,
+      width: cap.width,
+      height: cap.height,
+    });
+  }
+
+  for (const vid of videoItems) {
+    const cap = videoCaptures.get(vid.id);
+    if (!cap) {
+      ctx.warnings.push(`未能抓取视频封面 ${vid.watchUrl}，保留原始提示`);
+      continue;
+    }
+    itemsToProcess.push({
+      kind: "video-cover",
+      id: vid.id,
+      name: cap.name,
+      title: cap.title || "",
+      author: cap.author || "",
+      watchUrl: vid.watchUrl,
+      fnIndex: vid.fnIndex,
+      ext: "jpg",
       buffer: cap.buffer,
       width: cap.width,
       height: cap.height,
@@ -306,8 +334,12 @@ async function processCapturedMedia(content, ctx, options = {}) {
       alreadyCompressed: false,
     };
     itemRecords.push(rec);
-    // 含图表格已以高质量 JPEG 渲染，跳过 TinyPNG 避免无谓消耗免费额度
-    if (enableCompress && item.kind !== "image-table") {
+    // 含图表格与视频封面已以高质量 JPEG 渲染，跳过 TinyPNG 避免无谓消耗免费额度
+    if (
+      enableCompress &&
+      item.kind !== "image-table" &&
+      item.kind !== "video-cover"
+    ) {
       filesNeedingTinyPng.push(rec);
     }
   }
@@ -398,6 +430,14 @@ async function processCapturedMedia(content, ctx, options = {}) {
           replacement += `\n<p>🔗 ${linkHtml}</p>`;
         }
         outContent = outContent.split(rec.key).join(replacement);
+      } else if (rec.kind === "video-cover") {
+        const videoPlaceholderRe = new RegExp(
+          `<blockquote\\b[^>]*\\bdata-wx-video-id="${escapeRegex(rec.id)}"[^>]*>[\\s\\S]*?<\\/blockquote>`,
+          "i"
+        );
+        const label = rec.title ? rec.title : "点击观看";
+        const replacement = `<figure><img src="${finalSrc}" /></figure>\n<p>🎬 YouTube 视频：<a href="${rec.watchUrl}">${label}</a></p>`;
+        outContent = outContent.replace(videoPlaceholderRe, replacement);
       }
     } else {
       if (rec.kind === "component") {
@@ -409,15 +449,18 @@ async function processCapturedMedia(content, ctx, options = {}) {
         outContent = outContent.replace(placeholderRe, replacement);
       } else if (rec.kind === "svg") {
         outContent = outContent.split(`src="${rec.key}"`).join(`src="${finalSrc}"`);
-      } else if (rec.kind === "image-table") {
-        let replacement = `<figure><img src="${finalSrc}" /></figure>`;
-        if (rec.links && rec.links.length > 0) {
-          const linkHtml = rec.links
-            .map((l) => `<a href="${l.href}">${l.text}</a>`)
-            .join(" · ");
-          replacement += `\n<p>🔗 ${linkHtml}</p>`;
-        }
-        outContent = outContent.split(rec.key).join(replacement);
+      } else if (rec.kind === "video-cover") {
+        const videoPlaceholderRe = new RegExp(
+          `<section\\b[^>]*\\bdata-wx-video-id="${escapeRegex(rec.id)}"[^>]*>[\\s\\S]*?<\\/section>`,
+          "i"
+        );
+        const captionText = rec.title
+          ? `🎬 ${rec.title}${rec.fnIndex ? `（YouTube 视频，见文末 [${rec.fnIndex}]）` : ""}`
+          : `🎬 YouTube 视频${rec.fnIndex ? `（见文末 [${rec.fnIndex}]）` : ""}`;
+        const captionStyle =
+          "margin-top: 6px; font-size: 13px; color: #888888; text-align: center; line-height: 1.5;";
+        const replacement = `<figure style="${figureStyle}"><img src="${finalSrc}" alt="${rec.title || rec.name}" style="${imgStyle}" /><figcaption style="${captionStyle}">${captionText}</figcaption></figure>`;
+        outContent = outContent.replace(videoPlaceholderRe, replacement);
       }
     }
   }

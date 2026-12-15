@@ -5,7 +5,12 @@ const mdContainer = require("markdown-it-container");
 const hljs = require("highlight.js");
 const juiceModule = require("juice");
 const juice = juiceModule.default || juiceModule;
-const { resolveImageUrl, resolveLinkUrl, isWeChatUrl } = require("./paths");
+const {
+  resolveImageUrl,
+  resolveLinkUrl,
+  isWeChatUrl,
+  parseYouTubeUrl,
+} = require("./paths");
 
 const THEME_CSS_PATH = path.join(__dirname, "..", "theme.css");
 let cachedThemeCss = null;
@@ -531,6 +536,21 @@ function postProcessRawHtml(html, ctx) {
       const label = tag === "video" ? "视频内容" : "嵌入内容";
       if (srcMatch) {
         const rawSrc = srcMatch[1] || srcMatch[2];
+        const yt = parseYouTubeUrl(rawSrc);
+        if (yt) {
+          const fnIndex = registerFootnote(yt.watchUrl, "YouTube 视频", ctx);
+          const videoKey = `yt-${yt.videoId}-${(ctx.pendingVideos || []).length + 1}`;
+          if (ctx.pendingVideos) {
+            ctx.pendingVideos.push({
+              id: videoKey,
+              provider: "youtube",
+              videoId: yt.videoId,
+              watchUrl: yt.watchUrl,
+              fnIndex,
+            });
+          }
+          return `<section class="wx-placeholder" data-wx-video-id="${videoKey}">🎬 YouTube 视频：<span class="footnote-word">YouTube 视频</span><sup class="footnote-ref">[${fnIndex}]</sup>（请查看文末参考资料或替换为微信视频）</section>`;
+        }
         const resolved = resolveLinkUrl(rawSrc, ctx);
         const fnIndex = registerFootnote(resolved, label, ctx);
         return `<section class="wx-placeholder">🎬 ${label}：<span class="footnote-word">${label}</span><sup class="footnote-ref">[${fnIndex}]</sup>（请查看文末参考资料或替换为微信视频）</section>`;

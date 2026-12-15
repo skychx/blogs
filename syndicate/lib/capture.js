@@ -530,15 +530,248 @@ async function captureImageTables(browser, options) {
 }
 
 /**
- * 统一入口：启动一次本地 Chrome，同时完成所有交互组件、SVG 图片和知乎含图表格的高清截图。
+ * 抓取 YouTube 等嵌入视频的高清封面图与标题，在无头 Chrome 中渲染带播放按钮与标题的视频预览卡片（JPEG）。
+ */
+async function captureVideoCovers(browser, options) {
+  const { videoItems = [], scale = 2 } = options;
+  if (!videoItems || videoItems.length === 0) return new Map();
+
+  const escapeCardText = (s) =>
+    String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const fetchWithTimeout = async (url, timeoutMs = 8000) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const results = new Map();
+  const context = await browser.newContext({
+    viewport: { width: 960, height: 600 },
+    deviceScaleFactor: scale,
+  });
+
+  try {
+    const page = await context.newPage();
+
+    for (const item of videoItems) {
+      if (item.provider !== "youtube" || !item.videoId) continue;
+
+      // 1. 拉取封面图（优先 1280x720 maxresdefault，回退 hqdefault）
+      let coverBuf = null;
+      const thumbCandidates = [
+        `https://i.ytimg.com/vi/${item.videoId}/maxresdefault.jpg`,
+        `https://i.ytimg.com/vi/${item.videoId}/sddefault.jpg`,
+        `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`,
+      ];
+      for (const thumbUrl of thumbCandidates) {
+        try {
+          const resp = await fetchWithTimeout(thumbUrl, 8000);
+          if (resp.ok) {
+            const arr = await resp.arrayBuffer();
+            if (arr.byteLength > 2000) {
+              coverBuf = Buffer.from(arr);
+              break;
+            }
+          }
+        } catch {
+          // 尝试下一个候选清晰度
+        }
+      }
+      if (!coverBuf) continue;
+
+      // 2. 可选拉取 oEmbed 标题与作者
+      let title = "";
+      let author = "";
+      try {
+        const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(
+          `https://www.youtube.com/watch?v=${item.videoId}`
+        )}&format=json`;
+        const resp = await fetchWithTimeout(oembedUrl, 5000);
+        if (resp.ok) {
+          const meta = await resp.json();
+          title = String(meta.title || "").trim();
+          author = String(meta.author_name || "").trim();
+        }
+      } catch {
+        // 元数据拉取失败不影响封面生成
+      }
+
+      const dataUrl = `data:image/jpeg;base64,${coverBuf.toString("base64")}`;
+      const captionBlock = title
+        ? `<div class="overlay">
+             <div class="meta">
+               <div class="title">${escapeCardText(title)}</div>
+               ${author ? `<div class="author">${escapeCardText(author)}</div>` : ""}
+             </div>
+             <div class="badge">YouTube</div>
+           </div>`
+        : `<div class="overlay overlay-minimal">
+             <div class="badge">YouTube</div>
+           </div>`;
+
+      await page.setContent(
+        `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #000000;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #video-card {
+    position: relative;
+    width: 800px;
+    height: 450px;
+    overflow: hidden;
+    background: #111827;
+  }
+  #video-card img.cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .play-btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 76px;
+    height: 54px;
+    border-radius: 14px;
+    background: rgba(255, 0, 0, 0.9);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .play-btn::after {
+    content: "";
+    display: block;
+    margin-left: 5px;
+    border-style: solid;
+    border-width: 12px 0 12px 21px;
+    border-color: transparent transparent transparent #ffffff;
+  }
+  .overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 36px 22px 16px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0) 100%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .overlay-minimal {
+    justify-content: flex-end;
+  }
+  .meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .title {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .author {
+    margin-top: 3px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .badge {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+  <div id="video-card">
+    <img class="cover" src="${dataUrl}" />
+    <div class="play-btn"></div>
+    ${captionBlock}
+  </div>
+</body>
+</html>`,
+        { waitUntil: "load" }
+      );
+
+      await page.evaluate(() => document.fonts && document.fonts.ready);
+      await page.waitForTimeout(60);
+
+      const card = page.locator("#video-card");
+      const box = await card.boundingBox();
+      if (!box) continue;
+
+      const buffer = await card.screenshot({ type: "jpeg", quality: 90 });
+      results.set(item.id, {
+        id: item.id,
+        name: `youtube-${item.videoId}`,
+        title,
+        author,
+        buffer,
+        width: Math.round(box.width),
+        height: Math.round(box.height),
+      });
+    }
+  } finally {
+    await context.close();
+  }
+
+  return results;
+}
+
+/**
+ * 统一入口：启动一次本地 Chrome，同时完成所有交互组件、SVG 图片、知乎含图表格和视频封面的高清截图。
  */
 async function captureAllMedia(options) {
-  const { components = [], svgItems = [], imageTables = [] } = options;
-  if (components.length === 0 && svgItems.length === 0 && imageTables.length === 0) {
+  const {
+    components = [],
+    svgItems = [],
+    imageTables = [],
+    videoItems = [],
+  } = options;
+  if (
+    components.length === 0 &&
+    svgItems.length === 0 &&
+    imageTables.length === 0 &&
+    videoItems.length === 0
+  ) {
     return {
       componentCaptures: new Map(),
       svgCaptures: new Map(),
       imageTableCaptures: new Map(),
+      videoCaptures: new Map(),
     };
   }
 
@@ -567,8 +800,17 @@ async function captureAllMedia(options) {
       imageTables.length > 0
         ? await captureImageTables(browser, options)
         : new Map();
+    const videoCaptures =
+      videoItems.length > 0
+        ? await captureVideoCovers(browser, options)
+        : new Map();
 
-    return { componentCaptures, svgCaptures, imageTableCaptures };
+    return {
+      componentCaptures,
+      svgCaptures,
+      imageTableCaptures,
+      videoCaptures,
+    };
   } finally {
     await browser.close();
   }

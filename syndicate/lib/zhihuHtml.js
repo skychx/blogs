@@ -1,6 +1,6 @@
 const MarkdownIt = require("markdown-it");
 const mdContainer = require("markdown-it-container");
-const { resolveImageUrl, resolveLinkUrl } = require("./paths");
+const { resolveImageUrl, resolveLinkUrl, parseYouTubeUrl } = require("./paths");
 const { escapeHtml } = require("./converter");
 
 const ADMONITION_META = {
@@ -137,7 +137,7 @@ function detectMinHeadingLevelFromTokens(tokens) {
  * 避免知乎 draft-convert 的 htmlToBlock 遇到 <p> 时把内容拆成 unstyled 逃出引用块。
  */
 function flattenBlockquotesForZhihu(html) {
-  return html.replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, (_, inner) => {
+  return html.replace(/<blockquote\b([^>]*)>([\s\S]*?)<\/blockquote>/gi, (_, attrs, inner) => {
     let body = inner.trim();
     // 先将所有完整 <p>...</p> 拆为内容 + <br>，避免残余未闭合 <p>
     body = body.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, "$1<br>");
@@ -145,7 +145,9 @@ function flattenBlockquotesForZhihu(html) {
     body = body.replace(/\s*<br\s*\/?>\s*/gi, "<br>");
     body = body.replace(/(?:<br>){3,}/gi, "<br><br>");
     body = body.replace(/^(?:<br>)+|(?:<br>)+$/gi, "");
-    return `<blockquote>${body}</blockquote>`;
+    const vidMatch = String(attrs || "").match(/\bdata-wx-video-id="[^"]+"/i);
+    const openTag = vidMatch ? `<blockquote ${vidMatch[0]}>` : "<blockquote>";
+    return `${openTag}${body}</blockquote>`;
   });
 }
 
@@ -205,7 +207,7 @@ function postProcessZhihuHtml(html, ctx) {
     }
   );
 
-  // 5. <iframe> / <video> -> 引用链接提示
+  // 5. <iframe> / <video> -> 引用链接提示（YouTube 嵌入记录到 pendingVideos 以便自动抓封面）
   out = out.replace(
     /<(iframe|video)\b([^>]*)>[\s\S]*?<\/\1>|<(iframe|video)\b([^>]*)\/>/gi,
     (_, tag1, attrs1, tag2, attrs2) => {
@@ -214,7 +216,21 @@ function postProcessZhihuHtml(html, ctx) {
       const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
       const label = tag === "video" ? "视频内容" : "嵌入内容";
       if (srcMatch) {
-        const resolved = resolveLinkUrl(srcMatch[1] || srcMatch[2], ctx);
+        const rawSrc = srcMatch[1] || srcMatch[2];
+        const yt = parseYouTubeUrl(rawSrc);
+        if (yt) {
+          const videoKey = `yt-${yt.videoId}-${(ctx.pendingVideos || []).length + 1}`;
+          if (ctx.pendingVideos) {
+            ctx.pendingVideos.push({
+              id: videoKey,
+              provider: "youtube",
+              videoId: yt.videoId,
+              watchUrl: yt.watchUrl,
+            });
+          }
+          return `<blockquote data-wx-video-id="${videoKey}">🎬 YouTube 视频：<a href="${escapeHtml(yt.watchUrl)}">点击观看</a></blockquote>`;
+        }
+        const resolved = resolveLinkUrl(rawSrc, ctx);
         return `<blockquote>🎬 ${label}：<a href="${escapeHtml(resolved)}">点击查看</a></blockquote>`;
       }
       return `<blockquote>🎬 ${label}（知乎不支持直接嵌入 ${tag}）</blockquote>`;
@@ -389,10 +405,15 @@ function renderMarkdownToZhihuHtml(markdown, ctx) {
  * 将残留的组件占位块转为知乎引用块（未开启自动截图或截图失败时）。
  */
 function finalizeZhihuHtmlPlaceholders(html) {
-  return html.replace(
-    /<section\b[^>]*\bdata-wx-component-id="[^"]+"[^>]*>([\s\S]*?)<\/section>/gi,
-    (_, inner) => `<blockquote>${inner.trim()}</blockquote>`
-  );
+  return html
+    .replace(
+      /<section\b[^>]*\bdata-wx-component-id="[^"]+"[^>]*>([\s\S]*?)<\/section>/gi,
+      (_, inner) => `<blockquote>${inner.trim()}</blockquote>`
+    )
+    .replace(
+      /<blockquote\b[^>]*\bdata-wx-video-id="[^"]+"[^>]*>([\s\S]*?)<\/blockquote>/gi,
+      (_, inner) => `<blockquote>${inner.trim()}</blockquote>`
+    );
 }
 
 module.exports = {

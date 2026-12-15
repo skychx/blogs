@@ -162,7 +162,9 @@ function printMediaAndLinks(result) {
           ? "组件"
           : item.kind === "image-table"
             ? "表格"
-            : "SVG";
+            : item.kind === "video-cover"
+              ? "视频封面"
+              : "SVG";
       const cacheNote = item.cacheHit ? " [缓存命中]" : "";
       const targetNote = item.cosUrl
         ? ` -> ${item.cosUrl}`

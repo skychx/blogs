@@ -54,6 +54,7 @@ function buildConvertContext(inputFilePath, options = {}) {
     captureEnabled: Boolean(options.capture),
     themeCss: options.themeCss,
     pendingComponents: [],
+    pendingVideos: [],
     footnotes: [],
     footnotesByUrl: new Map(),
     warnings: [],
