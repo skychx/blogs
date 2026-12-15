@@ -1,89 +1,89 @@
 ---
 slug: what-can-cdp-do-in-browser-use
-title: 🦾 [Automation] Possibilities and Limitations：Browser Control Boundaries from a CDP Perspective
+title: "🦾 [Browser-Use] What CDP Can and Can't Do: Browser Control Boundaries"
 authors: skychx
-description: CDP has capability boundaries. Understanding what it excels at and what it doesn't is crucial for overall architectural design and future evolution.
-tags: [CDP, AI Agent, Chrome DevTools]
+description: CDP has clear capability boundaries — knowing what it's good at and where it stops matters a lot for architecture design.
+tags: [CDP, Browser-Use, AI Agent, Chrome DevTools]
 ---
 
 import { HeroImage } from '@site/src/components/heroImage';
 
 <HeroImage name="cdp-browser-use-hero.jpg" w={1920} h={744} />
 
-If we consider all human operations on a computer as the universal set, then the operational scope of Computer, Browser, CDP, and puppeteer can be categorized as follows:
+If you think of everything a human can do on a computer as the universal set, then the scopes of Computer, Browser, CDP, and Puppeteer nest like this:
 
-- **Computer**: The universal set of all operations
-- **Browser**: App-level permissions. Browser restricts many capabilities for security, such as direct access to local files
-- **CDP**: Focused on debugging capabilities. Non-debugging information of the browser (such as bookmarked web pages) cannot be accessed
-- **puppeteer**: Built on top of CDP, but doesn't utilize all CDP APIs, so its capabilities are a subset of CDP
+- **Computer**: the full set of everything you can do on a machine.
+- **Browser**: app-level permissions — browsers lock down a lot of capabilities for security (like reading arbitrary local files).
+- **CDP**: built for debugging — non-debugging browser features (like bookmarks) are off-limits.
+- **Puppeteer**: built on top of CDP, but doesn't wrap every CDP API, so its surface is a subset of CDP.
 
-In Browser-Use scenarios, unlike VNC which is a more general screen casting solution, CDP has capability boundaries. Therefore, understanding its strengths and limitations is significant for overall architectural design and future evolution direction.
+In Browser-Use, unlike a generic screen-streaming setup like VNC, CDP has real capability boundaries. Knowing what it handles well and where it hits a wall makes a big difference for architecture design and future planning.
 
 {/* truncate */}
 
-Below is primarily from a browser perspective, listing what CDP (puppeteer) can accomplish. Support difficulty is classified as follows:
+Below is a practical breakdown from the browser's perspective of what CDP (and Puppeteer) can actually do, grouped by support level:
 
-- **Direct Support**: pptr has ready-made APIs available
-- **Indirect Support**: Requires combining multiple pptr APIs/CDP APIs to implement related functionality
-- **Cannot Support**: Things CDP is completely incapable of doing
+- **Direct**: Puppeteer exposes a ready-to-use API.
+- **Indirect**: doable, but requires stitching together multiple Puppeteer/CDP calls.
+- **Not Supported**: completely outside what CDP can touch.
 
 <br/>
 
-## I. Browser Functions
+## I. Browser-Level Features
 
-This mainly refers to global browser-level functions, including tabs management, page navigation, etc.
+Global browser features like tab management and navigation.
 
 ### Tabs
 
-- **Necessity**: High
-- **Support Level**: Indirect Support
+- **Priority**: High
+- **Support**: Indirect
 - **pptr API**: [Browser.newPage()](https://pptr.dev/api/puppeteer.browser.newpage), [Browser.pages()](https://pptr.dev/api/puppeteer.browser.pages), [Page.bringToFront()](https://pptr.dev/api/puppeteer.page.bringtofront), [Page.close()](https://pptr.dev/api/puppeteer.page.close)
 
-Tabs (tag pages) are a very important feature. CDP's tabs-related APIs are quite weak, and puppeteer hasn't provided related abstraction and encapsulation. This means implementing the 4 basic tab functions of "create/update/switch/close" requires combining multiple CDP APIs indirectly.
+Tabs are essential, yet CDP's tab APIs are surprisingly thin, and Puppeteer doesn't add much abstraction on top. So even the four basics — create, update, switch, close — require combining multiple CDP calls.
 
 ![tabs](https://image-1255652541.file.myqcloud.com/uPic/0-cdp-do-tabs.png)
 <br/>
 
-There's also an issue: if Tabs are dragged to change their display order, CDP cannot perceive these changes. For example, the tabs in the image above have been dragged, but CDP directly gets the order as: "History, Baidu, Today's Headlines". However, this issue can be ignored.
+One minor quirk: if someone drags tabs around to reorder them, CDP has no idea. In the screenshot above, the tabs were reordered manually, yet CDP still reports the original order (`History, Baidu, Toutiao`). In practice, this is easy enough to ignore.
 
 <br/>
 
-### Navigate
+### Navigation
 
-- **Necessity**: High
-- **Support Level**: Direct Support
+- **Priority**: High
+- **Support**: Direct
 - **pptr API**: [Page.goBack()](https://pptr.dev/api/puppeteer.page.goback), [Page.goForward()](https://pptr.dev/api/puppeteer.page.goforward), [Page.reload()](https://pptr.dev/api/puppeteer.page.reload), [Page.goto()](https://pptr.dev/api/puppeteer.page.goto)
 
 ![navigate](https://image-1255652541.file.myqcloud.com/uPic/1-cdp-do-navigate.png)
-Navigate mainly refers to navigation within a Tab, including the 4 most basic functions: back/forward/refresh/goto.
+Basic in-tab navigation: back, forward, refresh, and goto.
 
-Puppeteer has provided good encapsulation based on CDP's [Page.getNavigationHistory](https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-getNavigationHistory) and [Page.navigateToHistoryEntry](https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-navigateToHistoryEntry) APIs, so they can basically be used directly.
+Puppeteer wraps CDP's [Page.getNavigationHistory](https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-getNavigationHistory) and [Page.navigateToHistoryEntry](https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-navigateToHistoryEntry) cleanly, so these work out of the box.
 
-However, it's worth noting that the input box's suggestion records cannot be obtained through CDP:
+One caveat: omnibox autocomplete suggestions aren't accessible through CDP:
 
 ![search](https://image-1255652541.file.myqcloud.com/uPic/2-cdp-do-search.png)
 
 <br/>
 
-### Extensions (Browser Plugins)
+### Extensions
 
-- **Necessity**: Medium
-- **Support Level**: Direct Support
+- **Priority**: Medium
+- **Support**: Direct
 - **pptr API**: [Chrome Extensions](https://pptr.dev/guides/chrome-extensions)
 
-Plugins can be directly injected during browser initialization through pptr APIs. Plugin capability is quite important, for example ad-block can shield some ad DOMs, making web pages cleaner and easier for models to locate.
+You can load extensions right at browser launch via Puppeteer. This is actually pretty useful — e.g., loading an ad-blocker strips noisy ad DOM nodes, leaving a cleaner page for the model to read and target.
 
 <br/>
 
 ### Internal Settings Pages
 
-- **Necessity**: Medium
-- **Support Level**: Direct Support
+- **Priority**: Medium
+- **Support**: Direct
 - **pptr API**: [Page.goto()](https://pptr.dev/api/puppeteer.page.goto)
 
-Internal settings pages are defined here as pages starting with the `chrome://` protocol. For example, `chrome://history/` is the browser's history page. Since these settings pages are all web-based, they can all be captured by CDP. There are many such pages, like `chrome://downloads/`, `chrome://extensions/`, etc.
+By internal settings pages, I mean `chrome://` URLs like `chrome://history/`, `chrome://downloads/`, `chrome://extensions/`, etc. Since they're rendered as web pages, CDP can inspect and control them just fine.
 
-In other words, as long as we know the settings page's URI, we can navigate directly there. This depends on overall requirements and can be supported as needed.
+As long as you know the URI, you can navigate straight to it — easy to support on demand.
 
 | History Page | History Page Screenshot |
 | :---: | :---: |
@@ -93,28 +93,28 @@ In other words, as long as we know the settings page's URI, we can navigate dire
 
 ### Settings Menu
 
-- **Necessity**: Low
-- **Support Level**: Not Supported
+- **Priority**: Low
+- **Support**: Not Supported
 
-CDP cannot perceive it. However, since the entry points for these secondary and tertiary menus are quite deep, active changes are rare. Moreover, they all navigate to built-in web pages starting with `chrome://` protocol. After obtaining the corresponding URIs, we can navigate directly.
+CDP can't see native browser menus at all. That said, these nested menus are rarely needed, and almost everything inside them just opens a `chrome://` page anyway — if you need one, navigate to its URI directly.
 
 ![list](https://image-1255652541.file.myqcloud.com/uPic/5-cdp-do-list.png)
 
 <br/>
 
-### Other App-Level Functions
+### Other App-Level Features
 
-- **Necessity**: Low
-- **Support Level**: Not Supported
+- **Priority**: Low
+- **Support**: Not Supported
 
-Besides the common functions above, there are some relatively obscure App-level functions that won't affect the main web browsing process. For example:
+Beyond the core features, Chrome has plenty of nice-to-have UI features that don't affect actual browsing:
 
-- Login to Google account popup
+- Google account sign-in popups
 - Tab groups
-- Reading mode/Reading list
-- ......
+- Reading mode / Reading list
+- etc.
 
-These are all features that can enhance browsing experience but aren't problematic if missing. In AI scenarios, simpler is always more robust, so there's no need to support these dessert features.
+Nice for humans, irrelevant for agents. In AI systems, simpler is always more reliable — no need to chase these nice-to-have extras.
 
 | Login Popup | Tab Groups |
 | :---: | :---: |
@@ -127,54 +127,54 @@ These are all features that can enhance browsing experience but aren't problemat
 
 ## II. Keyboard Shortcuts
 
-- **Necessity**: High
-- **Support Level**: Indirect Support
+- **Priority**: High
+- **Support**: Indirect
 - **pptr API**: [Keyboard class](https://pptr.dev/api/puppeteer.keyboard)
 
-Keyboard shortcuts are a relatively complex issue.
+Keyboard shortcuts are a surprisingly messy topic.
 
-Major operating systems have developed for decades, and although they use the same keyboard, they've added their own considerations to keyboard shortcuts. Thus, keyboard shortcuts across operating systems are inherently complex. In CDP scenarios, keyboard shortcuts on macOS also require separate adaptation. Let me expand on these two directions below.
+Even though every OS uses the same physical keyboard, decades of divergence mean every platform has its own shortcut quirks — and on top of that, CDP shortcuts on macOS need special workarounds. Let's look at both angles.
 
-### Cross-Platform Perspective
+### Cross-Platform Differences
 
-From a cross-platform perspective, Windows and Linux common shortcuts are relatively unified, but macOS is quite special.
+Windows and Linux share most common shortcuts, while macOS does its own thing.
 
-First, for most common shortcuts (select all/copy/paste, etc.), macOS uses the Command key (i.e., the `Meta` key), while Windows/Linux use Ctrl (i.e., the `Control` key).
+For the everyday editing shortcuts (select all, copy, paste), macOS uses Command (`Meta`), whereas Windows and Linux use Ctrl (`Control`).
 
-Therefore, when the LLM issues a shortcut action command, such as the "select all" shortcut, the engineering end needs to do some fallback: first determine the specific OS of the current runtime environment, then modify the action command to ensure correct execution:
+So when an LLM emits a shortcut action like "select all," your harness needs to check the host OS and translate it before dispatching:
 
 ```JavaScript
 hotkey("ctrl+A") --> isMacOS? --- true ---> keyboard('Meta+KeyA')
-                        └------- false --> keyboard('Control+KeyA')
+                         └------- false --> keyboard('Control+KeyA')
 ```
 
-Besides these common shortcuts, there are actually many situations that need adaptation. For example:
+Beyond the basics, plenty of browser shortcuts differ too:
 
-- View browser history: macOS is `Command+Y`, Linux and Windows are `Ctrl+H`
-- Quit browser: macOS is `Command+Q`, Linux and Windows are `Alt+F`, then press `X` key
-- Navigate to previous page: macOS is `Command+[`, Linux and Windows are `Alt+LeftArrow`
-- ......
-
-<br/>
-
-For related shortcuts, you can refer to the official specifications:
-
-| Platform   | Supported Shortcuts                                                                                                                            |
-| :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS      | https://support.apple.com/zh-cn/102650                                                                                                          |
-| Windows    | https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec                                 |
-| Linux GNOME | https://help.gnome.org/users/gnome-help/stable/shell-keyboard-shortcuts.html.en                                                                 |
-| Chrome     | https://support.google.com/chrome/answer/157179?hl=zh-Hans&co=GENIE.Platform%3DDesktop                                                           |
-
-These are all quite tedious. Besides leaving them to AI to write, the best approach is to provide only basic adaptation, then fix issues as they arise. Otherwise, it's a bottomless pit.
+- History: `Command+Y` on macOS vs `Ctrl+H` on Windows/Linux
+- Quit browser: `Command+Q` on macOS vs `Alt+F`, then `X` on Windows/Linux
+- Back: `Command+[` on macOS vs `Alt+LeftArrow` on Windows/Linux
+- etc.
 
 <br/>
 
-### CDP Perspective
+Official shortcut references if you need them:
 
-Due to permission issues, keyboard instructions sent through CDP are not true system keyboard instructions. It can be simply understood as the scope being limited to within Chrome and Page. Moreover, our **macOS is acting up again**.
+| Platform    | Official Reference                                                                                             |
+| :---------- | :------------------------------------------------------------------------------------------------------------- |
+| macOS       | https://support.apple.com/en-us/102650                                                                         |
+| Windows     | https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec |
+| Linux GNOME | https://help.gnome.org/users/gnome-help/stable/shell-keyboard-shortcuts.html.en                                |
+| Chrome      | https://support.google.com/chrome/answer/157179?co=GENIE.Platform%3DDesktop                                    |
 
-First, let's talk about the most basic "select all" shortcut. On macOS, if you directly send `Meta+KeyA`, you'll find that the select all operation doesn't execute at all.
+Mapping all of these by hand is tedious. Either let AI generate the table or just support the essentials and patch edge cases as you hit them — otherwise it's a bottomless pit.
+
+<br/>
+
+### CDP Quirks
+
+Because of permission boundaries, key events sent via CDP aren't real OS-level keyboard events — their scope stops inside Chrome and the page. And once again, **macOS throws a wrench in the works**.
+
+Take the simplest possible shortcut: Select All. On macOS, sending `Meta+KeyA` straight through Puppeteer does literally nothing:
 
 ```JavaScript
 await page.keyboard.down("Meta");
@@ -183,17 +183,17 @@ await page.keyboard.up("KeyA");
 await page.keyboard.up("Meta"); // not working in macOS
 ```
 
-The specific reason is quite complex. You can refer to [#776](https://github.com/puppeteer/puppeteer/issues/776) and [#1313](https://github.com/puppeteer/puppeteer/issues/1313). The core reason is as follows:
+The underlying reason is gnarly — see [#776](https://github.com/puppeteer/puppeteer/issues/776) and [#1313](https://github.com/puppeteer/puppeteer/issues/1313). Here's the gist:
 
 > The first bug here is that we **don't** send nativeKeyCodes, so no real OSX events get made. When sending the nativeKeyCodes, "a" is keyCode 0 and protocol decides not to send a falsey keyCode. After these are fixed, OSX **doesn't** like to perform keyboard shortcuts unless the application has the foreground. And lastly, if Chromium has the foreground, we send the nativeKeyCode, and protocol processes it, the shortcut gets captured by the address bar **instead of** the page.
 >
 > https://github.com/puppeteer/puppeteer/issues/776#issuecomment-329589760
 
-You can see the response was in 2017. Nearly 10 years later, this problem still exists.
+That comment is from 2017, and nearly a decade later the issue is still around.
 
 <br/>
 
-However, the good news is that for common shortcuts like "select all/copy/paste", CDP has some alternative solutions. CDP's [Input.dispatchKeyEvent](https://chromedevtools.github.io/devtools-protocol/tot/Input/#method-dispatchKeyEvent) for sending keyboard instructions has an additional commands parameter with some [editing commands](https://source.chromium.org/chromium/chromium/src/+/main:third_party/blink/renderer/core/editing/commands/editor_command_names.h) that can trigger related operations. For example, if I want to execute a "select all" operation, I can write it like this:
+Fortunately, for common editing shortcuts (select all, copy, paste), CDP gives us a workaround. [Input.dispatchKeyEvent](https://chromedevtools.github.io/devtools-protocol/tot/Input/#method-dispatchKeyEvent) accepts an extra `commands` parameter backed by Blink's [editor commands](https://source.chromium.org/chromium/chromium/src/+/main:third_party/blink/renderer/core/editing/commands/editor_command_names.h). For example, to trigger "Select All" on macOS:
 
 ```JavaScript
 await page.keyboard.down("KeyA", { commands: ["SelectAll"] });
@@ -202,62 +202,62 @@ await page.keyboard.up("KeyA"); // working in macOS
 
 <br/>
 
-This way, these common editing shortcuts can be supported:
+That covers the core editing shortcuts cleanly:
 
-| Operation | macOS               | Windows/Linux | CDP commands |
-| :---      | :------------------ | :------------ | :----------- |
-| Copy      | Command + C         | Ctrl + C      | Copy         |
-| Paste     | Command + V         | Ctrl + V      | Paste        |
-| Cut       | Command + X         | Ctrl + X      | Cut          |
-| Undo      | Command + Z         | Ctrl + Z      | Undo         |
-| Redo      | Shift + Command + Z | Ctrl + Y      | Redo         |
-| Select All| Command + A         | Ctrl + A      | SelectAll    |
+| Action     | macOS               | Windows/Linux | CDP command |
+| :--------- | :------------------ | :------------ | :---------- |
+| Copy       | Command + C         | Ctrl + C      | Copy        |
+| Paste      | Command + V         | Ctrl + V      | Paste       |
+| Cut        | Command + X         | Ctrl + X      | Cut         |
+| Undo       | Command + Z         | Ctrl + Z      | Undo        |
+| Redo       | Shift + Command + Z | Ctrl + Y      | Redo        |
+| Select All | Command + A         | Ctrl + A      | SelectAll   |
 
 <br/>
 
-For some other shortcuts with higher permissions, we can also do **function mapping**:
+For higher-privilege browser shortcuts, you can **map them to explicit API calls** instead:
 
-- View browser history: `Page.goto('chrome://history/')`
+- Open history: `Page.goto('chrome://history/')`
 - Quit browser: `Browser.close()`
-- Navigate to previous page: `Page.goBack()`
-- ......
+- Go back: `Page.goBack()`
+- etc.
 
-Of course, these should also be added as needed. Full adaptation is not very meaningful.
+Again, add these as needed — trying to cover every shortcut up front isn't worth the effort.
 
 <br/>
 
-## III. Web Page Functions
+## III. Page-Level Features
 
-Mainly refers to operations on the web page itself, affecting mainly the current web page, including screenshots, file uploads/downloads, etc.
+Operations scoped to the current webpage: screenshots, interactions, file transfers, etc.
 
 ### Screenshots
 
-- **Necessity**: High
-- **Support Level**: Direct Support
+- **Priority**: High
+- **Support**: Direct
 
-CDP's [Page.captureScreenshot](https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-captureScreenshot) API can directly screenshot the web page content itself. However, it's important to note that CDP screenshots can only capture the web page itself (content within the **green box**). The external Chrome UI cannot be screenshotted.
+CDP's [Page.captureScreenshot](https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-captureScreenshot) captures the webpage viewport directly. Keep in mind it only captures the page content itself (inside the **green box**), never the surrounding Chrome UI.
 
-Therefore, special attention is needed here. Some VLM models were trained during their training phase using complete Chrome screenshots (content within the **red box**). If generalization capability is average, directly passing CDP screenshots to VLM might cause action coordinate misalignment issues.
+Watch out for this if you're using a VLM trained on full-window Chrome screenshots (the **red box**): if the model doesn't generalize well, feeding it viewport-only CDP screenshots can cause click coordinates to drift.
 
 ![screenshot](https://image-1255652541.file.myqcloud.com/uPic/10-cdp-do-screenshot.png)
 
 ### Basic Interactions
 
-- **Necessity**: High
-- **Support Level**: Indirect Support
+- **Priority**: High
+- **Support**: Indirect
 - **pptr API**: [Keyboard class](https://pptr.dev/api/puppeteer.keyboard), [Mouse class](https://pptr.dev/api/puppeteer.mouse)
 
-Basic operations here mainly refer to behaviors like click, drag, keyboard, etc. Puppeteer has created atomic methods for these that can be directly combined and used. Moreover, pptr also provides various DOM callbacks to execute related action operations, which is very flexible. Here, I recommend directly checking pptr's documentation: [pptr: Page Interactions](https://pptr.dev/guides/page-interactions), as it's described quite clearly.
+Clicks, drags, typing, and so on. Puppeteer exposes solid atomic primitives you can compose however you like, plus DOM-level hooks for running actions directly. Puppeteer's [Page Interactions guide](https://pptr.dev/guides/page-interactions) explains this pretty clearly.
 
 <br/>
 
 ### Dialog Popups
 
-- **Necessity**: High
-- **Support Level**: Indirect Support
+- **Priority**: High
+- **Support**: Indirect
 - **pptr API**: [Dialog class](https://pptr.dev/api/puppeteer.dialog)
 
-CDP can directly perceive popup-related events (for example [Page.javascriptDialogOpening](https://chromedevtools.github.io/devtools-protocol/tot/Page/#event-javascriptDialogOpening)), so triggering of the following 4 types of popups can all be perceived:
+CDP fires events when JavaScript dialogs open (such as [Page.javascriptDialogOpening](https://chromedevtools.github.io/devtools-protocol/tot/Page/#event-javascriptDialogOpening)), covering all four native dialog types:
 
 | Alert | Confirm |
 | :---: | :---: |
@@ -266,96 +266,94 @@ CDP can directly perceive popup-related events (for example [Page.javascriptDial
 | **Prompt** | **Beforeunload** |
 | ![dialog](https://image-1255652541.file.myqcloud.com/uPic/13-cdp-do-dialog.png) | ![beforeunload](https://image-1255652541.file.myqcloud.com/uPic/14-cdp-do-beforeunload.png) |
 
-Because a popup is a browser behavior with very high priority, once invoked, it basically interrupts all web page behaviors, and the JS engine also suspends and stops responding. Therefore, popups must be responded to and closed to execute subsequent processes. Overall, this is a very high-priority feature.
+Because a JS dialog blocks the entire page and freezes the JS engine until dismissed, handling and closing dialogs is high priority — otherwise your agent just hangs.
 
 <br/>
 
-### Right-Click Menu
+### Right-Click Context Menus
 
-- **Necessity**: Low
-- **Support Level**: Indirect Support
+- **Priority**: Low
+- **Support**: Indirect
 
-CDP cannot perceive the **system menu** itself triggered by clicking the "right mouse button" within the page:
+CDP can't see the **native OS context menu** popped up by right-clicking on a page:
 
 | Page | Image | Link | Tab |
 | :---: | :---: | :---: | :---: |
 | ![page-right-button](https://image-1255652541.file.myqcloud.com/uPic/15-cdp-do-page-right-button.png) | ![link-right-button](https://image-1255652541.file.myqcloud.com/uPic/16-cdp-do-link-right-button.png) | ![17-cdp-do-image-right-button](https://image-1255652541.file.myqcloud.com/uPic/17-cdp-do-image-right-button.png) | ![tab-right-button](https://image-1255652541.file.myqcloud.com/uPic/18-cdp-do-tab-right-button.png) |
 
-However, the functions within the system popup can basically be achieved through other means. For example, functions like "back/forward/reload" can all be substituted with some Navigate methods. But based on current user requirements, the necessity of these functions is not very high.
+Most actions inside that menu (back, forward, reload, etc.) can be replaced with regular navigation APIs anyway, so in practice this rarely comes up.
 
 <br/>
 
-For **custom right-click menus** within web pages, since they are basically DOM-drawn, they can actually be perceived through in-page screenshots. For example, the DOM menu of bilibili player's right-click in the image below can be captured by CDP screenshots:
+**Custom right-click menus** drawn in the DOM are a different story — since they're just HTML elements, CDP screenshots capture them fine (like the Bilibili player's context menu below):
 
 ![custom-right-button](https://image-1255652541.file.myqcloud.com/uPic/19--cdp-do-custom-right-button.png)
 
 <br/>
 
-### Input Selectors
+### Native Input Pickers
 
-- **Necessity**: High
-- **Support Level**: Indirect Support
+- **Priority**: High
+- **Support**: Indirect
 
-Most HTML form functions are supported, but some Input selectors use system controls (for example, HTML's default Select selector, date selector), causing CDP screenshots to be unable to perceive them.
+Most HTML form controls work fine, except a handful of inputs that delegate to OS-native widgets (like default `<select>` dropdowns or date pickers) — CDP screenshots can't see those popups at all.
 
-Current testing shows these selectors cannot be captured by CDP Screenshot:
+In testing, these four native pickers don't show up in CDP screenshots:
 
 | Select | Date | Time | Color |
 | :---: | :---: | :---: | :---: |
 | ![select](https://image-1255652541.file.myqcloud.com/uPic/20-cdp-do-select.png) | ![date](https://image-1255652541.file.myqcloud.com/uPic/21-cdp-do-date.png) | ![time](https://image-1255652541.file.myqcloud.com/uPic/22-cdp-do-time.png) | ![23-cdp-do-link-color](https://image-1255652541.file.myqcloud.com/uPic/23-cdp-do-link-color.png) |
 
-However, there are workarounds. We can try using JS code injection to replace existing system controls with DOM controls, indirectly achieving the screenshot requirement. For example, for the Select Option Picker, the effect after replacement is as follows:
+There's a decent workaround, though: inject JS to swap out native pickers for DOM-rendered equivalents so they show up in screenshots. Here's what a DOM-replaced `<select>` picker looks like:
 
 ![select-dom](https://image-1255652541.file.myqcloud.com/uPic/24-cdp-do-select-dom.png)
 
 <br/>
 
-### File Upload/Download
+### File Upload & Download
 
-- **Necessity**: High
-- **Support Level**: Direct Support
+- **Priority**: High
+- **Support**: Direct
 - **pptr API**: [ElementHandle.uploadFile()](https://pptr.dev/api/puppeteer.elementhandle.uploadfile), [FileChooser class](https://pptr.dev/api/puppeteer.filechooser), [DownloadBehavior](https://pptr.dev/api/puppeteer.downloadbehavior)
 
-**English Translation**
+Puppeteer handles file uploads well through `uploadFile` and `FileChooser`.
 
-The logic for executing files in pptr is quite robust. Both the `uploadFile` API and `FileChooser` can provide excellent support for file uploads.
+For downloads, Puppeteer doesn't expose a high-level API beyond `DownloadBehavior` (to set download policy and target directory). Still, CDP gives you four APIs — [Browser.setDownloadBehavior](https://chromedevtools.github.io/devtools-protocol/tot/Browser/#method-setDownloadBehavior), [Browser.downloadProgress](https://chromedevtools.github.io/devtools-protocol/tot/Browser/#event-downloadProgress), [Browser.downloadWillBegin](https://chromedevtools.github.io/devtools-protocol/tot/Browser/#event-downloadWillBegin), and [Browser.cancelDownload](https://chromedevtools.github.io/devtools-protocol/tot/Browser/#method-cancelDownload) — that you can wire together for full download tracking.
 
-For the file download scenario, pptr does not offer a direct API. The only operation available to users is specifying the download strategy and path via `DownloadBehavior`. However, CDP itself exposes four APIs: [Browser.setDownloadBehavior](https://chromedevtools.github.io/devtools-protocol/tot/Browser/#method-setDownloadBehavior), [Browser.downloadProgress](https://chromedevtools.github.io/devtools-protocol/tot/Browser/#event-downloadProgress), [Browser.downloadWillBegin](https://chromedevtools.github.io/devtools-protocol/tot/Browser/#event-downloadWillBegin) and [Browser.cancelDownload](https://chromedevtools.github.io/devtools-protocol/tot/Browser/#method-cancelDownload). By combining these APIs, file download functionality can also be implemented.
-
-It is worth noting that attention should be paid to the permission settings of the download directory during file downloads. A lack of write permissions will result in download failures.
+Just make sure the target download directory actually has write permissions, or downloads will fail silently.
 
 <br/>
 
 ### Print
 
-- **Necessity**: Medium
-- **Support Level**: Direct Support
+- **Priority**: Medium
+- **Support**: Direct
 - **pptr API**: [Page.pdf()](https://pptr.dev/api/puppeteer.page.pdf)
 
-This is also a ready-made API that can be called directly.
+Built right in — just call it directly.
 
 <br/>
 
-### Other Page-Level Functions
+### Other Page-Level Features
 
-- **Necessity**: Low
-- **Support Level**: Not Supported
+- **Priority**: Low
+- **Support**: Not Supported
 
-Besides the various high-frequency functions mentioned above, browsers also have some dessert-level minor functions. But from a personal perspective and user requirements, these functions are basically unused in Browser-Use scenarios. Moreover, these functions are basically not supported by CDP. But for the completeness of this article's content, I'll still list them:
+Chrome also has a few minor convenience features that rarely matter for Browser-Use and aren't supported by CDP anyway — listing them here for completeness:
 
 - Bookmarks
-- Translation
-- Search
-- QR code
-- ......
+- Built-in translate
+- Find in page
+- QR code sharing
+- etc.
 
-| Bookmarks | Translation |
+| Bookmarks | Translate |
 | :---: | :---: |
 | ![mark](https://image-1255652541.file.myqcloud.com/uPic/25-cdp-do-mark.png) | ![trans](https://image-1255652541.file.myqcloud.com/uPic/26-cdp-do-trans.png) |
 | | |
 | **Search** | **QR Code** |
 | ![search](https://image-1255652541.file.myqcloud.com/uPic/27-cdp-do-search.png) | ![qrcode](https://image-1255652541.file.myqcloud.com/uPic/28-cdp-do-qrcode.png) |
 
-## Conclusion
+## Wrap-Up
 
-In summary, we can see that CDP has obvious capability boundaries, but it's already sufficient to support 95% of business functions. Most importantly, polishing these related functions well can maximize AI's capabilities.
+CDP definitely has clear boundaries, yet it already covers ~95% of real-world workflows. Polishing those core capabilities well is what actually gets the most out of the model.

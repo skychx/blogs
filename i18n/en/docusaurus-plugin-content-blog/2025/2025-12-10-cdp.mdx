@@ -1,22 +1,22 @@
 ---
 slug: chrome-devtools-protocol
-title: 🦾 [Automation] Understanding CDP：The Hidden Hero Behind browser-use
+title: "🦾 [Browser-Use] Understanding CDP: The Unsung Engine Behind browser-use"
 authors: skychx
-description: Learn the architecture behind CDP (Chrome DevTools Protocol) to better automate browser control and enable AI agents to handle more browser operations
-tags: [CDP, AI Agent, Chrome DevTools]
+description: How CDP (Chrome DevTools Protocol) is architected under the hood, so you can automate browsers better and let AI agents handle more browser work
+tags: [CDP, Browser-Use, AI Agent, Chrome DevTools]
 ---
 
 import { HeroImage } from '@site/src/components/heroImage';
 
 <HeroImage name="cdp-hero.jpg" w={2356} h={1088} />
 
-**Chrome DevTools Protocol (CDP)** is the core communication protocol for Chromium browser debugging tools: it's based on JSON format and enables bidirectional real-time interaction between clients and the browser kernel through WebSocket.
+**Chrome DevTools Protocol (CDP)** is the core communication protocol behind Chromium's debugging tools: JSON-based, running over WebSocket for real-time, bidirectional communication between a client and the browser engine.
 
 {/* truncate */}
 
-There are many open-source products built on CDP, the most famous ones being [Chrome DevTools Frontend](https://github.com/ChromeDevTools/devtools-frontend), [Puppeteer](https://pptr.dev/), and [Playwright](https://github.com/microsoft/playwright).
+A ton of popular open-source tools are built on CDP — most notably [Chrome DevTools Frontend](https://github.com/ChromeDevTools/devtools-frontend), [Puppeteer](https://pptr.dev/), and [Playwright](https://github.com/microsoft/playwright).
 
-Chrome DevTools Frontend is the debugging panel that front-end developers summon every day by pressing F12, while Puppeteer and Playwright are very well-known browser automation tools. Today's agent browser tools (such as [playwright-mcp](https://github.com/microsoft/playwright-mcp), [browser-use](https://github.com/browser-use/browser-use), and [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)) are also built on them. You could say every developer is using CDP, but because it's positioned at a relatively low level, people often don't realize its existence.
+Chrome DevTools Frontend is the panel every web dev pops open with F12, while Puppeteer and Playwright are the go-to browser automation libraries. Today's browser agent tools ([playwright-mcp](https://github.com/microsoft/playwright-mcp), [browser-use](https://github.com/browser-use/browser-use), [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)) are all layered on top of them too. Pretty much every developer uses CDP indirectly — it's just low-level enough that most people never notice it's there.
 
 | Chrome DevTools Frontend | Puppeteer |
 | ------------------------ | --------- |
@@ -24,25 +24,25 @@ Chrome DevTools Frontend is the debugging panel that front-end developers summon
 
 <br />
 
-CDP has its own [official documentation site](https://chromedevtools.github.io/devtools-protocol/) and related [GitHub repository](https://github.com/ChromeDevTools/devtools-protocol). Following Google's typical open-source project style, it's concise and restrained, but not very readable. The documentation and project are automatically generated based on source code changes, so they can only be used for API queries. This means that without relevant domain knowledge, reading the documentation directly or using [deepwiki](https://deepwiki.com/ChromeDevTools/devtools-protocol) won't yield much constructive content.
+CDP has an [official docs site](https://chromedevtools.github.io/devtools-protocol/) and a [GitHub repo](https://github.com/ChromeDevTools/devtools-protocol). In classic Google open-source fashion, both are terse, clean, and almost impossible to learn from. They're auto-generated straight from source changes, so they work fine as an API reference, but without prior domain knowledge, reading the docs — or even [DeepWiki](https://deepwiki.com/ChromeDevTools/devtools-protocol) — won't get you far.
 
-Those complaints above are exactly why I wrote this article. There are too few blog posts introducing CDP on the internet, and little systematic architectural analysis. So why not write one myself to enrich the AI corpus (just kidding)?
+That's basically why I wrote this post. There are surprisingly few articles explaining CDP's architecture systematically, so I figured I'd write one myself and donate a little training data to future AI models (kidding).
 
 <br />
 
 ## Protocol Format
 
-First, the CDP protocol is a typical client-server architecture. Let's use Chrome DevTools as an example:
+CDP follows a standard client-server architecture. Taking Chrome DevTools as an example:
 
-- **Chrome DevTools**: This is the **Client**, used for displaying debug data in a UI for users to read
-- **CDP**: This is the **Protocol** that connects Client-Server, defining various API formats and details
-- **Chromium/Chrome**: This is the **Server**, used to generate various data
+- **Chrome DevTools**: the **Client** — renders debugging data into a UI humans can read.
+- **CDP**: the **Protocol** connecting client and server, defining message shapes and APIs.
+- **Chromium/Chrome**: the **Server** — generates the data and executes commands.
 
-The CDP protocol format is based on [JSON-RPC 2.0](https://www.jsonrpc.org/specification) with some lightweight customizations. First, it removes redundant information like `"jsonrpc": "2.0"` from the JSON structure that would be sent every time. Let's look at some actual CDP examples:
+Wire-format-wise, CDP is a slightly trimmed version of [JSON-RPC 2.0](https://www.jsonrpc.org/specification). For starters, it drops the redundant `"jsonrpc": "2.0"` field from every message. Here's what real CDP traffic looks like:
 
 <br />
 
-First, the standard JSON-RPC Request/Response, details aren't important here, just focus on the overall format:
+First, a regular JSON-RPC Request/Response. Ignore the specifics and just look at the shape:
 
 <p>
 <img src="https://image-1255652541.file.myqcloud.com/uPic/cdp-target-discover.png" width="50%" alt="Target.setDiscoverTargets" />
@@ -51,7 +51,7 @@ First, the standard JSON-RPC Request/Response, details aren't important here, ju
 ```JavaScript
 // Client -> Chromium
 {
-  "id":2
+  "id": 2,
   "method": "Target.setDiscoverTargets",
   "params": {"discover":true,"filter":[{}]},
 }
@@ -63,11 +63,11 @@ First, the standard JSON-RPC Request/Response, details aren't important here, ju
 }
 ```
 
-As you can see, this is a classic JSON-RPC call. The id links the request and response relationship, the request carries the request method and parameters through `method` and `params`, and the response carries the response result through `result`.
+Standard JSON-RPC: `id` correlates each request with its response, `method` and `params` specify the call, and `result` carries the return payload.
 
 <br />
 
-The JSON-RPC Notification (Event) example is as follows, the definition is also very clear, so I won't elaborate:
+And here's a JSON-RPC Notification (Event) — self-explanatory enough that I won't belabor it:
 
 <p>
 <img src="https://image-1255652541.file.myqcloud.com/uPic/cdp-target-created.png" width="50%" alt="Target.targetCreated" />
@@ -91,117 +91,117 @@ The JSON-RPC Notification (Event) example is as follows, the definition is also 
 
 <br />
 
-As is well known, JSON-RPC is just a protocol standard that can actually run on any communication protocol that supports bidirectional communication. Currently, the mainstream solution for CDP is still running on WebSocket (it can also be connected via local pipe, but fewer people use it), so users can build suitable products using any WebSocket open-source library.
+JSON-RPC is transport-agnostic — it can ride over any bidirectional channel. In practice, CDP almost always runs over WebSocket (local pipes are supported too, just rarely used), so you can talk to Chrome using any off-the-shelf WebSocket library.
 
 <br />
 
-## Domain Overall Classification
+## How Domains Are Organized
 
-If you look directly at the CDP documentation, you'll find that its sidebar has only one column: Domains, and below that are a bunch of seemingly familiar terms: DOM, CSS, Console, Debugger, etc.
+Open the CDP docs and the sidebar is just one long list of **Domains**, full of familiar names: DOM, CSS, Console, Debugger, and so on.
 
-| CDP Domains                                                                | Chrome DevTools Frontend                                                                    |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| CDP Domains | Chrome DevTools Frontend |
+| ----------- | ------------------------ |
 | ![](https://image-1255652541.file.myqcloud.com/uPic/cdp-doc-domains.png) | ![](https://lf3-static.bytednsdoc.com/obj/eden-cn/eojfrzeh7vhouloj/agent-infra-browser/cdp-chrome-devtools.png) |
 
-Actually, these Domains can all be connected to Chrome DevTools. So we can deduce the role of various Domains in CDP from the various functions of Chrome DevTools:
+Those Domains map pretty directly to Chrome DevTools panels, which is the easiest way to guess what each one does:
 
-- **Elements**: Uses APIs from DOM, CSS and other domains
-- **Console**: Uses APIs from Log, Runtime and other domains
-- **Network**: Uses APIs from Network and other domains
-- **Performance**: Uses APIs from Performance, Emulation and other domains
-- ......
-
-<br />
-
-At this point, we have a relatively intuitive understanding. Let's return to CDP itself. CDP can actually be divided into two major categories, with different Domain classifications below:
-
-- **Browser Protocol**: Browser-related protocols, where the Domains below are platform-related, such as Page, DOM, CSS, Network, all related to browser functionality
-- **JavaScript Protocol**: JS engine-related protocols, mainly centered around JS engine functionality itself, such as Runtime, Debugger, HeapProfiler, etc., which are relatively pure JS language debugging functions
-
-![CDP Domains classification by deepwiki](https://image-1255652541.file.myqcloud.com/uPic/cdp-category.png)
+- **Elements**: backed by `DOM`, `CSS`, etc.
+- **Console**: backed by `Log`, `Runtime`, etc.
+- **Network**: backed by `Network`, etc.
+- **Performance**: backed by `Performance`, `Emulation`, etc.
+- ...
 
 <br />
 
-Understanding the overall classification of Domains, the next step is to explore the internal workflow of Domains.
+Zooming out, CDP splits its Domains into two broad buckets:
+
+- **Browser Protocol**: platform/browser-level domains like `Page`, `DOM`, `CSS`, `Network` — anything tied to the browser itself.
+- **JavaScript Protocol**: JS-engine-level domains like `Runtime`, `Debugger`, `HeapProfiler` — pure JavaScript debugging.
+
+![CDP Domains classification by DeepWiki](https://image-1255652541.file.myqcloud.com/uPic/cdp-category.png)
 
 <br />
 
-## Domain Internal Communication
-
-To understand the workflow of a certain Domain, the old method still works best: reverse-engineer it by comparing with a debugging panel in `Chrome DevTools Frontend`. This is the fastest way to understand.
+Now that the high-level grouping is clear, let's see how a Domain actually talks back and forth.
 
 <br />
 
-Here we take the Console panel as an example. This is basically the feature with the highest daily usage frequency for web developers.
+## Inside a Domain's Lifecycle
+
+Same trick as before: the fastest way to understand a Domain's flow is to map it against a panel in `Chrome DevTools Frontend`.
+
+<br />
+
+Let's use the **Console** panel — probably the tab web developers open most often.
 
 <p>
 <img src="https://image-1255652541.file.myqcloud.com/uPic/cdp-chrome-devtools-console.png" width="70%" />
 </p>
 
-From the UI panel perspective, there are many functions: filtering, categorization, grouping, and various other advanced features. However, most of these functions are implemented on the frontend. When it comes to the CDP protocol related to Console behind the scenes, there are actually only 5 main items:
+The UI looks feature-packed (filtering, grouping, log levels, etc.), but almost all of that is frontend code. Underneath, the CDP surface powering the Console comes down to just 5 methods/events:
 
-- [Method: **Log**.enable](https://chromedevtools.github.io/devtools-protocol/tot/Log/#method-enable)/[Method: **Log**.disable](https://chromedevtools.github.io/devtools-protocol/tot/Log/#method-disable): Enable/disable log output functionality for the current page
-- [Event: **Log**.entryAdded](https://chromedevtools.github.io/devtools-protocol/tot/Log/#event-entryAdded): Triggered when the browser internally generates logs, such as some network errors, security errors
-- [Event: **Runtime**.consoleAPICalled](https://chromedevtools.github.io/devtools-protocol/tot/Runtime/#event-consoleAPICalled): Triggered when JS code calls console API
-- [Event: **Runtime**.exceptionThrown](https://chromedevtools.github.io/devtools-protocol/tot/Runtime/#event-exceptionThrown): Triggered when there are uncaught JS errors
+- [Method: **Log**.enable](https://chromedevtools.github.io/devtools-protocol/tot/Log/#method-enable) / [Method: **Log**.disable](https://chromedevtools.github.io/devtools-protocol/tot/Log/#method-disable): turn browser log streaming on/off for the page
+- [Event: **Log**.entryAdded](https://chromedevtools.github.io/devtools-protocol/tot/Log/#event-entryAdded): fired for browser-generated logs (network errors, security warnings, etc.)
+- [Event: **Runtime**.consoleAPICalled](https://chromedevtools.github.io/devtools-protocol/tot/Runtime/#event-consoleAPICalled): fired whenever JS calls `console.*`
+- [Event: **Runtime**.exceptionThrown](https://chromedevtools.github.io/devtools-protocol/tot/Runtime/#event-exceptionThrown): fired on uncaught JS exceptions
 
 <br />
 
-Let's take a real example. In the Console panel, we first initiate a non-compliant network request, then console.log a sentence:
+Here's a quick trace where we fire a blocked network request and then call `console.log` in the Console:
 
-- First, when DevTools is opened on each page, `Log.enable` is called by default to start log monitoring
-- When manually fetching a non-compliant address, the browser first performs security checks and prompts non-compliance through `Log.entryAdded`
-- When initiating a real network request, it prompts Failed to fetch through `Runtime.exceptionThrown` after failure
-- Finally, manually calling console API, CDP will send a `Runtime.consoleAPICalled` call log event
+- Opening DevTools calls `Log.enable` by default to start listening for logs.
+- Running `fetch` against a disallowed URL triggers a browser security check and emits `Log.entryAdded`.
+- The failed request throws an uncaught error, emitting `Runtime.exceptionThrown` (`Failed to fetch`).
+- Calling `console.log` emits `Runtime.consoleAPICalled`.
 
 ![chrome-devtools-log](https://image-1255652541.file.myqcloud.com/uPic/cdp-chrome-devtools-log.png)
 
-Abstracting the above example, actually **the call flow for all Domains** is basically the same:
+Zooming out, **almost every Domain follows the exact same three-step lifecycle**:
 
-- Enable debugging functionality for a certain Domain through `Domain.enable`
-- After enabling functionality, you can send related method calls and also listen to various events sent by Chrome
-- Close the debugging functionality for this Domain through `Domain.disable`
+- Call `Domain.enable` to turn on debugging for that domain.
+- Send methods and listen for events emitted by Chrome.
+- Call `Domain.disable` when you're done.
 
 ![domain](https://lf3-static.bytednsdoc.com/obj/eden-cn/eojfrzeh7vhouloj/agent-infra-browser/cdp-domain.png)
 
-:::info Additional Note
-Some Domains don't have enable/disable methods, analyze specific cases accordingly
+:::info Quick Note
+A few Domains don't have `enable`/`disable` methods — check the spec for the specific domain you're using.
 :::
 
 <br />
 
-## Target: Special Domain
+## Target: The Special Domain
 
-Above we introduced the classification of Domains and the overall workflow of Domain internal operations, but there is one Domain that is very special, and that is **Target**.
+Out of all the Domains, one plays a special structural role: **Target**.
 
-### Type Classification
+### Target Types
 
-Target is a relatively abstract concept that refers to **interactive entities** in the browser:
+A Target is basically any **inspectable entity** inside the browser:
 
-- If I create a **browser**, then it itself is a Target with type "browser"
-- If there is a **tab** in the browser, then this page itself is a Target with type "page"
-- If this page needs to do some time-consuming calculations and creates a **Worker**, then it is a Target with type "worker"
-
-<br />
-
-Currently, from the [chromium source code](https://source.chromium.org/chromium/chromium/src/+/main:content/browser/devtools/devtools_agent_host_impl.cc?ss=chromium&q=f:devtools%20-f:out%20%22::kTypeTab%5B%5D%22), we can see that Target types include the following:
-
-- browser, browser\_ui, webview
-- tab, page, iframe
-- worker, shared\_worker, service\_worker
-- worklet, shared\_storage\_worklet, auction\_worklet
-- assistive\_technology, other
-
-From the above target types, we can see that Target is generally an entity with a relatively large scope, basically segmented by **process/thread as the isolation unit**. Each type may contain multiple CDP domains. For example, page has Runtime, Network, Storage, Log and other domains, and other types are similar.
+- Launch a **browser** → that's a Target of type `browser`.
+- Open a **tab** → that's a Target of type `page`.
+- Spin up a **Web Worker** for heavy computation → that's a Target of type `worker`.
 
 <br />
 
-### Interaction Flow
+Looking at the [Chromium source code](https://source.chromium.org/chromium/chromium/src/+/main:content/browser/devtools/devtools_agent_host_impl.cc?ss=chromium&q=f:devtools%20-f:out%20%22::kTypeTab%5B%5D%22), Target types include:
 
-The internal classification of Target is clear, but there's still an important part: **how to interact with Target**?
+- `browser`, `browser_ui`, `webview`
+- `tab`, `page`, `iframe`
+- `worker`, `shared_worker`, `service_worker`
+- `worklet`, `shared_storage_worklet`, `auction_worklet`
+- `assistive_technology`, `other`
+
+Notice that Targets are coarse-grained units, roughly aligned with **process/thread isolation boundaries**. Each Target exposes its own set of CDP domains — a `page` Target has `Runtime`, `Network`, `Storage`, `Log`, and so on.
+
 <br />
 
-The logic here in CDP is: first send a request to apply for interaction with Target, then Target will give you a sessionId, and subsequent interactions will be on this session channel. CDP also makes a lightweight customization to [JSON-RPC 2.0](https://www.jsonrpc.org/specification) here. They put sessionId at the outermost level of JSON, at the same level as id:
+### Sessions & Interaction Flow
+
+So how do you actually talk to a Target?
+<br />
+
+First, you ask to attach to the Target, which hands back a `sessionId`. Every subsequent message for that Target rides on that session. CDP adds one small extension to [JSON-RPC 2.0](https://www.jsonrpc.org/specification) here, placing `sessionId` at the top level right alongside `id`:
 
 ```JavaScript
 {
@@ -213,42 +213,40 @@ The logic here in CDP is: first send a request to apply for interaction with Tar
 
 <br />
 
-Let me give a practical example to see the session interaction flow.
-
-Assume we want to get some system information from the browser Target. First, assume we already know the browser's targetId in advance, then a complete session communication is as follows:
+Let's walk through a concrete session. Suppose we already know the `browser` Target's `targetId` and want to query system info from it:
 
 :::warning Note
-Here, to focus on the core interaction logic of the session, unnecessary information has been removed from the CDP messages below
+To keep the session flow readable, non-essential fields have been trimmed from the CDP messages below.
 :::
 
-1. Client initiates a session request to the browser through `Target.attachToTarget` API and gets sessionId
+1. Attach to the browser Target via `Target.attachToTarget` to get a `sessionId`:
 ```JSON
 // Client —> Chromium
 {
   "method": "Target.attachToTarget",
   "params": {
     "targetId": "31a082d2-ba00-4d8f-b807-9d63522a6112", // browser targetId
-    "flatten": true // Use flatten mode, subsequent sessionId and id will be at the same level
+    "flatten": true // flatten mode puts sessionId at the top level alongside id
   },
   "id": 8
 }
 
 // Chromium —> Client
 {
-  "id":8,
+  "id": 8,
   "result": {
-    "sessionId": "62584FD718EC0B52B47067AE1F922DF1" // Get the sessionId for this conversation
+    "sessionId": "62584FD718EC0B52B47067AE1F922DF1" // sessionId for this session
   }
 }
 ```
 
-2. Client brings the sessionId from the previous step, sends a CDP call to get system information and obtains related messages
+2. Include that `sessionId` on the actual CDP call:
 ```JavaScript
 // Client —> Chromium
 {
-  "method": "SystemInfo.getInfo", // Method to get system information
+  "method": "SystemInfo.getInfo",
   "id": 9,
-  "sessionId": "62584FD718EC0B52B47067AE1F922DF1" // sessionId and id are at the same level, at the outermost level
+  "sessionId": "62584FD718EC0B52B47067AE1F922DF1" // top-level, same level as id
 }
 
 // Chromium —> Client
@@ -259,14 +257,14 @@ Here, to focus on the core interaction logic of the session, unnecessary informa
 }
 ```
 
-3. When you don't want to continue on this session, call `Target.detachFromTarget` to disconnect directly, and this session is destroyed
+3. When you're done, call `Target.detachFromTarget` to close the session:
 
 ```JavaScript
 // Client —> Chromium
 {
   "method": "Target.detachFromTarget",
   "id": 11,
-  "sessionId":"62584FD718EC0B52B47067AE1F922DF1"
+  "sessionId": "62584FD718EC0B52B47067AE1F922DF1"
 }
 
 // Chromium —> Client
@@ -278,80 +276,80 @@ Here, to focus on the core interaction logic of the session, unnecessary informa
 
 <br />
 
-The above process can be represented by the following diagram:
+Visually, the session lifecycle looks like this:
 
 ![session](https://lf3-static.bytednsdoc.com/obj/eden-cn/eojfrzeh7vhouloj/agent-infra-browser/cdp-session.png)
 
-Of course, there are many Methods and Events related to Target lifecycle. It's not realistic to explain them one by one. Interested students can explore them themselves.
+There are plenty of other methods and events around Target lifecycles — too many to walk through one by one, so feel free to explore the spec if you need them.
 
 <br />
 
-### One-to-More
+### One-to-Many Sessions
 
-In addition to the above characteristics, Target has another feature: **one Target allows multiple session connections**. This means multiple Clients can control the same Target. This is also very common in reality. For example, for a web page entity, it can be debugged by Chrome DevTools (Client1) and simultaneously connected by puppeteer (Client2) for automated control. Of course, this also brings some resource access concurrency issues, which require extreme care in practical application scenarios.
+One more important detail: **a single Target accepts multiple concurrent sessions**. That means multiple clients can attach to the same Target at once — pretty common in real life, like having Chrome DevTools (Client 1) open while Puppeteer (Client 2) is automating the exact same page. Of course, shared control brings concurrency hazards, so be careful when mixing clients.
 
 <br />
 
-## Comprehensive Case
+## Putting It All Together
 
-In summary, let's look at a practical example that encompasses all the above content.
+Let's trace a real capture that ties all of this together.
 
-The following case shows the underlying CDP call flow when I use puppeteer to create a new webpage with the URL `about:blank`. The source file of the call can be downloaded from the hyperlink: [create_about_blank_page.har](https://lf3-static.bytednsdoc.com/obj/eden-cn/eojfrzeh7vhouloj/agent-infra-browser/create_about_blank_page.har). The HAR file can be imported and viewed with Chrome DevTools Network:
+Below is the raw CDP traffic from Puppeteer creating a blank `about:blank` page. You can download the capture file here — [create_about_blank_page.har](https://lf3-static.bytednsdoc.com/obj/eden-cn/eojfrzeh7vhouloj/agent-infra-browser/create_about_blank_page.har) — and import it into Chrome DevTools' Network panel to inspect it yourself:
 
 ![cdp-chrome-devtools-network](https://image-1255652541.file.myqcloud.com/uPic/cdp-chrome-devtools-network.png)
 
 <br />
 
-First is the initial Target creation process. Pay attention to the content in the red boxes and red lines in the following image:
+First comes Target creation (follow the red boxes and lines):
 
 ![cdp-target](https://image-1255652541.file.myqcloud.com/uPic/cdp-target.png)
 
-- First call `Target.createTarget` to create a page (when calling `createTarget`, a tab Target is simultaneously generated, we can ignore this behavior as it doesn't affect subsequent understanding)
-- After the page Target is created, while responding to the `Target.createTarget` method, it also sends a `Target.targetCreated` event, which contains detailed meta info of this page Target, such as targetId, url, title, etc.
-- When the meta info of the page Target changes, it sends a `Target.targetInfoChanged` event to synchronize information changes
-- The page Target sends a `Target.attachedToTarget` event to inform the client of the sessionId for this connection, so subsequent domain operations can include sessionId to ensure the channel
+- Puppeteer calls `Target.createTarget` to open a new `page` (this also spawns a `tab` Target at the same time — safe to ignore here).
+- Along with the response, Chrome emits `Target.targetCreated` with the page's metadata (`targetId`, `url`, `title`, etc.).
+- Whenever that metadata updates, Chrome emits `Target.targetInfoChanged`.
+- Chrome emits `Target.attachedToTarget` with the new `sessionId`, so all subsequent domain commands can route to this page.
 
 <br />
 
-After the Target is created, we need to enable various Domains under this page:
+Next, Puppeteer enables the Domains it needs on that page:
 
 ![cdp-enable](https://image-1255652541.file.myqcloud.com/uPic/cdp-enable.png)
 
-- `Network.enable`: Enable Network Domain monitoring, such as details of various network request/response
-- `Page.enable`: Enable Page Domain monitoring, such as manipulation of navigation behavior
-- `Runtime.enable`: Enable Runtime Domain monitoring, such as evaluating injection functions in the page
-- `Performance.enable`: Enable Performance Domain monitoring, such as some metrics information
-- `Log.enable`: Enable log-related information monitoring, such as various console.log information
+- `Network.enable`: start capturing network request/response details
+- `Page.enable`: listen to page lifecycle and navigation events
+- `Runtime.enable`: enable JS evaluation and runtime events
+- `Performance.enable`: collect performance metrics
+- `Log.enable`: stream browser logs
 
 <br />
 
-After enabling the relevant Domains, you can monitor the relevant events of this page Target or actively trigger some methods, as shown in the following image:
+Once those Domains are active, you can call methods and receive events from the page Target:
 
 ![cdp-method-event](https://image-1255652541.file.myqcloud.com/uPic/cdp-method-event.png)
 
-- We actively execute the `Page.getNavigationHistory` method to get the current page's history navigation records
-- We monitor the triggering of the `Runtime.consoleAPICalled` event and get some console information
+- Calling `Page.getNavigationHistory` to inspect navigation history.
+- Receiving `Runtime.consoleAPICalled` when the page logs to the console.
 
 <br />
 
-There are many more related details that won't be listed one by one. Interested students can look at the HAR source file above. I believe that after reading it all, you will have a clear understanding of CDP.
+There's plenty more going on in that trace — if you're curious, open the HAR file above and step through it. Once you read one full trace end-to-end, CDP stops feeling mysterious.
 
 <br />
 
-## Coding Recommendations
+## Practical Coding Tips
 
-As of now (December 2025), common AI-assisted programming tools like Code Agent and DeepResearch **do not perform very well** in the CDP field, mainly for 3 reasons:
+Right now (late 2025), coding agents and DeepResearch tools **aren't great at CDP**. Three reasons:
 
-- **Limited pre-training corpus**: As mentioned above, because the CDP protocol is too low-level, there are very few related use cases and code. There's little corpus during model pre-training, leading to relatively severe hallucinations
-- **Average documentation quality**: The CDP documentation is too concise, basically auto-generated type documentation based on input/output parameters. It can only be used for querying and verification. Getting complete concepts from it is still too difficult for both AI and humans
-- **Dynamic API iteration**: Although CDP is open-sourced, it's essentially a private protocol serving Chromium. Its latest version is continuously iterating, so this dynamic change also affects AI's performance
-
-<br />
-
-For these reasons, my strategy is "**small steps, quick iteration, constant verification**". The approach is: for the functionality you want to implement, first let AI propose a general solution, but don't write directly in your iterative project. Instead, first generate a minimal DEMO that can quickly verify the related functionality, then personally verify whether this solution meets expectations.
-
-The step of "**personally verifying DEMO feasibility**" is very important because the reliability of AI's direct CDP solutions is not high, unlike `AI -> UI` which has higher fault tolerance and confidence. Only solutions verified successful on DEMOs have value for migration to formal projects.
+- **Thin pretraining data**: CDP is low-level, so there's relatively little public code using it directly — models hallucinate CDP methods and params a lot.
+- **Bare-bones docs**: The official docs are auto-generated type dumps. Fine for checking a parameter name, rough for building a mental model — for both humans and LLMs.
+- **Moving target**: Even though it's open source, CDP exists to serve Chromium, and `tot` (tip-of-tree) keeps evolving.
 
 <br />
 
-Another solution is to **learn from excellent projects like puppeteer**. Puppeteer also calls CDP at its core, and it has been iterating for over a decade, having accumulated a set of mature solutions for common cases. By studying its internal CDP call flow, you can learn many application scenarios not described in the documentation. In the next blog, we will analyze puppeteer's source code architecture to make us more proficient in the calling process.
+Because of that, my workflow is **"small steps, verify immediately."** Have the AI sketch out an approach, but don't drop it straight into your main codebase — spin up a tiny standalone demo first and verify it actually works against a real browser.
+
+Verifying the minimal demo yourself really matters here. Unlike `AI -> UI` work where mistakes are obvious and forgiving, raw CDP code from an LLM fails silently or subtly all the time. Only port it into your real project once the demo checks out.
+
+<br />
+
+The other shortcut is **reading battle-tested libraries like Puppeteer**. Puppeteer has been talking to CDP for over a decade and has already hit (and worked around) almost every weird edge case. Reading how it sequences CDP calls will teach you patterns you'll never find in the docs. In the next post, we'll dig into Puppeteer's architecture to make working with CDP even smoother.

@@ -1,111 +1,110 @@
 ---
 slug: addy-osmani-ai-blog
-title: "✨ [AI] From Chrome to Gemini: When Heavy Hitter Follows the Trend"
+title: "✨ [AI] Reading the Room: Even a Chrome Veteran Moved to Gemini"
 authors: skychx
-description: My takeaways from Addy Osmani's insights on programmers in the AI era
+description: My takeaways from Addy Osmani's posts on Agentic Engineering
 tags: [AI]
 ---
 
 import { HeroImage } from '@site/src/components/heroImage';
 
-<HeroImage name="addy-osmani-ai-blog-hero.jpeg" w={749 } h={302} />
+<HeroImage name="addy-osmani-ai-blog-hero.jpeg" w={749} h={302} />
 
-Just some random thoughts today - not as serious as my usual posts.
+Just some casual thoughts today — not as serious as my usual posts.
 
-A friend recently shared a blog post called [The Next Two Years of Software Engineering](https://addyosmani.com/blog/next-two-years/), and it was genuinely good. When I checked the author, I realized it was [Addy Osmani](https://addyosmani.com/) - someone I've been following for years (well, in the "I follow him, he doesn't know I exist" kind of way).
+A friend recently sent me a blog post called [*The Next Two Years of Software Engineering*](https://addyosmani.com/blog/next-two-years/). It was genuinely good, so I checked the author and realized it was [Addy Osmani](https://addyosmani.com/) — an old acquaintance of mine (well, strictly one-way: I follow him, he has no idea who I am).
 
 {/* truncate */}
 
-## Addy's Career Journey
+## Addy's Career Track
 
 <p>
-<img src="https://addyosmani.com/assets/images/addy_2022.jpg" width="200" alt='Addy in one of his commonly used profile pictures' />
+<img src="https://addyosmani.com/assets/images/addy_2022.jpg" width="200" alt="Addy's usual profile photo" />
 </p>
 
-Since my previous work focused heavily on performance optimization, I had to keep a close eye on Chrome's updates and features - and Addy Osmani's name was everywhere. He's written tons of high-quality articles. In fact, I previously wrote a post on JS performance optimization called [The Cost Of JavaScript](https://supercodepower.com/the-cost-of-javascript), which drew heavily from his talks and blog posts. His [career trajectory](https://addyosmani.com/bio/) is seriously impressive:
+Since I spent years working on web performance, I had to watch Chrome updates like a hawk, and Addy Osmani's name popped up constantly. He's written tons of great posts — in fact, an earlier post I put together on JS performance, [*The Cost Of JavaScript*](https://supercodepower.com/the-cost-of-javascript), drew heavily from his talks and articles. His [resume](https://addyosmani.com/bio/) is wild:
 
-- At 16, as an indie dev, he built XWebs - essentially "hand-coding a browser in C++"
-- In 2011, he created TodoMVC, an open-source project that became the go-to teaching project for frontend frameworks everywhere
-- After joining Chrome in 2012, he worked his way up to Senior Staff Engineering Manager, focusing on Chrome's DX (Developer Experience). His key contributions include:
-  - Chrome DevTools: hands down the best web debugging platform out there
+- At 16, as an indie dev, he built XWebs — basically "hand-writing a browser in C++."
+- In 2011, he created TodoMVC, which became the standard starter tutorial project for pretty much every frontend framework.
+- He joined Chrome in 2012 and worked his way up to Senior Staff Engineering Manager, leading Chrome's DX (Developer Experience) efforts, including:
+  - Chrome DevTools: hands down the best web debugging platform, bar none
   - Lighthouse: performance auditing tool
-  - Puppeteer: browser automation tool
-  - PWA, Core Web Vitals, MV3, Chrome DevTools MCP, and other Chrome features and ecosystem development
-- Beyond his day job, he's written multiple books and built numerous indie products
+  - Puppeteer: browser automation library
+  - PWA, Core Web Vitals, MV3, Chrome DevTools MCP, and a huge chunk of the Chrome developer ecosystem
+- On top of his day job, he's written several books and shipped plenty of indie products.
 
 <br />
 
-As you can see, he's made massive contributions to the web over the past decade (especially to the developer ecosystem). But at the end of 2025, he moved to the Google Cloud AI team - still focusing on DX, community operations, and impact building. The only difference? His focus shifted from **Chrome** to **Gemini**.
+For over a decade, he's been one of the biggest contributors to the web developer ecosystem through Chrome. Then at the end of 2025, he moved over to Google Cloud AI — still doing DX, community, and developer advocacy, except the product switched from **Chrome** to **Gemini**.
 
-You could argue this is just another smart move by a smart person, given where things are headed. But like I mentioned earlier, Addy loves sharing through his blog. After joining Cloud AI, he wrote 12 posts in just two months, mostly covering AI Agents and AI Coding. And given his background, he's that rare combination of someone with extensive management experience who still codes daily. So his articles **balance both developer and manager perspectives** - I personally found them pretty insightful.
+Sure, you could say it's just a smart person making another smart career move — the writing is on the wall. Still, Addy is a prolific blogger. Within two months of joining Cloud AI, he published 12 posts, mostly on AI Agents and AI Coding. And he's that rare person who has deep management experience *and* still writes code every day, so his writing **balances both the IC and manager perspectives**. I got a lot out of reading them.
 
-## Key Insights
+## Scattered Takeaways
 
 ### Taste
 
-There's this term "Taste" that's been trending lately. The basic idea is that since AI can generate code so fast now, replacing the manual coding work engineers used to do, what matters more is deciding what to build, which direction to take, and how to design the system.
+"Taste" has been a huge buzzword lately. The idea is that now that AI cranks out code so fast and replaces a lot of manual typing, deciding *what* to build, *where* to go, and *how* to design the system matters way more.
 
-Some people suggest translating "Taste" as **品味** (taste/refinement) or **审美** (aesthetics). The meaning is similar enough, but the problem is that these words are too broad and easily get mixed up with other contexts - like musical taste or artistic aesthetics. Plus, they're too vague. It's like critiquing a painting by simply saying "the aesthetics aren't great" - that's nowhere near as constructive as saying "the brushwork could be better, the composition has flaws, and here's how the colors could be improved."
+In Chinese, people often translate "Taste" as **品味** (taste) or **审美** (aesthetics). Close, sure, but the word is way too broad — it blurs into music taste or art aesthetics, and it's too vague to act on. Telling someone "this painting lacks aesthetics" is useless compared to saying "the brushwork is muddy, the composition is off-balance, and the colors could pop more."
 
-Addy actually explored this in his blog post [Your AI coding agents need a manager](https://addyosmani.com/blog/coding-agents-manager/). He explained the term from a management perspective. His take? **Taste is essentially a management skill in disguise**:
+Addy dug into this in [*Your AI coding agents need a manager*](https://addyosmani.com/blog/coding-agents-manager/), framing it through a management lens. His take: **Taste is really just a management skill in disguise**:
 
 > That is a manager skill in disguise: prioritization, saying no, defining success, running small experiments, and killing bad ideas quickly.
 
-These categories are much clearer. They break down the broad concept of "Taste" into specific directions. Before directing a Coding Agent to work, planning ahead based on these principles will get you much better results than just diving in blindly.
+That breaks a fuzzy buzzword down into concrete habits. Doing a bit of upfront planning around those criteria before unleashing a coding agent beats diving in blind every time.
 
 <br />
 
 ### Agentic Engineering
 
-Overall, possibly due to his long tenure as a manager, many of Addy's blogs are written from a management perspective - that is, **how to reliably coordinate multiple AI Agents to accomplish serious development work**.
+Probably because he's been a manager for so long, a lot of Addy's posts come from that angle: **how to reliably coordinate multiple AI Agents to ship serious software**.
 
-For example, in his recent article [Agentic Engineering](https://addyosmani.com/blog/agentic-engineering/), he argues that the term "vibe coding" is too vague. It's fine to use it in less critical scenarios (like MVP prototyping, personal scripts, or one-off tools), but using it for real production projects would clearly create ambiguity for other team members and managers.
+In [*Agentic Engineering*](https://addyosmani.com/blog/agentic-engineering/), he points out that "vibe coding" is way too loose a term. Fine for throwaway stuff — MVP prototypes, quick personal scripts, one-off tools — but bringing that label into a real production codebase just confuses teammates and managers.
 
-So what's the solution? It's actually the software engineering experience accumulated over decades: from development standards to code review processes, to final testing and delivery - everything needs strict engineering definitions and boundaries. The implementation can be handed off to AI, but **you have to take responsibility for the final delivery**. This isn't really any different from 1979:
+The fix isn't anything magical; it's the same software engineering discipline we've been building for decades: clear coding standards, proper PR/merge workflows, testing, and release gates. AI can do the implementation in the middle, but **you still own the final delivery**. Not that different from 1979:
 
 ![IBM Slide](https://image-1255652541.file.myqcloud.com/uPic/addy-osmani-ai-blog-ibm.png)
 
 <br />
 
-Of course, describing this serious engineering approach with the flippant term [vibe coding](https://x.com/karpathy/status/1886192184808149383) isn't appropriate - it should be called [agentic engineering](https://x.com/karpathy/status/2019137879310836075).
+Calling serious engineering work [vibe coding](https://x.com/karpathy/status/1886192184808149383) sounds too flippant — [agentic engineering](https://x.com/karpathy/status/2019137879310836075) fits much better.
 
 ![vibe - agentic](https://image-1255652541.file.myqcloud.com/uPic/addy-osmani-ai-blog-agentic.jpg)
 
-I bet most of you have encountered similar scenarios. If you hand all work over to AI and just type requirements in the input box without any engineering constraints, after multiple iterations the code explodes in entropy until even AI can't fix it anymore - not to mention whoever has to maintain it later. This just drains the project's life force. Only with engineering constraints can you maintain consistent AI programming speed, rather than hitting a cliff where iteration speed suddenly drops off.
+Most of us have probably lived through this already: hand everything to AI, type prompts into the chat box with zero engineering guardrails, and after a few rounds of iteration the codebase turns into such a mess that even the AI can't untangle it — let alone the next human who has to maintain it. You're basically borrowing against the project's future. Only with real engineering guardrails can you keep AI-assisted velocity steady instead of hitting a wall.
 
 <br />
 
 ### AI with DX
 
-Beyond the specific details, I think one of his development workflow diagrams is really good - it describes which stages of the traditional development process AI can impact and how it affects DX. This diagram is from his book [Beyond Vibe Coding](https://beyond.addy.ie/) (though to be fair, this book has a lot of AI-assisted content - I'd recommend just skimming it, you don't need to read it in depth).
+Beyond the individual essays, I really liked a workflow diagram he drew showing which parts of traditional software development AI affects and how it changes DX. It's from his book [*Beyond Vibe Coding*](https://beyond.addy.ie/) (fair warning: a lot of the book feels AI-assisted, so a quick skim is plenty — no need to read it cover to cover).
 
-First, he drew a development workflow diagram from the "pre-AI era":
+First, the pre-AI development loop:
 
 ![addy-osmani-ai-blog-dx-before-ai](https://image-1255652541.file.myqcloud.com/uPic/addy-osmani-ai-blog-dx-before-ai.svg)
 
-As shown above, traditional software development workflows actually consist of multiple nested loops:
+Traditional software engineering is basically a set of nested loops:
 
-- The Design Loop on the far left covers prep work before actual coding starts - things like solution research, architecture design, and breaking down the workflow
-- The Inner Loop in the middle is the coding phase where you write code word by word - this is what most programmers spend their time on
-- Submit Loop is the process of each MR submission, including Lint, Code Review, etc.
-- Outer Loop is the product-level iteration for major features - this is what CICD has mainly been optimizing
+- **Design Loop** on the left: prep work before writing code — research, architecture design, breaking down the plan.
+- **Inner Loop** in the middle: typing code token by token, where most devs spent the bulk of their time.
+- **Submit Loop**: opening MRs/PRs, running linters, doing code review.
+- **Outer Loop**: shipping major product iterations — what CI/CD has mostly been optimizing.
 
 <br />
 
-With Coding Agents in the picture, each stage and node in this traditional workflow gets accelerated to varying degrees:
+Once Coding Agents enter the picture, every loop speeds up to some degree:
 
 ![addy-osmani-ai-blog-dx-after-ai](https://image-1255652541.file.myqcloud.com/uPic/addy-osmani-ai-blog-dx-after-ai.svg)
 
-- In the Design Loop, ChatBot involvement and DeepResearch features speed up research time significantly. Planning is also being replaced by features like Claude Code's Plan functionality
-- The Inner Loop has been **completely replaced** by Coding Agents - there are tons of programming products doing this now
-- In Submit Loop, the Code Review stage also has various Agents doing reviews - there are already mature products for this
-- In Outer Loop, post-release resource utilization, performance regression prevention, and other scenarios can also leverage AI to consolidate repetitive work
+- **Design Loop**: Chatbots and DeepResearch speed up discovery, and features like Claude Code's Plan mode take over a chunk of planning.
+- **Inner Loop**: pretty much **completely taken over** by Coding Agents — there's no shortage of tools here.
+- **Submit Loop**: Code review already has mature review agents handling a lot of the pass.
+- **Outer Loop**: Post-release monitoring, resource utilization, and catching performance regressions can also be handed off to AI.
 
-From these changes, it's clear that only the "Thinking" step remains un-replaced so far. Everything else is either accelerated by standardized CICD processes or by Coding Agents. And isn't this "Thinking" step what a Manager (Agentic Engineering) does? Or to put it more bluntly, we still need a real human to take responsibility for the final outcome.
+Look at that diagram and one thing jumps out: **Thinking** is the only step that hasn't been replaced yet. Everything else is accelerated either by solid CI/CD or by Coding Agents. And that "Thinking" part is basically what the Manager (Agentic Engineering) role is. Or, to put it more bluntly, we still need a real human on the hook to take the blame when things go wrong.
 
 ## Wrapping Up
 
-The points I mentioned above are just the takeaways that resonated most with me from Addy's recent blog posts. I'd still recommend developers check out his recent blogs themselves - I'm sure different people will get different insights from them.
+Those are just the parts of Addy's recent posts that stuck with me. I'd definitely recommend reading his blog directly — everyone will pull different things out of it.
 
-At the end of the day, whether AI exists or not, building a robust, reusable system from an engineering perspective is incredibly tempting in any business scenario because it guarantees quality while improving overall delivery efficiency. Like the title says, **sometimes the trend is stronger than the individual** - so let's all get ready and experience this AI revolution together.
-
+With or without AI, building a solid, reusable engineering system that ships fast without sacrificing quality is always going to win. Like the title says, **the tide is stronger than any of us** — might as well get ready and ride this AI wave together.

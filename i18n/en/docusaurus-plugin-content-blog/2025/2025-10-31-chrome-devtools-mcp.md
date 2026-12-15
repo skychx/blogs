@@ -1,49 +1,48 @@
 ---
 slug: chrome-devtools-mcp
-title: 🦾 [Automation] Chrome DevTools MCP - A Technical Deep Dive
+title: "🦾 [Browser-Use] How Chrome DevTools MCP Works Under the Hood"
 authors: skychx
-description: Technical analysis of Chrome DevTools MCP implementation and capabilities
-tags: [AI, MCP, AI Agent, Chrome DevTools]
+description: Reading the source code and outputs of Chrome DevTools MCP to see how it works and where its limits are
+tags: [CDP, Browser-Use, AI Agent, MCP]
 ---
 
 import { HeroImage } from '@site/src/components/heroImage';
 
 <HeroImage name="cdm-hero.jpg" w={1919} h={744} />
 
-On September 23, 2025, Google released [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp), currently at version 0.9.0. Google positions it as an assistant for AI coding agents to handle debugging and performance testing, improving web development debug capabilities. See the official blog for use cases: [Chrome DevTools (MCP) for your AI agent](https://developer.chrome.com/blog/chrome-devtools-mcp).
+On September 23, 2025, Google released [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) (currently v0.9.0). Google positions it as a helper for AI coding assistants to debug pages and run performance audits — you can see some official demos in their announcement post, [Chrome DevTools (MCP) for your AI agent](https://developer.chrome.com/blog/chrome-devtools-mcp).
 
-This post analyzes Chrome DevTools MCP's implementation by examining the source code and MCP output, exploring its capabilities and limitations.
+This post digs into the source code and actual MCP outputs to see how `chrome-devtools-mcp` works under the hood and where its limits are.
 
 {/* truncate */}
 
 
-## Tool Categories
+## Tool Breakdown
 
-Based on its [MCP Tools](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md), the tools can be categorized as follows:
+Looking at its [MCP Tools](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md), everything falls into two buckets:
 
-- **Core Browser Operations**: These provide basic web page automation capabilities, forming the foundation for all browser MCPs. Users can perform web automation without using debugging features.
-  - **Navigation**: createPage, closePage, etc.
-  - **Input**: click, hover, and other page interactions
+- **Basic browser control**: the table-stakes automation layer shared by every Browser MCP. You can ignore all debugging tools and just use this part for browser automation.
+  - **Navigation**: `createPage`, `closePage`, etc.
+  - **Input**: `click`, `hover`, and other in-page actions.
 
-- **Debugging Capabilities**: This is the primary focus of chrome-devtools-mcp, providing basic debugging information exposure.
-  - **Emulation**: Currently limited, mainly network throttling, CPU slowdown simulation, and viewport sizing. These correspond to:
+- **Debugging**: the real selling point of `chrome-devtools-mcp`, exposing DevTools data to the agent.
+  - **Emulation**: still pretty thin right now — network throttling, CPU slowdown, and viewport resizing, mapping to these controls:
 ![cdm-perfs](https://image-1255652541.file.myqcloud.com/uPic/cdm-perfs.png)
-  - **Performance**: Collects performance trace data, equivalent to:
+  - **Performance**: records performance traces, matching this panel:
 ![cdm-cpu-network](https://image-1255652541.file.myqcloud.com/uPic/cdm-cpu-network.png)
-  - **Network**: Retrieves all network information for the current page
-  - **Debugging**: Retrieves console information, captures screenshots, and can inject JavaScript code
+  - **Network**: pulls network requests for the current page.
+  - **Debugging**: grabs console logs, takes screenshots, and runs injected JS.
 
 
-## Technical Implementation
+## Under the Hood
 
-Chrome DevTools MCP is built on **Puppeteer** underneath, so many features map directly to Puppeteer operations. Let's analyze the technical details of the tools.
+Underneath, `chrome-devtools-mcp` is built on **Puppeteer**, so most tools map pretty directly to Puppeteer calls. Let's walk through each group.
 
 ### Navigation
 
-Navigation has minimal wrapper functionality.
+There isn't much wrapping here.
 
-**Tab Management:**
-Uses `browser.pages()` API with basic numbering and activates tabs using `bringToFront()`. Active tabs are marked with `[selected]`:
+**Tab management** just calls `browser.pages()`, numbers each tab, activates tabs with `bringToFront()`, and tags the active one with `[selected]`:
 
 ```javascript
 const parts = [`## Pages`];
@@ -56,17 +55,19 @@ for (const page of context.getPages()) {
 }
 ```
 
-Response format:
+Which returns something like this to the model:
+
 ```javascript
 ## Pages
 0: https://developer.chrome.com/?hl=zh-cn
 1: https://www.baidu.com/ [selected]
 ```
 
-The wrapper is quite basic, lacking error handling and timeout management.
+It's a very thin wrapper — not much in the way of error handling or timeout guards.
 
-**Page Navigation:**
-Simple operations like `new_page`, `navigate_page`, `close_page`:
+<br />
+
+**Page navigation** (`new_page`, `navigate_page`, `close_page`, etc.) is equally bare-bones:
 
 ```javascript
 // new_page
@@ -85,13 +86,13 @@ await page.goto(request.params.url, {
 await context.closePage(request.params.pageIdx);
 ```
 
-Minimal wrapper with limited robustness features.
+Again, very thin — not much hardening yet.
 
 ### Input
 
-Chrome DevTools MCP uses DOM snapshots for click/drag/hover operations. Let's analyze the workflow with a simple click on Baidu's homepage.
+`chrome-devtools-mcp` drives `click`/`drag`/`hover` using DOM accessibility snapshots. Let's trace a simple click on Baidu's homepage:
 
-1. **Get DOM JSON tree** using Puppeteer's accessibility API:
+1. Grab the accessibility JSON tree via Puppeteer:
 
 ```javascript
 const rootNode = await page.accessibility.snapshot({
@@ -99,7 +100,7 @@ const rootNode = await page.accessibility.snapshot({
 });
 ```
 
-2. **Assign IDs to each node** for easy reference:
+2. Walk the tree and assign a sequential ID to every node for formatting and lookup:
 
 ```typescript
 let idCounter = 0;
@@ -107,9 +108,9 @@ const idToNode = new Map<string, TextSnapshotNode>();
 const assignIds = (node: SerializedAXNode): TextSnapshotNode => {
  const nodeWithId: TextSnapshotNode = {
    ...node,
-   id: `${snapshotId}_${idCounter++}`, // Assign ID
+   id: `${snapshotId}_${idCounter++}`, // assign ID
    children: node.children
-     ? node.children.map(child => assignIds(child)) // Recursive DOM tree processing
+     ? node.children.map(child => assignIds(child)) // walk tree recursively
      : [],
  };
  idToNode.set(nodeWithId.id, nodeWithId);
@@ -117,35 +118,41 @@ const assignIds = (node: SerializedAXNode): TextSnapshotNode => {
 };
 ```
 
-| Before snapshot processing | After snapshot processing |
-| ------------------------- | ------------------------ |
+| Raw snapshot | Formatted snapshot |
+| ------------ | ------------------ |
 | ![](https://image-1255652541.file.myqcloud.com/uPic/cdm-before-snapshot.png) | ![](https://image-1255652541.file.myqcloud.com/uPic/cdm-after-snapshot.png) |
 
-3. **Execute action operations**: To click the "新闻" (News) button, locate `uid=1_1 link "新闻"` and execute:
+3. Execute the action — say we want to click the "新闻" (News) link. The model spots `uid=1_1 link "新闻"`, passes `1_1`, and the MCP runs:
 
 ```javascript
 const node = this.#textSnapshot?.idToNode.get(uid); // uid="1_1"
-// Get DOM handle via node.elementHandle
+// Puppeteer can resolve a DOM ElementHandle straight from the AX node
 const handle = await node.elementHandle();
 
 await handle.asLocator().click({ count: 1 });
 ```
 
-Other actions follow the same pattern: **get snapshot** -> **analyze intent to get uid** -> **get DOM via uid and execute action**.
+<br />
 
-This approach's advantage is using Puppeteer's accessibility API directly (instead of browser-use injecting JS for custom formatting), making it more universal. The disadvantage is potentially large snapshots that consume significant context.
+Every other input action follows the same loop: **take snapshot** → **pick a `uid`** → **resolve DOM handle and act**.
+
+The upside is simplicity and generality — it uses Puppeteer's built-in accessibility API directly instead of injecting custom JS like `browser-use` does. The downside is that snapshots can get pretty huge and eat a lot of context window.
 
 ### Emulation
 
-Simple functionality using Puppeteer APIs to simulate slow networks, slow CPU, and adjust viewport size. Basic MCP wrapper without complex logic or context handling.
+Pretty trivial — just thin MCP wrappers over Puppeteer's network throttling, CPU throttling, and viewport resize APIs. Not much logic or context formatting to talk about, so skipping ahead.
 
 ### Performance
 
-This is a key MCP feature for performance measurement and testing. The implementation is straightforward: start/stop performance tracing via Puppeteer APIs:
+This is one of the headline features: performance profiling and auditing. Let's see how it actually works.
+
+<br />
+
+Implementation-wise, it's just Puppeteer's tracing start/stop APIs:
 
 ![](https://image-1255652541.file.myqcloud.com/uPic/cdm-icons.png)
 
-Instead of sending complete trace data to the model (10-100MB JSON files), it outputs a **performance report template**:
+Of course, it can't dump a raw trace straight into the LLM (a full trace is easily 10–100 MB of JSON), so instead it formats the trace into a **canned performance report template**:
 
 ```markdown
 ## Summary of Performance trace findings:
@@ -191,7 +198,7 @@ Available insights:
   - insight name: ThirdParties
     description: 3rd party code can significantly impact load performance. [Reduce and defer loading of 3rd party code](https://web.dev/articles/optimizing-content-efficiency-loading-third-party-javascript/) to prioritize your page's content.
     relevant trace bounds: {min: 771626513396, max: 771628820176}
-    example question: Which third parties are having the largest impact on your page performance?
+    example question: Which third parties are having the largest impact on my page performance?
 
 ## Details on call tree & network request formats:
 Information on performance traces may contain main thread activity represented as call frames and network requests.
@@ -248,7 +255,11 @@ Durations (all in milliseconds):
 The order of headers corresponds to an internal fixed list. If a header is not present, its value will be empty.
 ```
 
-Another use case is getting specific metrics via `performance_analyze_insight`, like LCP data from trace files. These are also **pre-defined templates**:
+That summary template exposes the standard high-level metrics and gives you a fairly complete overview.
+
+<br />
+
+You can also drill into a specific insight via `performance_analyze_insight` — for instance, pulling the LCP breakdown from the trace. That's also rendered from a **preset template**:
 
 ```markdown
 # performance_analyze_insight response
@@ -316,34 +327,41 @@ We can break this time down into the 4 phases that combine to make the LCP time:
 - https://web.dev/articles/optimize-lcp
 ```
 
-Notably, these templates aren't in the MCP code but reuse DevTools code directly:
+Notably, those templates don't even live in the MCP repo — they're imported directly from Chrome DevTools itself:
 
 ![](https://image-1255652541.file.myqcloud.com/uPic/cdm-import.png)
 
-The performance testing workflow:
-- Collect complete trace data
-- Generate summary from trace data
-- Get specific metric templates (LCP/FCP, etc.) on demand
+<br />
 
-From my perspective, Chrome DevTools MCP's performance testing is essentially **pre-packaged analysis**. Its current capability ceiling is Lighthouse.
+So the whole performance flow is:
 
-Having done extensive performance optimization work, I'm familiar with DevTools' performance tools. MCP provides performance optimization suggestions from [web.dev](https://web.dev) (a benefit of Google's official support). If integrated into development workflows, it might solve some basic performance optimization issues.
+- Record a full trace
+- Generate a Summary from the trace
+- Pull specific metric templates (LCP, FCP, etc.) on demand
 
-For complex performance problems, MCP's current capabilities are insufficient. A 100MB trace file provides only a few facets (Summary/LCP/FCP), which is inadequate for comprehensive understanding.
+<br />
+
+In my view, `chrome-devtools-mcp`'s performance auditing is basically **pre-packaged TV dinners** — its ceiling right now is Lighthouse.
+
+Having spent a long time doing web performance optimization, I know DevTools' performance panel pretty well. The recommendations MCP surfaces are pulled straight from [web.dev](https://web.dev) (one real perk of being an official Google project — asset reuse). Hook it into your dev workflow and it'll catch low-hanging perf issues fine.
+
+For genuinely gnarly performance problems, though, it's nowhere near enough. Out of a 100 MB trace, MCP only hands the model a handful of pre-sliced views (Summary, LCP, FCP), and you simply can't get the full picture from a few fixed slices.
 
 ### Network
 
-Two APIs: `list_network_requests` (lists all network requests) and `get_network_request` (details of specific requests).
+Two tools: `list_network_requests` for the request list, and `get_network_request` for inspecting a single request.
 
-Core functionality is one line of code: collect all network data via Puppeteer:
+The core is literally one line of Puppeteer code listening for requests:
 
 ```javascript
 page.on('request', request => collect(request));
 ```
 
-With complete network data, full/filtering/details can be provided with proper formatting.
+Once everything is collected, listing, filtering, and formatting details is trivial.
 
-Example network response summary from Baidu homepage:
+<br />
+
+Here's the full `list_network_requests` output from Baidu's homepage:
 
 ```markdown
 # list_network_requests response
@@ -363,7 +381,9 @@ https://mbdp02.bdstatic.com/pcnews/static/fisp_static/common/lib/mod_b818356.js 
 https://mbdp02.bdstatic.com/pcnews/static/fisp_static/news/focustop/focustop_b924ecb.js GET [success - 200]
 ```
 
-Example HTTP request details:
+<br />
+
+And the request/response details for a single HTTP request:
 
 ```markdown
 # get_network_request response
@@ -403,26 +423,28 @@ Status:  [failed - 304]
 !function(e,t){function n(e){var t...
 ```
 
-This data is straightforward without pre-processing: lists all network requests and prints HTTP headers/bodies.
+<br />
+
+No fancy pre-processing here — it just lists all requests and prints out the HTTP headers and body.
 
 ### Debugging
 
-Debugging features are diverse. Let's categorize them.
+This category is a grab bag, so let's break it down one by one.
 
 #### evaluate_script
 
-Injects JavaScript into pages for execution and returns results.
+Injects a snippet of JS into the page, runs it, and returns the result.
 
 #### list_console_messages
 
-Monitors console and error events via two lines of code:
+Two lines at its core — subscribe to `console` and `pageerror` and collect everything:
 
 ```javascript
 page.on('console', event => collect(event));
 page.on('pageerror', event => collect(event));
 ```
 
-Baidu homepage console data comparison between DevTools and MCP shows consistency:
+Comparing DevTools' Console against the MCP response on Baidu's homepage, they match one-to-one:
 
 ![](https://image-1255652541.file.myqcloud.com/uPic/cdm-error-log.png)
 
@@ -439,21 +461,23 @@ Error> Failed to load resource: the server responded with a status of 500 (Inter
 
 #### take_screenshot
 
-Basic screenshot functionality for current page or DOM elements using Puppeteer APIs.
+Captures a screenshot of the current page or a specific DOM element. Straight Puppeteer wrapper, nothing special.
 
 
-## Conclusion
+## Wrap-Up
 
-From a **core browser automation** perspective, Chrome DevTools MCP is quite basic. Many features are entry-level - functional but not advantageous compared to other browser MCPs (though Google's official backing might be an advantage). These capabilities might suffice for basic web debugging needs.
+For **basic browser automation**, `chrome-devtools-mcp` is pretty bare-bones — entry-level at best. It works, sure, but it doesn't have much of an edge over other Browser MCPs (unless you count the official Google badge). Still, if your goal is just helping devs debug pages, it's probably enough.
 
-From a **debugging capabilities** perspective, Chrome DevTools MCP can reuse ChromeDevTools team's work, ensuring long-term maintenance stability. However, current debugging capabilities are **limited**:
+For **debugging**, reusing code directly from the Chrome DevTools team gives it solid long-term maintainability. Right now, though, what it actually exposes is still **pretty limited**:
 
-- Can detect console warning/error logs for code optimization
-- Can analyze network information for network problem diagnosis
-- Can handle basic performance optimization, but the analysis ceiling is Lighthouse. Performance optimization is complex, and the current implementation may not be very helpful
+- Reads console warnings and errors so the agent can fix code accordingly
+- Inspects network requests for basic network debugging
+- Runs basic performance audits — capped at Lighthouse level, which isn't much help once performance problems get genuinely complex
 
-Other basic debugging capabilities are missing, like Element debugging for analyzing complex CSS. Even with screenshots, getting true details is difficult.
+<br />
+
+Other core debugging panels aren't there at all — like Elements inspection for untangling gnarly CSS layouts. Even with screenshots, the model can't see computed styles and ends up purely guessing.
 
 ![](https://image-1255652541.file.myqcloud.com/uPic/cdm-elements.png)
 
-Advanced debugging features (Animations, Rendering, etc.) are unlikely to be added soon, as the core functionality needs significant refinement and optimization.
+As for more advanced panels (Animations, Rendering, etc.), I wouldn't hold my breath — the basics still need a lot of polish before anything like that lands.

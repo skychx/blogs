@@ -1,8 +1,8 @@
 ---
 slug: get-base64-image-meta-info
-title: ⚡️ [Performance Optimization] How to Efficiently Get Meta Information from Base64 Images
+title: "⚡️ [Performance] How to Read Base64 Image Metadata Without Decoding the Whole Thing"
 authors: skychx
-description: How to efficiently get meta information from base64 images
+description: How to efficiently extract MIME type and dimensions from base64-encoded images
 tags: [Web Performance, image]
 ---
 
@@ -10,26 +10,26 @@ import { HeroImage } from '@site/src/components/heroImage';
 
 <HeroImage name="get-base64-image-meta-info-hero-image.jpg" w={1920} h={773} />
 
-Hello everyone, it's been over a year since my blog was last updated. I guess the SEO ranking has dropped completely, and I don't know how many people will see this in the end.
+Hey everyone — it's been over a year since my last post. My SEO ranking has probably tanked by now, so who knows how many people will even see this.
 
-Starting from May last year, due to organizational structure changes at work, I shifted from the performance optimization field to AI. Due to confidentiality agreements, I can't say much about the specific content, so I haven't updated for a long time. This year, my work direction has changed again, mainly focusing on GUI Agent work.
+Back in May last year, an org change at work shifted me from web performance over to AI. Because of NDAs I couldn't really talk about what I was working on, which is why the blog went quiet for so long. This year my focus shifted again, mostly onto GUI Agents.
 
-A year has passed, but the programming field has undergone earth-shaking changes. With the launch of tools like Cursor/Claude Code, everyone has basically broken free from the constraints of traditional programming methods (let's not worry about whether the generated code is correct, just ask if it's fast or not); many departments are not satisfied with the efficiency gains from external programming tools and have started building their own internal Agents, attempting to double efficiency in both business and engineering. Since my recent work involves more collaboration with large model teams, I feel this more deeply, and I'll have opportunities to share my insights slowly in the future.
+It's only been a year, yet software engineering feels like a completely different world. With Cursor, Claude Code, and the like, pretty much everyone has moved on from hand-typing every line of code (never mind whether the output is always right — you can't deny it's fast). Plenty of teams aren't even satisfied with off-the-shelf coding tools anymore and are building their own internal agents to speed up both product and engineering. Working closely with foundation model teams lately has made this shift feel even more real — I'll write more about that when I get the chance.
 
 <br />
 
 {/* truncate */}
 
-Aside from the above greetings, today's technical topic will be something simple.
+Small talk aside, today's topic is a pretty simple technical trick.
 
-Since the development of "multimodal large models," passing image content to models has become an unavoidable topic in various Agent systems. For some security considerations, some large models early on only supported base64-encoded image uploads, making the post body of network requests extremely long and cumbersome.
+Ever since multimodal LLMs took off, passing images to models has become a staple in every agent stack. For security reasons, some early model APIs only accepted base64-encoded images, turning HTTP POST bodies into massive walls of text.
 
-With the introduction of concepts like computer use and browser use in 2024, these related Agents will involve a large number of screenshots, then send these screenshots to large models for decision-making and to provide actions for the next loop. Most of these screenshots exist in base64 format, and related GUI Agents need to read meta information like "format/width/height" from these base64 images, then perform a series of logical processing.
+Then in 2024, Computer-Use and Browser-Use came along. Those agents take screenshots constantly and send them to the model to decide the next action in the loop. Most of those screenshots are passed around as base64 strings, and the agent often needs basic metadata — format, width, height — before doing anything else with them.
 
 
-## Conventional Approach
+## The Usual Approach
 
-If the Agent's tech stack is JS/TS, the conventional processing flow is to first convert the base64 image entirely to a binary image, then use image processing libraries like [jimp](https://jimp-dev.github.io/jimp/)/[sharp](https://sharp.pixelplumbing.com/) to extract relevant meta information (directly requesting tasks from Claude Code actually follows a similar processing method).
+If your agent is written in JS/TS, the default move is to decode the entire base64 string into a binary buffer and hand it to an image library like [jimp](https://jimp-dev.github.io/jimp/) or [sharp](https://sharp.pixelplumbing.com/) to read the metadata (if you just ask Claude Code to write it, that's basically what it'll give you too):
 
 ```typescript
 // Jimp
@@ -49,52 +49,52 @@ const metadata = await sharp(imageBuffer).metadata();
 console.log(metadata.format, metadata.width, metadata.height)
 ```
 
-This approach has no problem in terms of **final results**, but it has the following shortcomings in **performance and efficiency**:
+In terms of **output**, this works fine. In terms of **performance and overhead**, it has two obvious downsides:
 
-- Including general image libraries like jimp increases bundle size, but only uses very few features - it's like using a cannon to shoot a mosquito
-- Full conversion to binary brings unnecessary memory increases. For example, a 4MB base64 image will increase memory by 3MB after conversion to binary. If the library internally decodes to common bitmap formats like BMP, memory will fluctuate by ten to几十MB depending on width/height/bit depth
-
-<br />
-
-
-## Performance Optimization
-
-Based on previous experience, for original base64 images, the main meta information we need to obtain is mime, width, and height. All image formats have very rigorous RFC definitions to ensure they can flow and be encoded/decoded across all platforms. And the meta information we need to obtain is recorded in the **header chunk** of the image's binary format, so we just need to find the relevant position and read it to get the data we want.
+- Pulling in a full-blown image library like `jimp` bloats your bundle just to read three fields — total overkill.
+- Decoding the entire image to binary wastes memory. A 4MB base64 string turns into a 3MB buffer, and if the library decodes it into an uncompressed bitmap internally, memory can spike by tens of megabytes depending on resolution and bit depth.
 
 <br />
 
 
-### Basic Principles
+## Doing It Faster
 
-This is rather abstract, so let's take the classic PNG image as an example to look at its binary composition.
+All we actually need from a raw base64 image is `mime`, `width`, and `height`. Every image format has a strict RFC spec so decoders across platforms can agree on how to read it, and all that metadata lives right at the front in the binary **header chunk**. So we only need to find the right byte offsets and read those few bytes.
+
+<br />
+
+
+### How It Works
+
+To make this concrete, let's look at the binary layout of a standard PNG file:
 
 <p>
 <img src="https://image-1255652541.file.myqcloud.com/uPic/corkami-pics-png.png" alt="corkami-pics-png" width="80%" />
 </p>
 
-From the above image, we can see that a PNG image mainly consists of 4 parts:
+A PNG file has four main parts:
 
-- **signature**: The magic number of PNG images, fixed as `\x89PNG\r\n^Z\n`, so decoders can quickly determine the data type through the first 8 bytes
-- **IHDR**: image header chunk, which marks various meta information like width/height/bit depth, etc.
-- **IDAT**: image data chunk, PNG data content, ignored here as it's not the focus of this article
-- **IEND**: image trailer chunk, marking the end of the PNG image. Actually, additional information can be appended after PNG ends (for related techniques, see [Hot Update-Steganography](https://supercodepower.com/how-to-hide-bundle#11-%E9%9A%90%E5%86%99%E6%9C%AF%E5%BD%93%E4%BB%A3%E7%89%B9%E6%B4%9B%E4%BC%8A%E6%98%A8%E9%A9%AC))
+- **signature**: the PNG magic number, always `\x89PNG\r\n^Z\n`. Decoders check these first 8 bytes to identify the file type immediately.
+- **IHDR**: the image header chunk, which holds metadata like width, height, and bit depth.
+- **IDAT**: the actual image pixel data (we don't need this here).
+- **IEND**: the trailer chunk marking the end of the PNG. You can actually tack arbitrary data onto the end after `IEND` (if you're curious, see [Hot Update & Steganography](https://supercodepower.com/how-to-hide-bundle#11-%E9%9A%90%E5%86%99%E6%9C%AF%E5%BD%93%E4%BB%A3%E7%89%B9%E6%B4%9B%E4%BC%8A%E6%9C%A8%E9%A9%AC)).
 
-
-<br />
-
-From the above content, we can see that for PNG images:
-
-- We only need to read the first 8 bytes to quickly determine the mime type of the base64 image
-- Directly reading the content at bytes 10+4 and 14+4 can determine the width and height of the PNG image
-
-In other words, for **PNG images of any size, we only need to read the first 23 bytes to get mime & width & height**. The same applies to other image formats.
 
 <br />
 
-The binary formats of other images are as follows:
+So for a PNG:
 
-| Format | Binary Format Analysis                                        |
-| ------ | ------------------------------------------------------------ |
+- Reading the first 8 bytes is enough to identify the MIME type.
+- Reading bytes 16–19 and 20–23 (i.e. `10+4` and `14+4` from the chunk start) gives you width and height.
+
+That means **no matter how huge a PNG is, you only need the first 24 bytes to get its MIME type, width, and height**. Other formats work the same way.
+
+<br />
+
+Here are binary layout references for the other common formats:
+
+| Format | Binary Layout Reference                                     |
+| ------ | ----------------------------------------------------------- |
 | PNG    | https://github.com/corkami/pics/blob/master/binary/PNG.png  |
 | JPEG   | https://github.com/corkami/pics/blob/master/binary/JPG.png  |
 | GIF    | https://github.com/corkami/pics/blob/master/binary/GIF.png  |
@@ -104,11 +104,11 @@ The binary formats of other images are as follows:
 <br />
 
 
-### Getting the Type
+### Detecting the Image Type
 
-As mentioned earlier, we can determine the mime type through the image's **Magic Number**.
+As mentioned above, the **Magic Number** tells us the MIME type.
 
-It's worth noting that many base64 images will have a DataURI prefix added (like `data:image/png;base64,iVBOR...`), and the mimeType in this prefix is not necessarily accurate. For example, the image below claims it's PNG in the prefix, but it's actually WebP (the browser still displays it correctly based on the Magic Number):
+One gotcha: base64 images often come with a Data URI prefix like `data:image/png;base64,iVBOR...`, and you can't always trust the MIME type in that prefix. For example, the image below claims to be a PNG in its header, when it's actually a WebP (browsers still render it fine because they sniff the magic number):
 
 <p>
 <img src="https://image-1255652541.file.myqcloud.com/uPic/webp-fake-png.png" alt="webp-fake-png" width="100%" />
@@ -116,7 +116,7 @@ It's worth noting that many base64 images will have a DataURI prefix added (like
 
 <br />
 
-After converting Magic Number to base64 strings, because Magic Number is fixed, the converted string is also fixed. Generally, we only need to match the first 8 characters (which is the first 6 bytes) to quickly determine the image type:
+Because the magic number bytes are fixed, their base64-encoded prefix is fixed too. Matching just the first 8 base64 characters (the first 6 bytes) is enough to identify the format:
 
 ```typescript
 const IMAGE_TYPE_MAP = new Map<string, ImageType>([
@@ -139,11 +139,11 @@ for (const [signature, type] of IMAGE_TYPE_MAP) {
 <br />
 
 
-### Getting Width and Height
+### Reading Width and Height
 
-Getting width and height is slightly more troublesome because, unlike Magic Number which is always at the very beginning, each image specification is somewhat different, but the final solutions are all similar, generally described within the first 32 bytes. We can take only the first n characters of base64, then convert to binary and read the data at relevant positions. This approach has much smaller memory increments than full image conversion.
+Dimensions are a tiny bit more work because, unlike magic numbers, every format puts them at a slightly different offset. Still, the pattern is the same — they almost always sit within the first ~32 bytes. We just slice the first `n` characters of the base64 string, decode that tiny slice to binary, and read the bytes we care about. The memory overhead is negligible compared to decoding the whole image.
 
-Let's take PNG images as an example. From the [PNG RFC](https://datatracker.ietf.org/doc/html/rfc2083), we know that PNG stores data in **big-endian order** (high-order bytes first), and width and height each occupy **4 bytes**. Taking PNG's width as an example, it occupies `bytes[16]`, `bytes[17]`, `bytes[18]`, `bytes[19]`.
+Taking PNG again: per the [PNG RFC](https://datatracker.ietf.org/doc/html/rfc2083), integers are stored in **big-endian** (network byte order), and width and height are **4 bytes** each. Width lives at `bytes[16]`, `bytes[17]`, `bytes[18]`, `bytes[19]`.
 
 <p>
 <img src="https://image-1255652541.file.myqcloud.com/uPic/corkami-pics-png-header-chunk.png" alt="corkami-pics-png-header-chunk" width="100%" />
@@ -155,27 +155,27 @@ Let's take PNG images as an example. From the [PNG RFC](https://datatracker.ietf
 
 <br />
 
-Assuming the width value is `1920` (decimal), which is `0x00000780` in hexadecimal, and the 32-bit binary representation is `00000000 00000000 00000111 10000000`, then the storage relationship in PNG would be:
+Say the width is `1920` (`0x00000780` in hex, or `00000000 00000000 00000111 10000000` in 32-bit binary). In the PNG header it's laid out as:
 
-- `bytes[16]` = `0x00` (binary `00000000`)
-- `bytes[17]` = `0x00` (binary `00000000`)
-- `bytes[18]` = `0x07` (binary `00000111`)
-- `bytes[19]` = `0x80` (binary `10000000`)
-
-<br />
-
-So to combine the discrete `bytes[16]`, `bytes[17]`, `bytes[18]`, `bytes[19]` into a 32-bit integer in big-endian order, we first need to do left shift operations to unify them as 32 bits:
-
-| Bits      | Original (8-bit) | Operation (left shift) | After shift (32-bit)                 |
-| --------- | ---------------- | --------------------- | ------------------------------------ |
-| bytes[16] | 00000000         | \<\< 24               | 00000000 00000000 00000000 00000000 |
-| bytes[17] | 00000000         | \<\< 16               | 00000000 00000000 00000000 00000000 |
-| bytes[18] | 00000111         | \<\< 8                | 00000000 00000000 00000111 00000000 |
-| bytes[19] | 10000000         | no shift              | 00000000 00000000 00000000 10000000 |
+- `bytes[16]` = `0x00` (`00000000`)
+- `bytes[17]` = `0x00` (`00000000`)
+- `bytes[18]` = `0x07` (`00000111`)
+- `bytes[19]` = `0x80` (`10000000`)
 
 <br />
 
-Finally, merge all results with bitwise OR:
+To pack those four separate bytes back into a 32-bit big-endian integer, we left-shift each byte into position:
+
+| Byte      | Raw (8-bit) | Shift    | Shifted (32-bit)                    |
+| --------- | ----------- | -------- | ----------------------------------- |
+| bytes[16] | 00000000    | \<\< 24  | 00000000 00000000 00000000 00000000 |
+| bytes[17] | 00000000    | \<\< 16  | 00000000 00000000 00000000 00000000 |
+| bytes[18] | 00000111    | \<\< 8   | 00000000 00000000 00000111 00000000 |
+| bytes[19] | 10000000    | no shift | 00000000 00000000 00000000 10000000 |
+
+<br />
+
+Then combine them with bitwise OR:
 
 ```typescript
   00000000 00000000 00000000 00000000  (bytes[16])
@@ -188,7 +188,7 @@ Finally, merge all results with bitwise OR:
 
 <br />
 
-Written as actual code, it looks like this:
+In actual code, it's just a few lines:
 
 ```typescript
 export function parsePngDimensions(bytes: Uint8Array): ImageDimensions {
@@ -204,13 +204,13 @@ const binaryHeader = new Uint8Array(Buffer.from(header, 'base64'));
 const { width, height } = parsePngDimensions(binaryHeader);
 ```
 
-Following the same logic, just paying attention to byte order and the position of width/height in the actual binary data, you can parse various image formats one by one. For this tedious work, you just need to give the above logic to Claude Code/Cursor plus the corresponding RFC references, and it can directly generate parsing code for other image formats.
+Using the same idea — just watching endianness and byte offsets — you can parse every other image format too. For that tedious part, handing the pattern above plus the relevant RFC links to Claude Code or Cursor will get you the parsers for the remaining formats pretty quickly.
 
-Of course, the generated code might have errors, and this requires spending some time on manual review and adding unit tests. This part is actually the most time-consuming in the overall work because AI currently can't take responsibility.
+Of course, generated code can have subtle bugs, so you still have to review it carefully and write solid unit tests. That part actually takes the most time — because AI still can't take the blame when production breaks.
 
 <br />
 
 
-## Summary
+## Wrap-Up
 
-Using this approach can effectively control the **memory increment to within a few dozen bytes** when reading meta information, optimizing overall performance.
+With this approach, reading image metadata from a base64 string keeps **memory overhead down to a few dozen bytes** instead of decoding megabytes of image data.
