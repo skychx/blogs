@@ -1,0 +1,54 @@
+{
+  "link.title.🧭 项目导航": {
+    "message": "🧭 Navigation",
+    "description": "The title of the footer links column with title=🧭 项目导航 in the footer"
+  },
+  "link.title.🌐 社交账号": {
+    "message": "🌐 Social",
+    "description": "The title of the footer links column with title=🌐 社交账号 in the footer"
+  },
+  "link.title.👨‍💻 交流": {
+    "message": "👨‍💻 Contact",
+    "description": "The title of the footer links column with title=👨‍💻 交流 in the footer"
+  },
+  "link.item.label.博客 tags": {
+    "message": "Blog Tags",
+    "description": "The label of footer link with label=博客 tags linking to tags/"
+  },
+  "link.item.label.React Native 升级指南": {
+    "message": "React Native Upgrade Guide",
+    "description": "The label of footer link with label=React Native 升级指南 linking to docs/react-native-upgrade/index"
+  },
+  "link.item.label.web scraper 零行代码写爬虫": {
+    "message": "No-Code Web Scraping",
+    "description": "The label of footer link with label=web scraper 零行代码写爬虫 linking to https://www.cnblogs.com/web-scraper/"
+  },
+  "link.item.label.掘金：卤代烃实验室": {
+    "message": "Juejin: skychx's Lab",
+    "description": "The label of footer link with label=掘金：卤代烃实验室 linking to https://juejin.im/user/43636193770071"
+  },
+  "link.item.label.公众号：卤代烃实验室": {
+    "message": "WeChat Official Account",
+    "description": "The label of footer link with label=公众号：卤代烃实验室 linking to https://image-1255652541.file.myqcloud.com/uPic/20190709220018.png"
+  },
+  "link.item.label.segmentfault：卤代烃": {
+    "message": "SegmentFault: skychx",
+    "description": "The label of footer link with label=segmentfault：卤代烃 linking to https://segmentfault.com/u/skychx"
+  },
+  "link.item.label.知乎": {
+    "message": "Zhihu",
+    "description": "The label of footer link with label=知乎 linking to https://www.zhihu.com/people/egglabs"
+  },
+  "link.item.label.GitHub": {
+    "message": "GitHub",
+    "description": "The label of footer link with label=GitHub linking to https://github.com/skychx"
+  },
+  "link.item.label.微信": {
+    "message": "WeChat",
+    "description": "The label of footer link with label=微信 linking to https://image-1255652541.file.myqcloud.com/uPic/IMG_6752.JPG"
+  },
+  "copyright": {
+    "message": "<a href=\"https://beian.miit.gov.cn/\" id=\"beian\" target=\"_blank\">晋ICP备19004813号-2</a>",
+    "description": "The footer copyright"
+  }
+}

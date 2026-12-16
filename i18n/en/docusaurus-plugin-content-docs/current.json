@@ -1,0 +1,42 @@
+{
+  "version.label": {
+    "message": "Next",
+    "description": "The label for version current"
+  },
+  "sidebar.react-native-upgrade.category.React Native 升级指南": {
+    "message": "React Native Upgrade Guide",
+    "description": "The label for category 'React Native 升级指南' in sidebar 'react-native-upgrade'"
+  },
+  "sidebar.react-native-upgrade.category.React Native 性能优化": {
+    "message": "React Native Performance",
+    "description": "The label for category 'React Native 性能优化' in sidebar 'react-native-upgrade'"
+  },
+  "sidebar.react-native-upgrade.link.RN 初始化——Native 篇": {
+    "message": "RN Init — Native",
+    "description": "The label for link 'RN 初始化——Native 篇' in sidebar 'react-native-upgrade', linking to '../../react-native-performance-native'"
+  },
+  "sidebar.react-native-upgrade.link.RN 初始化——JS 篇": {
+    "message": "RN Init — JS",
+    "description": "The label for link 'RN 初始化——JS 篇' in sidebar 'react-native-upgrade', linking to '../../react-native-performance-js'"
+  },
+  "sidebar.react-native-upgrade.link.RN 运行时——Render 篇": {
+    "message": "RN Runtime — Render",
+    "description": "The label for link 'RN 运行时——Render 篇' in sidebar 'react-native-upgrade', linking to '../../react_native_performance_optimization_guides'"
+  },
+  "sidebar.cs-toys.category.十天自制软渲染器": {
+    "message": "Build a Software Renderer in 10 Days",
+    "description": "The label for category '十天自制软渲染器' in sidebar 'cs-toys'"
+  },
+  "sidebar.cs-toys.category.TypeScript 数据结构": {
+    "message": "TypeScript Data Structures",
+    "description": "The label for category 'TypeScript 数据结构' in sidebar 'cs-toys'"
+  },
+  "sidebar.learn.category.技术课程": {
+    "message": "Tech Courses",
+    "description": "The label for category '技术课程' in sidebar 'learn'"
+  },
+  "sidebar.learn.category.技术书籍": {
+    "message": "Tech Books",
+    "description": "The label for category '技术书籍' in sidebar 'learn'"
+  }
+}

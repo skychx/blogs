@@ -10,10 +10,14 @@ const {themes} = require('prism-react-renderer');
 const lightCodeTheme = themes.github;
 const darkCodeTheme = themes.dracula;
 
-/** @type {import('@docusaurus/types').Config} */
-const config = {
-  title: "卤代烃实验室",
-  tagline: "卤代烃实验室",
+async function createConfig() {
+  const rehypeKatex = (await import("rehype-katex")).default;
+  const isEn = process.env.DOCUSAURUS_CURRENT_LOCALE === "en";
+
+  /** @type {import('@docusaurus/types').Config} */
+  const config = {
+    title: isEn ? "skychx's Lab" : "卤代烃实验室",
+    tagline: isEn ? "skychx's Lab" : "卤代烃实验室",
   url: "https://supercodepower.com",
   onBrokenLinks: "log", // build 过程中遇到可能无法访问的网站时打印提示
   baseUrl: "/",
@@ -86,11 +90,15 @@ const config = {
           label: "⚛️ React Native 进阶",
           position: "left",
         },
-        {
-          href: "https://www.cnblogs.com/web-scraper/",
-          label: "🕷️ 零代码写爬虫",
-          position: "left",
-        },
+        ...(!isEn
+          ? [
+              {
+                href: "https://www.cnblogs.com/web-scraper/",
+                label: "🕷️ 零代码写爬虫",
+                position: "left",
+              },
+            ]
+          : []),
         {
           type: "localeDropdown",
           position: "right",
@@ -181,7 +189,7 @@ const config = {
           // routeBasePath: '/',
           sidebarPath: require.resolve("./sidebars.js"),
           remarkPlugins: [remarkMath],
-          rehypePlugins: [[rehypeImageSize, {siteDir: __dirname}]],
+          rehypePlugins: [[rehypeImageSize, {siteDir: __dirname}], rehypeKatex],
           // Please change this to your repo.
           // editUrl: 'https://github.com/facebook/docusaurus/edit/master/website/',
           showLastUpdateTime: true,
@@ -196,10 +204,10 @@ const config = {
           routeBasePath: "/",
           feedOptions: {
             type: "all",
-            copyright: `Copyright © ${new Date().getFullYear()} 超级码力`,
+            copyright: `Copyright © ${new Date().getFullYear()} ${isEn ? "skychx's Lab" : "超级码力"}`,
           },
           remarkPlugins: [remarkMath],
-          rehypePlugins: [[rehypeImageSize, {siteDir: __dirname}]],
+          rehypePlugins: [[rehypeImageSize, {siteDir: __dirname}], rehypeKatex],
           onUntruncatedBlogPosts: 'ignore',
         },
         theme: {
@@ -225,13 +233,6 @@ const config = {
   ],
   clientModules: [require.resolve("./src/js/index.js")],
 };
-
-async function createConfig() {
-  const rehypeKatex = (await import("rehype-katex")).default;
-  // @ts-ignore
-  config.presets[0][1].docs.rehypePlugins.push(rehypeKatex);
-  // @ts-ignore
-  config.presets[0][1].blog.rehypePlugins.push(rehypeKatex);
 
   return config;
 }

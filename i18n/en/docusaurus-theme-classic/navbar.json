@@ -1,0 +1,22 @@
+{
+  "title": {
+    "message": "skychx's Lab",
+    "description": "The title in the navbar"
+  },
+  "logo.alt": {
+    "message": "skychx's Lab Logo",
+    "description": "The alt text of navbar logo"
+  },
+  "item.label.📖 Courses & Books": {
+    "message": "📖 Courses & Books",
+    "description": "Navbar item with label 📖 Courses & Books"
+  },
+  "item.label.🧸 造轮子学原理": {
+    "message": "🧸 Build to Learn",
+    "description": "Navbar item with label 🧸 造轮子学原理"
+  },
+  "item.label.⚛️ React Native 进阶": {
+    "message": "⚛️ React Native Deep Dive",
+    "description": "Navbar item with label ⚛️ React Native 进阶"
+  }
+}

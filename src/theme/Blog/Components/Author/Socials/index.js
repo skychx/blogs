@@ -1,6 +1,7 @@
 import React, {useState, useRef, useEffect} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
+import {translate} from '@docusaurus/Translate';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import Twitter from '@theme/Icon/Socials/Twitter';
 import GitHub from '@theme/Icon/Socials/GitHub';
@@ -31,7 +32,14 @@ const SocialPlatformConfigs = {
   youtube: {Icon: Youtube, label: 'YouTube'},
   twitch: {Icon: Twitch, label: 'Twitch'},
   email: {Icon: Email, label: 'Email'},
-  wechat: {Icon: WeChat, label: '微信公众号'},
+  wechat: {
+    Icon: WeChat,
+    label: translate({
+      id: 'theme.blog.author.social.wechat',
+      message: '微信公众号',
+      description: 'The label for the WeChat Official Account social icon',
+    }),
+  },
 };
 
 const IMAGE_URL_RE = /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i;
@@ -96,7 +104,16 @@ function WeChatSocialLink({link, label}) {
             alt={label}
             className={styles.wechatQrImage}
           />
-          <div className={styles.wechatCaption}>扫码关注{label}</div>
+          <div className={styles.wechatCaption}>
+            {translate(
+              {
+                id: 'theme.blog.author.social.wechatCaption',
+                message: '扫码关注{label}',
+                description: 'The caption under the WeChat QR code popover',
+              },
+              {label},
+            )}
+          </div>
         </div>
       )}
     </span>

@@ -1,4 +1,5 @@
 import React, { memo } from "react";
+import Translate from "@docusaurus/Translate";
 
 import styles from './book.module.css';
 
@@ -16,15 +17,15 @@ export const Book = memo((props) => {
       </div>
       <div>
         <h3 className={styles.title}><a href={props.link}>{props.name}</a></h3>
-        <div><b>个人评分：</b>{props.rate}</div>
+        <div><b><Translate id="components.book.rating">个人评分：</Translate></b>{props.rate}</div>
         <div className={styles.center}>
-          <b>电子书：</b>
+          <b><Translate id="components.book.ebook">电子书：</Translate></b>
           <Label link={props.douban} type={'douban'} />
           <Label link={props.dedao} type={'dedao'} />
           <Label link={props.weixin} type={'weixin'} />
           <Label link={props.ituring} type={'ituring'} />
         </div>
-        <b>简评：</b>
+        <b><Translate id="components.book.review">简评：</Translate></b>
         <div>{props.children}</div>
       </div>
     </div>

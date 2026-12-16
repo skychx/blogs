@@ -1,0 +1,22 @@
+{
+  "theme.blog.author.social.wechat": {
+    "message": "WeChat Official Account",
+    "description": "The label for the WeChat Official Account social icon"
+  },
+  "theme.blog.author.social.wechatCaption": {
+    "message": "Scan to follow {label}",
+    "description": "The caption under the WeChat QR code popover"
+  },
+  "components.book.rating": {
+    "message": "Rating: ",
+    "description": "Book personal rating label"
+  },
+  "components.book.ebook": {
+    "message": "E-book: ",
+    "description": "Book ebook links label"
+  },
+  "components.book.review": {
+    "message": "Review: ",
+    "description": "Book short review label"
+  }
+}
