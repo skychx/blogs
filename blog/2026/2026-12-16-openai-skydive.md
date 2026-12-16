@@ -20,7 +20,7 @@ OpenAI 最近一直放大招，先放了 Astra 6.3，前天又发布了 Skydive�
 <img src="/img/skydive/skydive-vs-cua.webp" width="60%" />
 </p>
 
-这套架构肯定要比当前主流的回合制 Computer-Use 处理的快，代价就是 token 消耗的也快，一周的额度也就能用几个小时。
+这套架构肯定要比当前主流的回合制 Computer-Use 处理的快，代价就是 token 消耗的也快，一周的额度也就能用几个小时。其实我觉得这套低时延的双全工方案用在这里还是太大材小用了，**具身**才是更广阔的空间。
 
 <br />
 
