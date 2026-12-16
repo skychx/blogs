@@ -16,6 +16,8 @@ Detailed implementation docs and COS configuration live in [syndicate/README.md]
 
 ## Workflow
 
+> **Run directly**: Do not read the underlying `syndicate/` scripts before running — just invoke the CLI commands below, and only inspect source files when debugging or modifying `syndicate/` itself.
+
 1. **Identify the target post and platform(s)**:
    - Default to `--target all` when the user asks for both WeChat and Zhihu or "all platforms" ("全平台发布").
    - Use `--target wx` for WeChat only, or `--target zhihu` for Zhihu only.
@@ -36,7 +38,7 @@ Detailed implementation docs and COS configuration live in [syndicate/README.md]
 3. **Apply optional flags only when requested**:
    - `--copy`: Write rich-text HTML directly to the macOS clipboard (use with single target `wx` or `zhihu`).
    - `--no-hero` / `--with-hero`: Exclude `<HeroImage />` in WeChat, or explicitly include it in Zhihu (Zhihu skips it by default).
-   - `--all-footnotes`: Also convert `mp.weixin.qq.com` links into bottom footnotes in WeChat mode.
+   - `--all-footnotes`: Also convert `mp.weixin.qq.com` links into bottom footnotes in WeChat mode (by default, WeChat internal links are kept as clickable `<a>` links).
    - `--no-capture` / `--no-svg-capture`: Skip headless Chrome 2x screenshots for interactive components or `.svg` assets.
    - `--no-compress` / `--no-upload` / `--refresh-cache`: Control TinyPNG compression, Tencent COS upload, and local SHA-256 media cache (`syndicate/.cache/media-cache.json`).
    - `--fragment` / `-o <path>`: Output raw HTML fragment without the browser preview wrapper, or customize output path.

@@ -25,7 +25,7 @@ function wrapPreviewHtml(fragmentHtml, meta = {}) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(title)} - 公众号预览</title>
+  <title>微信：${escapeHtml(title)} - 公众号预览</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -246,7 +246,7 @@ function wrapZhihuPreviewHtml(fragmentHtml, meta = {}) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(title)} - 知乎直粘预览</title>
+  <title>知乎：${escapeHtml(title)} - 知乎直粘预览</title>
   <style>
     * { box-sizing: border-box; }
     body {
