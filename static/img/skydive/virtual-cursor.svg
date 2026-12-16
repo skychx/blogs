@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="626" viewBox="0 0 1140 626" role="img" aria-labelledby="title desc" font-family="PingFang SC, system-ui, Microsoft YaHei, sans-serif" font-size="18" font-weight="500" fill="#173346">
+<title id="title">你的指针还在编辑器，Skydive 怎么点到浏览器？</title>
+<desc id="desc">虚拟光标模式下，Skydive 分别记录你和模型的位置。move 指定位置，click 指定左键。客户端用模型位置生成按下和抬起事件，经 CGEventPost 发给 macOS。系统按坐标分发，浏览器的搜索框可能获得焦点。如果你在投递前接手，客户端可以暂停点击。</desc>
+<rect width="1140" height="626" fill="#f8fbfc"/>
+<text x="28" y="45" font-size="28" font-weight="700">你的指针还在编辑器，Skydive 怎么点到浏览器？</text>
+<text x="1110" y="42" text-anchor="end" font-size="17" fill="#466579">本机执行 · 虚拟光标模式</text>
+<path d="M28 68H1112" stroke="#cadbe4"/>
+<rect x="267" y="85" width="380" height="406" rx="16" fill="#eaf1f5"/>
+<g font-size="21" font-weight="700">
+  <text x="28" y="119">模型下发的两条指令</text>
+  <text x="290" y="119">Skydive 在本机做什么</text>
+  <text x="680" y="119">同一台 Mac 上的两个窗口</text>
+</g>
+<!-- The user pointer and the model pointer have separate positions. -->
+<rect x="28" y="157" width="203" height="100" rx="12" fill="#ebe6f9"/>
+<g fill="#594490">
+  <text x="46" y="192" font-weight="700" font-size="20">① 移到搜索框</text>
+  <text x="46" y="229" font-family="Menlo, monospace" font-size="18">move(420, 260)</text>
+</g>
+<path d="M233 207H281m-11 -9 11 9-11 9" stroke="#7255ac" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<rect x="289" y="141" width="336" height="132" rx="11" fill="#fff"/>
+<text x="306" y="172" font-size="19" font-weight="700">分别记住两个位置</text>
+<path d="M310 186l4 26 6-7 7 12 6-4-7-11 10-1Z" fill="#19394e"/>
+<text x="348" y="207">你的指针</text><text x="469" y="207" fill="#466579">留在编辑器</text>
+<path d="M310 229l4 26 6-7 7 12 6-4-7-11 10-1Z" fill="#7255ac"/>
+<g fill="#594490" font-weight="700">
+  <text x="348" y="250">模型指针</text><text x="469" y="250">移到目标点 P</text>
+</g>
+<!-- One shared desktop. P is used for the rendered cursor and for the click. -->
+<rect x="679" y="141" width="433" height="208" rx="13" fill="#dce9ef"/>
+<rect x="692" y="155" width="174" height="180" rx="9" fill="#213e53"/>
+<path d="M692 190H866" stroke="#49687a"/>
+<circle cx="707" cy="173" r="4" fill="#fb937d"/><circle cx="720" cy="173" r="4" fill="#f6cc72"/><circle cx="733" cy="173" r="4" fill="#67c9a0"/>
+<text x="753" y="179" fill="white" font-size="16">编辑器</text>
+<g font-family="Menlo, monospace" font-size="15.5">
+  <text x="705" y="220" fill="#fff"><tspan fill="#cebafb">let</tspan> count = 0</text>
+  <text x="705" y="247" fill="#a4e3d5">count += 1</text>
+</g>
+<path d="M775 261l5 34 9-9 9 15 7-4-9-15 13-1Z" fill="#19394e" stroke="white" stroke-width="2.5"/>
+<text x="780" y="322" fill="white" font-size="16" text-anchor="middle">你的指针</text>
+<rect x="877" y="155" width="222" height="180" rx="9" fill="white"/>
+<circle cx="892" cy="173" r="4" fill="#fb937d"/><circle cx="905" cy="173" r="4" fill="#f6cc72"/><circle cx="918" cy="173" r="4" fill="#67c9a0"/>
+<text x="939" y="179" font-size="16">浏览器</text>
+<path d="M877 190H1099" stroke="#d6e3eb"/>
+<text x="896" y="220" font-size="16" fill="#597285">搜索框</text>
+<rect x="894" y="238" width="187" height="53" rx="9" fill="#f2fbf8" stroke="#087f70" stroke-width="2.5"/>
+<path d="M910 252V277" stroke="#087f70" stroke-width="3"/>
+<circle cx="1057" cy="262" r="8" fill="none" stroke="#4a6b7c" stroke-width="2.5"/>
+<path d="M1063 268l7 7" stroke="#4a6b7c" stroke-width="2.5"/>
+<circle cx="984" cy="264" r="17" stroke="#087f70" fill="none" stroke-dasharray="4 3" stroke-width="2"/>
+<path d="M984 264l5 32 8-9 9 15 7-4-9-15 13-1Z" fill="#7255ac" stroke="white" stroke-width="2"/>
+<text x="984" y="220" fill="#594490" font-weight="700" text-anchor="middle">P</text>
+<path d="M984 225V242" stroke="#7255ac" stroke-width="2"/>
+<text x="989" y="322" fill="#594490" font-size="16" text-anchor="middle" font-weight="700">模型指针</text>
+<!-- Local mouse event creation and delivery. -->
+<path d="M523 274V331m-9-11 9 11 9-11" stroke="#7255ac" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<text x="505" y="308" text-anchor="end" font-size="17" font-weight="700" fill="#594490">取出 P 的桌面坐标</text>
+<rect x="28" y="357" width="203" height="100" rx="12" fill="#d9f1ea"/>
+<g fill="#096c5f">
+  <text x="46" y="392" font-weight="700" font-size="20">② 单击左键</text>
+  <text x="46" y="429" font-family="Menlo, monospace" font-size="18">click(left)</text>
+</g>
+<path d="M233 407H281m-11-9 11 9-11 9" stroke="#087f70" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<rect x="289" y="339" width="336" height="135" rx="11" fill="#fff"/>
+<text x="306" y="370" font-size="19" font-weight="700">生成两个带坐标的鼠标事件</text>
+<g fill="#096c5f" font-size="18" font-family="Menlo, monospace">
+  <text x="307" y="410">mouseDown(P)</text>
+  <text x="307" y="447">mouseUp(P)</text>
+</g>
+<text x="491" y="410">左键按下</text>
+<text x="491" y="447">左键抬起</text>
+<path d="M626 409H776m-11-9 11 9-11 9" stroke="#087f70" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<text x="700" y="394" font-size="17" font-weight="700" fill="#096c5f" text-anchor="middle">CGEventPost</text>
+<rect x="784" y="378" width="328" height="106" rx="12" fill="#d9f1ea"/>
+<text x="948" y="410" text-anchor="middle" font-weight="700" fill="#096c5f" font-size="20">macOS 按坐标分发</text>
+<text x="948" y="442" text-anchor="middle">P 处是浏览器的搜索框</text>
+<text x="948" y="467" text-anchor="middle">点中后，键盘焦点可能切过来</text>
+<path d="M986 378V346m-9 10 9-10 9 10" stroke="#087f70" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<!-- Intervention before the event enters macOS. -->
+<path d="M701 409V508m-9-10 9 10 9-10" stroke="#b4631c" stroke-width="3" stroke-dasharray="6 4" fill="none"/>
+<circle cx="701" cy="409" r="5" fill="#b4631c"/>
+<rect x="28" y="514" width="1084" height="68" rx="12" fill="#fcebd9"/>
+<g fill="#904a12" font-size="19">
+  <text x="50" y="555" font-weight="700">如果你在发送前动了鼠标</text>
+  <path d="M294 548h46m-10-8 10 8-10 8M634 548h46m-10-8 10 8-10 8" fill="none" stroke="#ae5917" stroke-width="3"/>
+  <text x="370" y="555">Skydive 检查输入冲突</text>
+  <text x="714" y="555" font-weight="700">可能暂停这次点击，等新画面再判断</text>
+</g>
+<text x="28" y="611" fill="#4e697c" font-size="16">指令采用简写。P 表示模型选中的位置，画面坐标要换算成桌面坐标。图中假设搜索框没有被遮挡。</text>
+</svg>

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="580" viewBox="0 0 1080 580" role="img" aria-labelledby="title desc" font-family="PingFang SC, system-ui, Microsoft YaHei, sans-serif" font-weight="500" font-size="17" fill="#173346">
+<title id="title">Skydive 实时交互架构</title>
+<desc id="desc">Mac 通过 WebRTC 发送桌面视频和可选音频。服务端下发命令，客户端按序检查画面和用户活动，执行或拒绝动作并回传结果。桌面变化进入后续画面。</desc>
+<rect width="1080" height="580" fill="#f8fbfc"/>
+<text x="26" y="43" font-size="27" font-weight="700">Skydive 实时交互架构</text>
+<g font-size="16" fill="#38596d">
+  <circle cx="613" cy="35" r="6" fill="#168574"/><text x="627" y="41">视频</text>
+  <circle cx="698" cy="35" r="6" fill="#3875aa"/><text x="712" y="41">音频</text>
+  <circle cx="783" cy="35" r="6" fill="#68569b"/><text x="797" y="41">动作与回执</text>
+  <circle cx="934" cy="35" r="6" fill="#b46821"/><text x="948" y="41">用户介入</text>
+</g>
+<path d="M26 64H1054" stroke="#c7d9e2"/>
+<rect x="213" y="81" width="401" height="473" rx="14" fill="#edf3f6"/>
+<rect x="857" y="81" width="197" height="473" rx="14" fill="#e9f0f7"/>
+<g text-anchor="middle" font-size="20" font-weight="700">
+  <text x="117" y="114">Mac 桌面</text>
+  <text x="414" y="114">Skydive 原生进程</text>
+  <text x="736" y="114">WebRTC 连接</text>
+  <text x="955" y="114">OpenAI 服务端</text>
+</g>
+<g transform="translate(0 -98)">
+<!-- Screen, microphone and speaker inputs -->
+<g transform="translate(48 246)">
+  <path d="M69 79V91 M40 91H98" stroke="#547587" stroke-width="5"/>
+  <rect width="138" height="82" rx="6" fill="#264759"/>
+  <rect x="6" y="6" width="126" height="70" rx="2" fill="#fff"/>
+  <path d="M6 14H132" stroke="#c2e3d9" stroke-width="16"/>
+  <path d="M17 38H96 M17 51H79 M17 64H109" stroke="#c3d8df" stroke-width="5"/>
+  <rect x="15" y="45" width="66" height="12" fill="#a7dece" stroke="#136b62"/>
+  <path d="M63 48L66 69 72 63 77 72 82 69 77 60 87 60Z" fill="#173346" stroke="white" stroke-width="1.5"/>
+</g>
+<g transform="translate(50 368)" stroke="#245b91" stroke-linecap="round" fill="none" stroke-width="3">
+  <rect x="8" y="0" width="16" height="27" rx="8" fill="#d5e8f8"/>
+  <path d="M1 17a15 15 0 0 0 30 0 M16 32V39 M9 39H23 M45 20h5l5-10 7 20 7-26 8 32 7-22 6 12 6-15 6 17 6-8h18"/>
+</g>
+<g font-size="16" fill="#245b91" text-anchor="middle">
+  <text x="117" y="433">麦克风、可选系统音</text>
+</g>
+<!-- Media uplink -->
+<rect x="230" y="236" width="367" height="98" rx="9" fill="#daf0e8"/>
+<rect x="230" y="355" width="367" height="86" rx="9" fill="#dcebf9"/>
+<g fill="#136b62" text-anchor="middle">
+  <text x="414" y="265" font-size="19" font-weight="650">ScreenCaptureKit 采集桌面</text>
+  <text x="414" y="292">多屏合成、光标处理、选帧</text>
+  <text x="414" y="316" font-size="16">编码时可附采集时间和光标坐标</text>
+  <text x="736" y="271" font-size="19" font-weight="650">H.264 视频轨</text>
+</g>
+<g fill="#245b91" text-anchor="middle">
+  <text x="414" y="390" font-size="19" font-weight="650">音频采集与混音</text>
+  <text x="414" y="418">声道布局与格式转换</text>
+  <text x="736" y="383" font-size="19" font-weight="650">Opus 音频轨</text>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-width="2.7">
+  <path d="M192 285H223 M214 278L223 285 214 292 M604 285H870 M861 278L870 285 861 292" stroke="#168574"/>
+  <path d="M192 398H223 M214 391L223 398 214 405 M604 398H870 M861 391L870 398 861 405" stroke="#3875aa"/>
+</g>
+<!-- Service is a single black box, not an inferred internal topology. -->
+<rect x="877" y="236" width="157" height="396" rx="10" fill="#f8fbfe" stroke="#7594ad" stroke-dasharray="5 4" stroke-width="1.5"/>
+<g text-anchor="middle">
+  <text x="955" y="287" font-size="18" font-weight="650">接收画面</text>
+  <text x="955" y="314" font-size="18" font-weight="650">与声音</text>
+  <path d="M899 344H1012 M899 471H1012" stroke="#c4d6e3"/>
+  <text x="955" y="391" font-size="19" font-weight="700">GPT-6.1 Terra</text>
+  <text x="955" y="421" font-size="16" fill="#47667a">推理细节未公开</text>
+  <text x="955" y="533" font-size="18" font-weight="650" fill="#5c4f91">下发动作</text>
+  <text x="955" y="601" font-size="18" font-weight="650" fill="#5c4f91">接收回执</text>
+</g>
+<!-- Control downlink and local feedback -->
+<g text-anchor="middle" fill="#5c4f91">
+  <text x="736" y="473" font-size="19" font-weight="700">DataChannel · JSON</text>
+  <text x="736" y="519">computer.commands</text>
+  <text x="736" y="583">执行结果或拒绝通知</text>
+  <rect x="424" y="480" width="173" height="100" rx="9" fill="#e6e1f6"/>
+  <text x="510" y="509" font-size="19" font-weight="650">命令队列</text>
+  <text x="510" y="537" font-size="16">校验批号、跳过终态</text>
+  <text x="510" y="560" font-size="16">处理流式增量</text>
+</g>
+<rect x="230" y="480" width="160" height="100" rx="9" fill="#fbead6"/>
+<g text-anchor="middle" fill="#8f5018">
+  <text x="310" y="509" font-size="19" font-weight="650">执行前检查</text>
+  <text x="310" y="537" font-size="16">画面还有效吗？</text>
+  <text x="310" y="560" font-size="16">用户接手了吗？</text>
+</g>
+<g fill="none" stroke="#68569b" stroke-linejoin="round" stroke-width="2.7">
+  <path d="M870 532H604 M613 525L604 532 613 539 M419 532H395 M404 525L395 532 404 539"/>
+  <path d="M225 532H192 M201 525L192 532 201 539"/>
+  <path d="M47 532H29V286H42 M34 279L42 286 34 293"/>
+  <path d="M118 565V597H870 M861 590L870 597 861 604"/>
+</g>
+<g text-anchor="middle">
+  <text x="118" y="525" font-weight="650" font-size="18">投递键鼠事件</text>
+  <text x="118" y="552" font-size="16" fill="#47667a">点击、移动、打字</text>
+</g>
+<path d="M348 580V597" stroke="#68569b" stroke-width="2.5"/>
+<circle cx="348" cy="597" r="4" fill="#68569b"/>
+<path d="M47 624H271V585 M264 594L271 585 278 594" stroke="#f8fbfc" stroke-width="9" fill="none"/>
+<path d="M47 624H271V585 M264 594L271 585 278 594" stroke="#b46821" stroke-width="2.6" fill="none"/>
+<rect x="45" y="610" width="157" height="28" fill="#f8fbfc"/>
+<text x="47" y="630" fill="#8f5018" font-weight="650">用户移动鼠标或打字</text>
+</g>
+</svg>

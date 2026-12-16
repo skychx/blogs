@@ -2,7 +2,7 @@
 slug: game-procedural-content-generation
 title: 🪩 眩晕瘫坐游戏背后用到的 PCG 技术
 authors: skychx
-description: Codex Browser-Use Harness 架构分析，本文 80% 内容为人工撰写，AI 辅助出图和 Research
+description: 眩晕瘫坐游戏背后用到的 PCG 技术
 tags: [图形学]
 ---
 
